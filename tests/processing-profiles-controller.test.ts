@@ -44,6 +44,8 @@ function snapshot(
     overlayEnabled: true,
     overlayPosition: 'bottom_center',
     configPath: 'config.toml',
+    unknownSettings: [],
+    newerConfigVersion: null,
     processing: {
       activeProfileId,
       profiles,
@@ -91,6 +93,9 @@ describe('profile controller', () => {
         updateProcessingProfile: async () => snapshot(revision, profiles),
         renameProcessingProfile: async () => snapshot(revision, profiles),
         deleteProcessingProfile: async () => snapshot(revision, profiles),
+        updateProfileModel: async () => {
+          throw new Error('unused');
+        },
         selectProcessingProfile: async () => snapshot(revision, profiles),
       },
       stateFactory: plainState,
@@ -164,6 +169,9 @@ describe('profile controller', () => {
         updateProcessingProfile: async () => snapshot(3, [source]),
         renameProcessingProfile: async () => snapshot(3, [source]),
         deleteProcessingProfile: async () => snapshot(3, [source]),
+        updateProfileModel: async () => {
+          throw new Error('unused');
+        },
         selectProcessingProfile: async (id, expectedRevision) => {
           selected.push({ id, revision: expectedRevision });
           return snapshot(5, [source, copy], id);
@@ -219,6 +227,9 @@ describe('profile controller', () => {
         },
         renameProcessingProfile: async () => snapshot(5, [existing]),
         deleteProcessingProfile: async () => snapshot(5, [existing]),
+        updateProfileModel: async () => {
+          throw new Error('unused');
+        },
         selectProcessingProfile: async () => snapshot(5, [existing]),
       },
       stateFactory: plainState,
@@ -293,6 +304,9 @@ describe('profile controller', () => {
         },
         renameProcessingProfile: async () => snapshot(4, [existing]),
         deleteProcessingProfile: async () => snapshot(4, [existing]),
+        updateProfileModel: async () => {
+          throw new Error('unused');
+        },
         selectProcessingProfile: async () => snapshot(4, [existing]),
       },
       stateFactory: plainState,
@@ -306,5 +320,49 @@ describe('profile controller', () => {
     expect(session.current.processing.profiles[0]).toEqual(
       processingProfileSnapshotFromDraft('default', draft),
     );
+  });
+
+  test('applies a model update through the shared revision queue', async () => {
+    const current = {
+      ...processingProfileSnapshotFromDraft('default'),
+      modelSettings: {
+        provider: 'openai_api' as const,
+        model: 'gpt-old',
+        options: null,
+        update: 'gpt-new',
+      },
+    };
+    const updated = {
+      ...current,
+      modelSettings: { provider: 'openai_api' as const, model: 'gpt-new', options: null },
+    };
+    const calls: Array<{ id: string; revision: number }> = [];
+    const session = createConfigSession({ desktopAvailable: true }, undefined, plainState, {
+      ...sessionEnvironment(() => snapshot(7, [current])),
+    });
+    session.mount();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    const controller = createProcessingProfilesController({
+      availability: { desktopAvailable: true },
+      session,
+      commands: {
+        createProcessingProfile: async () => ({ snapshot: snapshot(7, [current]), id: 'default' }),
+        updateProcessingProfile: async () => snapshot(7, [current]),
+        renameProcessingProfile: async () => snapshot(7, [current]),
+        deleteProcessingProfile: async () => snapshot(7, [current]),
+        updateProfileModel: async (id, expectedRevision) => {
+          calls.push({ id, revision: expectedRevision });
+          return snapshot(8, [updated]);
+        },
+        selectProcessingProfile: async () => snapshot(7, [current]),
+      },
+      stateFactory: plainState,
+    });
+
+    expect(await controller.updateModel('default')).toBe(true);
+    expect(calls).toEqual([{ id: 'default', revision: 7 }]);
+    expect(session.current.processing.profiles[0]?.modelSettings?.model).toBe('gpt-new');
   });
 });

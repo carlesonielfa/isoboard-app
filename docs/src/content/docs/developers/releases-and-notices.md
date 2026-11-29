@@ -113,11 +113,12 @@ The settings window is decorated, transparent, and uses the native Popover backd
 1. Confirm that the version in the three files is the one to release, and that its `CHANGELOG.md` section lists every user-visible change since the previous release (see below). Both are updated as changes land.
 2. Run `make check`, `make lint`, `make format-check`, and `make test`. See [Testing and CI](../testing-and-ci/).
 3. Review the third-party notices if dependencies, assets, or targets changed (below).
-4. Commit, then push a tag `v<version>` on that commit. The release workflow builds, notarizes and drafts the GitHub release. To build locally instead, run `make release`.
-5. Install the DMG from the draft release. Verify that it opens without a Gatekeeper warning, and check the packaged legal files and both **Settings** → **About** actions (below).
-6. Publish the draft release, and update the download on [isoboard.app](https://isoboard.app). Installed apps then find the update.
-7. With the previous release installed, choose **Check for updates**, then **Update & relaunch**, and confirm the new version in **About**.
-8. Retain the exact MPL source archives with every distributed release.
+4. Update the [release notes page](../../reference/release-notes/) (`reference/release-notes.md`) to name the new version and list its changelog items.
+5. Commit, then push a tag `v<version>` on that commit. The release workflow builds, notarizes and drafts the GitHub release. To build locally instead, run `make release`.
+6. Install the DMG from the draft release. Verify that it opens without a Gatekeeper warning, and check the packaged legal files and both **Settings** → **About** actions (below).
+7. Publish the draft release, and update the download on [isoboard.app](https://isoboard.app). Installed apps then find the update.
+8. With the previous release installed, choose **Check for updates**, then **Update & relaunch**, and confirm the new version in **About**.
+9. Retain the exact MPL source archives with every distributed release.
 
 ## Changelog
 

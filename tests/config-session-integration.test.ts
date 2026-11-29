@@ -42,6 +42,8 @@ function snapshot(
     overlayEnabled: true,
     overlayPosition: 'bottom_center',
     configPath: 'config.toml',
+    unknownSettings: [],
+    newerConfigVersion: null,
     processing: {
       activeProfileId: 'default',
       profiles: processingProfiles,
@@ -167,6 +169,8 @@ test('shared shortcut conflict keeps controller guidance and raw global error', 
     kind: 'conflict',
     message: 'Shortcut is already registered.',
     configPath: 'config.toml',
+    unknownSettings: [],
+    newerConfigVersion: null,
     currentBindings: snapshot(4).captureBindings,
     currentOpenShortcut: snapshot(4).openShortcut,
     registered: false,
@@ -259,6 +263,9 @@ test('processing and inference adapters share latest-revision mutation serializa
       deleteProcessingProfile: async (_id, expectedRevision) => {
         expected.push({ command: 'delete_processing_profile', revision: expectedRevision });
         return snapshot(11);
+      },
+      updateProfileModel: async () => {
+        throw new Error('unused');
       },
       selectProcessingProfile: async (_id, expectedRevision) => {
         expected.push({ command: 'select_processing_profile', revision: expectedRevision });

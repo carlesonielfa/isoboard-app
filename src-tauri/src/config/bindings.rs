@@ -1,7 +1,7 @@
 //! Capture shortcut binding validation and native accelerator identity.
 
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::str::FromStr;
 use tauri_plugin_global_shortcut::Shortcut;
 
@@ -10,7 +10,6 @@ use super::types::{AppConfig, ConfigError};
 pub const DEFAULT_BINDING_ID: &str = "default";
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
-#[serde(deny_unknown_fields)]
 pub(crate) struct ShortcutBinding {
     pub(crate) id: String,
     pub(crate) shortcut: String,
@@ -51,7 +50,7 @@ pub(crate) fn validate_bindings(
     }
 
     let mut ids = HashSet::new();
-    let mut native_ids = HashSet::new();
+    let mut native_ids = HashMap::new();
     let mut default_count = 0;
     for binding in bindings {
         if binding.id.trim().is_empty() {
@@ -76,10 +75,24 @@ pub(crate) fn validate_bindings(
                 Some(binding.shortcut.clone()),
             )
         })?;
-        if !native_ids.insert(native_id) {
+        if let Some(other) = native_ids.insert(native_id, binding) {
+            let hidden = [other, binding].iter().any(|binding| {
+                binding
+                    .profile_id
+                    .as_ref()
+                    .is_some_and(|id| config.processing.unavailable.contains_key(id))
+            });
+            let message = if hidden {
+                format!(
+                    "capture shortcut {:?} is used by a Profile from a newer isoboard",
+                    binding.shortcut
+                )
+            } else {
+                format!("duplicate capture shortcut {:?}", binding.shortcut)
+            };
             return Err(ConfigError::validation(
                 path,
-                format!("duplicate capture shortcut {:?}", binding.shortcut),
+                message,
                 Some(binding.shortcut.clone()),
             ));
         }
@@ -101,8 +114,7 @@ pub(crate) fn validate_bindings(
             ));
         } else if !config
             .processing
-            .profiles
-            .contains_key(binding.profile_id.as_ref().expect("checked above"))
+            .contains_profile(binding.profile_id.as_ref().expect("checked above"))
         {
             return Err(ConfigError::validation(
                 path,

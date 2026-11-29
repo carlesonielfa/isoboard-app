@@ -86,7 +86,7 @@ On an ordinary launch where the status is `Expired` and `notice_dismissed` is fa
 | `choice_completed` | The first-run choice was made |
 | `pending_cleanup` | Keychain references still to delete |
 
-The file never contains the full key or customer billing data. Unknown fields are rejected on load. An unreadable file blocks changes and shows a restore message, so the app does not overwrite state it cannot parse.
+The file never contains the full key or customer billing data. Unknown fields, for example from a newer release, are kept in a flattened `extra` map and written back on save. An unreadable file blocks changes and shows a restore message, so the app does not overwrite state it cannot parse.
 
 The key itself is stored as a `license-key` item in the managed Keychain namespace. See [Secrets and Keychain](../secrets/).
 

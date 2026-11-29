@@ -92,6 +92,8 @@ export function createConfigSession(
       overlayEnabled: true,
       overlayPosition: 'bottom_center',
       configPath: '',
+      unknownSettings: [],
+      newerConfigVersion: null,
       registered: false,
       registrationError: null,
       lastError: null,

@@ -18,6 +18,7 @@ const icons = {
   success: 'node_modules/@lucide/svelte/dist/icons/circle-check.svelte',
   cancelled: 'node_modules/@lucide/svelte/dist/icons/circle-x.svelte',
   error: 'node_modules/@lucide/svelte/dist/icons/triangle-alert.svelte',
+  attention: 'node_modules/@lucide/svelte/dist/icons/circle-alert.svelte',
 };
 
 const server = await createServer({

@@ -85,7 +85,8 @@ impl ActivityState {
 
 trait TrayActivityPresenter: Send + Sync {
     fn frame_count(&self) -> usize;
-    fn show_idle(&self);
+    /// Shows the idle icon, with the attention dot when something needs the user.
+    fn show_idle(&self, attention: bool);
     fn show_selecting(&self);
     fn show_processing_frame(&self, frame: usize);
 }
@@ -93,6 +94,7 @@ trait TrayActivityPresenter: Send + Sync {
 struct TauriTrayActivityPresenter<R: Runtime> {
     tray: TrayIcon<R>,
     idle: Option<Image<'static>>,
+    idle_attention: Option<Image<'static>>,
     selecting: Image<'static>,
     processing_frames: Vec<Image<'static>>,
 }
@@ -106,6 +108,50 @@ impl<R: Runtime> TauriTrayActivityPresenter<R> {
             eprintln!("isoboard: could not update {label} tray icon: {error}");
         }
     }
+}
+
+/// Scale of the attention icon relative to the idle icon. macOS draws menu bar
+/// icons 18 pt tall whatever their pixel size, so the larger image keeps the
+/// same size and gives the dot a sharp edge on Retina displays.
+const ATTENTION_SCALE: u32 = 4;
+
+/// The idle icon with a dot in its top-right corner. A transparent ring keeps
+/// the dot apart from the logo; macOS tints both as one template image.
+fn with_attention_dot(icon: &Image<'_>) -> Image<'static> {
+    let (width, height) = (
+        icon.width() * ATTENTION_SCALE,
+        icon.height() * ATTENTION_SCALE,
+    );
+    let logo = image::RgbaImage::from_raw(icon.width(), icon.height(), icon.rgba().to_vec())
+        .map(|logo| {
+            image::imageops::resize(
+                &logo,
+                width,
+                height,
+                image::imageops::FilterType::CatmullRom,
+            )
+        })
+        .unwrap_or_else(|| image::RgbaImage::new(width, height));
+    let mut rgba = logo.into_raw();
+    let radius = width.min(height) as f32 * 0.14;
+    let gap = radius * 0.5;
+    let (center_x, center_y) = (width as f32 - radius, radius);
+    for y in 0..height {
+        for x in 0..width {
+            let distance =
+                ((x as f32 + 0.5 - center_x).powi(2) + (y as f32 + 0.5 - center_y).powi(2)).sqrt();
+            // Coverage over a one-pixel band anti-aliases both edges.
+            let dot = (radius + 0.5 - distance).clamp(0.0, 1.0);
+            let logo_kept = (distance - radius - gap + 0.5).clamp(0.0, 1.0);
+            let pixel = ((y * width + x) * 4) as usize;
+            let alpha = (f32::from(rgba[pixel + 3]) * logo_kept).max(dot * 255.0);
+            if dot > 0.0 {
+                rgba[pixel..pixel + 3].copy_from_slice(&[0, 0, 0]);
+            }
+            rgba[pixel + 3] = alpha.round() as u8;
+        }
+    }
+    Image::new_owned(rgba, width, height)
 }
 
 fn decode_icon(bytes: &[u8]) -> Result<Image<'static>, String> {
@@ -128,8 +174,13 @@ impl<R: Runtime> TrayActivityPresenter for TauriTrayActivityPresenter<R> {
         }
     }
 
-    fn show_idle(&self) {
-        if let Some(icon) = self.idle.clone() {
+    fn show_idle(&self, attention: bool) {
+        let icon = if attention {
+            self.idle_attention.clone()
+        } else {
+            self.idle.clone()
+        };
+        if let Some(icon) = icon {
             self.show(icon, "idle");
         }
     }
@@ -147,6 +198,7 @@ impl<R: Runtime> TrayActivityPresenter for TauriTrayActivityPresenter<R> {
 
 struct TrayActivityInner {
     state: Mutex<ActivityState>,
+    attention: Mutex<bool>,
     render_lock: Mutex<()>,
     animation_task: Mutex<Option<tauri::async_runtime::JoinHandle<()>>>,
     presenter: Arc<dyn TrayActivityPresenter>,
@@ -168,6 +220,7 @@ impl TrayActivityController {
             .collect::<Result<Vec<_>, _>>()?;
         let presenter = TauriTrayActivityPresenter {
             tray,
+            idle_attention: idle.as_ref().map(with_attention_dot),
             idle,
             selecting: decode_icon(SELECTING_BYTES)?,
             processing_frames,
@@ -175,6 +228,7 @@ impl TrayActivityController {
         Ok(Self {
             inner: Arc::new(TrayActivityInner {
                 state: Mutex::new(ActivityState::default()),
+                attention: Mutex::new(false),
                 render_lock: Mutex::new(()),
                 animation_task: Mutex::new(None),
                 presenter: Arc::new(presenter),
@@ -292,8 +346,44 @@ impl TrayActivityController {
             .expect("tray activity state lock poisoned")
             .stop(sequence);
         if stopped {
-            self.inner.presenter.show_idle();
+            self.inner.presenter.show_idle(self.attention());
             self.cancel_animation_task();
+        }
+    }
+
+    fn attention(&self) -> bool {
+        *self
+            .inner
+            .attention
+            .lock()
+            .expect("tray attention lock poisoned")
+    }
+
+    /// Mark the idle icon as needing the user. A capture in progress keeps its
+    /// own icon and shows the change when it ends.
+    fn set_attention(&self, attention: bool) {
+        let _render_guard = self
+            .inner
+            .render_lock
+            .lock()
+            .expect("tray activity render lock poisoned");
+        let changed = std::mem::replace(
+            &mut *self
+                .inner
+                .attention
+                .lock()
+                .expect("tray attention lock poisoned"),
+            attention,
+        ) != attention;
+        let idle = self
+            .inner
+            .state
+            .lock()
+            .expect("tray activity state lock poisoned")
+            .sequence
+            .is_none();
+        if changed && idle {
+            self.inner.presenter.show_idle(attention);
         }
     }
 
@@ -310,6 +400,13 @@ impl TrayActivityController {
     }
 }
 
+/// Show or clear the attention dot on the menu bar icon.
+pub(crate) fn set_attention<R: Runtime>(app: &tauri::AppHandle<R>, attention: bool) {
+    if let Some(controller) = app.try_state::<TrayActivityController>() {
+        controller.set_attention(attention);
+    }
+}
+
 pub(crate) fn update<R: Runtime>(app: &tauri::AppHandle<R>, status: &CaptureStatus) {
     if let Some(controller) = app.try_state::<TrayActivityController>() {
         controller.update(app, status);
@@ -320,7 +417,7 @@ pub(crate) fn update<R: Runtime>(app: &tauri::AppHandle<R>, status: &CaptureStat
 mod tests {
     use std::time::Duration;
 
-    use super::ActivityState;
+    use super::{with_attention_dot, ActivityState, ATTENTION_SCALE};
 
     #[test]
     fn duplicate_processing_status_does_not_restart_generation() {
@@ -381,5 +478,22 @@ mod tests {
         assert_eq!(state.current_frame_duration(), Duration::from_millis(500));
         assert_eq!(state.next_frame(1, 4), Some(0));
         assert_eq!(state.current_frame_duration(), Duration::from_millis(300));
+    }
+
+    #[test]
+    fn attention_dot_sits_in_the_top_right_corner_inside_a_clear_ring() {
+        let icon = tauri::image::Image::new_owned(vec![200; 20 * 20 * 4], 20, 20);
+        let badged = with_attention_dot(&icon);
+        let size = 20 * ATTENTION_SCALE;
+        assert_eq!((badged.width(), badged.height()), (size, size));
+        let pixel = |x: u32, y: u32| &badged.rgba()[((y * size + x) * 4) as usize..][..4];
+        // The dot (radius 11.2 px at this size), the ring between dot and logo,
+        // and the untouched logo.
+        assert_eq!(pixel(size - 11, 11), &[0, 0, 0, 255]);
+        assert_eq!(pixel(size - 11, 11 + 14)[3], 0);
+        assert_eq!(pixel(10, size - 10), &[200, 200, 200, 200]);
+        // The dot's edge blends instead of stepping.
+        let edge = (11..40).map(|y| pixel(size - 11, y)[3]);
+        assert!(edge.into_iter().any(|alpha| alpha > 0 && alpha < 255));
     }
 }

@@ -20,6 +20,8 @@
   let {
     licensing,
     path,
+    unknownSettings,
+    newerConfigVersion,
     soundsEnabled,
     soundsDisabled,
     onSoundsChange,
@@ -43,6 +45,8 @@
   }: {
     licensing: LicensingController;
     path: string;
+    unknownSettings: string[];
+    newerConfigVersion: number | null;
     soundsEnabled: boolean;
     soundsDisabled: boolean;
     onSoundsChange: (enabled: boolean) => void;
@@ -112,7 +116,12 @@
       automaticChecksDisabled={automaticUpdateChecksDisabled}
       onAutomaticChecksChange={onAutomaticUpdateChecksChange}
     />
-    <ConfigurationFile {path} disabled={!desktopAvailable} />
+    <ConfigurationFile
+      {path}
+      {unknownSettings}
+      newerVersion={newerConfigVersion}
+      disabled={!desktopAvailable}
+    />
     {#snippet footer()}
       {#if onStartSetup}
         <Button variant="link" size="sm" type="button" onclick={onStartSetup}>

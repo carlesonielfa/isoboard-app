@@ -164,8 +164,9 @@ const logs = [
   return tail;
 });
 const launchArgs = ['-n', '-W', '--stdout', stdoutPath, '--stderr', stderrPath];
-if (process.env.ISOBOARD_CONFIG_PATH) {
-  launchArgs.push('--env', `ISOBOARD_CONFIG_PATH=${process.env.ISOBOARD_CONFIG_PATH}`);
+// `open` starts the bundle without this shell's environment, so forward the dev variables.
+for (const name of ['ISOBOARD_CONFIG_PATH', 'ISOBOARD_DEV_UPDATE_READY']) {
+  if (process.env[name]) launchArgs.push('--env', `${name}=${process.env[name]}`);
 }
 launchArgs.push(bundle, '--args', ...args);
 const app = spawn('/usr/bin/open', launchArgs, { stdio: 'inherit' });

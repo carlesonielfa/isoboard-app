@@ -61,6 +61,8 @@ function snapshot(
     overlayEnabled: true,
     overlayPosition: 'bottom_center',
     configPath: 'config.toml',
+    unknownSettings: [],
+    newerConfigVersion: null,
     processing: {
       activeProfileId: 'default',
       profiles: [],

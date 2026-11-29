@@ -201,6 +201,21 @@ impl ModelCatalogService {
         }
     }
 
+    /// The catalog's display name for a model, by models.dev provider ID.
+    pub fn model_name(&self, provider: &str, model: &str) -> Option<String> {
+        let state = self.state.read().expect("model catalog lock poisoned");
+        state
+            .catalog
+            .providers
+            .iter()
+            .find(|entry| entry.id == provider)?
+            .models
+            .iter()
+            .find(|entry| entry.id == model)
+            .map(|entry| entry.name.trim().to_owned())
+            .filter(|name| !name.is_empty())
+    }
+
     /// Load the last-known-good catalog before starting network work. A cache
     /// failure is advisory and never removes an already loaded in-memory value.
     pub fn load_cache(&self) {
@@ -1256,6 +1271,49 @@ mod tests {
         );
         assert!(persisted.last_refresh_at.is_some());
         assert_eq!(persisted.catalog.providers[0].models[0].id, "model");
+    }
+
+    #[test]
+    fn model_update_titles_come_from_the_catalog() {
+        use crate::inference_profiles::InferenceBackend;
+        let service = ModelCatalogService::new(None);
+        service
+            .state
+            .write()
+            .expect("catalog lock")
+            .catalog
+            .providers
+            .push(ModelCatalogProvider {
+                id: "openai".into(),
+                name: "OpenAI".into(),
+                models: vec![
+                    ModelCatalogEntry {
+                        id: "gpt-6.3-sol".into(),
+                        name: "GPT-6.3 Sol".into(),
+                        ..Default::default()
+                    },
+                    ModelCatalogEntry {
+                        id: "plain".into(),
+                        name: "plain".into(),
+                        ..Default::default()
+                    },
+                ],
+            });
+        let title = |backend, model| crate::model_updates::title(backend, model, Some(&service));
+        assert_eq!(
+            title(InferenceBackend::OpenaiApi, "gpt-6.3-sol"),
+            "GPT-6.3 Sol"
+        );
+        assert_eq!(title(InferenceBackend::OpenaiApi, "plain"), "plain");
+        assert_eq!(title(InferenceBackend::OpenaiApi, "missing"), "missing");
+        assert_eq!(
+            title(InferenceBackend::GeminiApi, "gpt-6.3-sol"),
+            "gpt-6.3-sol"
+        );
+        assert_eq!(
+            title(InferenceBackend::Local, "isocr1-0.8b"),
+            crate::local_models::definition("isocr1-0.8b").unwrap().name
+        );
     }
 
     #[test]

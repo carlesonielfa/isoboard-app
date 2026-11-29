@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { HardDrive } from '@lucide/svelte';
+  import { HardDrive, RefreshCw } from '@lucide/svelte';
   import type { ModelSettingsDraft } from '$lib/page-types';
   import type { InferenceBackend, InferenceBackendMetadata } from '$lib/generated/bindings';
   import type { ProviderSnapshot } from '$lib/generated/bindings';
@@ -8,6 +8,8 @@
   import { useLocalModels } from '$lib/local-models-controller.svelte';
   import { modelSize } from '$lib/model-size';
   import LocalModelControls from '$lib/components/LocalModelControls.svelte';
+  import Button from '$lib/components/Button.svelte';
+  import AttentionBadge from '$lib/components/AttentionBadge.svelte';
   import { localModelSuggested } from '$lib/model-picker-state';
   import ModelPicker from '$lib/components/ModelPicker.svelte';
   import type {
@@ -25,7 +27,11 @@
   } from '$lib/inference-profile-state';
   import { createInferenceProviderChangeController } from '$lib/inference-provider-state';
   import InferenceProfileOptions from '$lib/components/InferenceProfileOptions.svelte';
-  import { modelsForProvider } from '$lib/model-catalog-state';
+  import {
+    modelDisplayName,
+    modelsForProvider,
+    providerCatalogKey,
+  } from '$lib/model-catalog-state';
   import { builtInProfileMetadata } from '$lib/builtin-inference-profiles';
 
   let {
@@ -43,6 +49,8 @@
     modelCapability = 'vision-text',
     requireTextSupport = false,
     advanced = false,
+    update = null,
+    onUpdate,
   }: {
     draft: ModelSettingsDraft;
     providers: ProviderSnapshot[];
@@ -59,6 +67,9 @@
     /** Hide local models that only extract from images, such as isOCR. */
     requireTextSupport?: boolean;
     advanced?: boolean;
+    /** The model this one can be updated to. */
+    update?: string | null;
+    onUpdate?: () => void;
   } = $props();
 
   let draft = $state<ModelSettingsDraft>({
@@ -113,6 +124,24 @@
   });
 
   const localModels = useLocalModels();
+  /** The offered model: its catalog title and, for local models, download state. */
+  const updateTarget = $derived.by(() => {
+    if (!update || !onUpdate) return null;
+    if (draft.provider === 'local') {
+      const local = localModels?.controller.state.snapshot.models.find(
+        (model) => model.id === update,
+      );
+      return { label: local?.name ?? update, local };
+    }
+    const entry = modelCatalog?.providers[providerCatalogKey(draft.provider)]?.find(
+      (model) => model.id === update,
+    );
+    return { label: entry ? modelDisplayName(entry) : update, local: undefined };
+  });
+  const updateDownloading = $derived(
+    updateTarget?.local?.downloadStatus === 'downloading' ||
+      updateTarget?.local?.downloadStatus === 'verifying',
+  );
   function localModelVisible(model: InferenceModel): boolean {
     return localModelSuggested(
       localModels?.controller.state.snapshot.models.find((item) => item.id === model.id),
@@ -278,7 +307,23 @@
     />
     <div class="grid min-w-0 gap-1">
       {#snippet modelActions()}
-        <LocalModelControls model={draft.model} disabled={savingDisabled} />
+        {#if updateTarget && !updateDownloading}
+          <span title={`Update to ${updateTarget.label}`} class="inline-flex shrink-0">
+            <Button
+              variant="primary"
+              size="icon-sm"
+              aria-label={`Update to ${updateTarget.label}`}
+              data-attention-target="model-update"
+              disabled={savingDisabled}
+              onclick={onUpdate}
+            >
+              <RefreshCw class="size-4" aria-hidden="true" />
+            </Button>
+          </span>
+        {/if}
+        {#if draft.provider === 'local'}
+          <LocalModelControls model={draft.model} disabled={savingDisabled} />
+        {/if}
       {/snippet}
       {#snippet modelIndicator(model: InferenceModel)}
         {#if downloadedModels.includes(model.id)}
@@ -299,7 +344,9 @@
         {modelDescriptions}
         optionFilter={draft.provider === 'local' ? localModelVisible : undefined}
         optionIndicator={draft.provider === 'local' ? modelIndicator : undefined}
-        actions={draft.provider === 'local' && draft.model.trim() ? modelActions : undefined}
+        actions={draft.model.trim() && (draft.provider === 'local' || updateTarget)
+          ? modelActions
+          : undefined}
         showModelId={draft.provider !== 'local'}
         builtInModels={builtInProfileMetadata(backendMetadata, draft.provider)}
         catalog={modelCatalog}
@@ -315,6 +362,25 @@
       />
       {#if draft.provider === 'local' && draft.model.trim()}
         <LocalModelControls model={draft.model} disabled={savingDisabled} feedbackOnly />
+      {/if}
+      {#if updateTarget}
+        <p
+          class="m-0 flex flex-wrap items-center gap-1 text-xs text-ink/60"
+          role="status"
+          data-attention-target={updateDownloading ? 'model-update' : undefined}
+        >
+          {#if updateDownloading && updateTarget.local}
+            Downloading the new version · {modelSize(updateTarget.local.downloadedBytes)} / {modelSize(
+              updateTarget.local.totalBytes,
+            )}
+          {:else}
+            <AttentionBadge label={`${updateTarget.label} is available`} class="mr-0.5" />
+            A new version is available, use <RefreshCw
+              class="inline size-3.5 align-[-0.15em]"
+              aria-label="the update button"
+            /> to update
+          {/if}
+        </p>
       {/if}
     </div>
   </div>

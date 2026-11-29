@@ -37,6 +37,8 @@ function snapshot(model: ModelSettingsSnapshot | null = remote): ConfigSnapshot 
     overlayEnabled: true,
     overlayPosition: 'bottom_center',
     configPath: 'config.toml',
+    unknownSettings: [],
+    newerConfigVersion: null,
     registered: true,
     registrationError: null,
     lastError: null,

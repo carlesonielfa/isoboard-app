@@ -85,6 +85,7 @@ pub(crate) struct ModelDefaults {
     pub provider_labels:
         std::collections::HashMap<crate::inference_profiles::InferenceBackend, String>,
     pub builtin_profiles: Vec<crate::builtin_inference_profiles::BuiltinProfileDefinition>,
+    pub model_updates: Vec<crate::model_updates::ModelUpdate>,
 }
 
 pub(crate) static APPLICATION: LazyLock<ApplicationConfig> = LazyLock::new(|| {

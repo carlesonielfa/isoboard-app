@@ -5,7 +5,17 @@
   import SettingsRow from '$lib/components/SettingsRow.svelte';
   import { docsLinks } from '$lib/docs-links';
 
-  let { path, disabled = false }: { path: string; disabled?: boolean } = $props();
+  let {
+    path,
+    unknownSettings = [],
+    newerVersion = null,
+    disabled = false,
+  }: {
+    path: string;
+    unknownSettings?: string[];
+    newerVersion?: number | null;
+    disabled?: boolean;
+  } = $props();
   let error = $state('');
 
   async function reveal() {
@@ -18,15 +28,31 @@
   }
 </script>
 
-{#snippet failure()}
-  <p class="m-0 text-xs text-danger" role="alert">{error}</p>
+{#snippet notices()}
+  {#if newerVersion !== null}
+    <p class="m-0 text-xs text-warning" role="status" data-attention-target="newer-config">
+      A newer version of isoboard saved this file, so settings can't be changed here. Update
+      isoboard to change them.
+    </p>
+  {/if}
+  {#if unknownSettings.length > 0}
+    <p class="m-0 text-xs text-warning">
+      Ignored, and kept when saving:
+      <span class="select-text font-mono [overflow-wrap:anywhere]"
+        >{unknownSettings.join(', ')}</span
+      >. Check the spelling, or update isoboard if a newer version added these settings.
+    </p>
+  {/if}
+  {#if error}
+    <p class="m-0 text-xs text-danger" role="alert">{error}</p>
+  {/if}
 {/snippet}
 
 {#if path}
   <SettingsRow
     label="Configuration file"
     collapsible
-    below={error ? failure : undefined}
+    below={error || unknownSettings.length > 0 || newerVersion !== null ? notices : undefined}
     infoLink={docsLinks.configurationFile}
   >
     {#snippet details()}

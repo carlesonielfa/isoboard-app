@@ -57,6 +57,7 @@ mod macos {
             "history" => include_bytes!("../icons/menu/history.svg"),
             "view-all-history" => include_bytes!("../icons/menu/list.svg"),
             "quit" => include_bytes!("../icons/menu/power.svg"),
+            "install-update" => include_bytes!("../icons/menu/attention.svg"),
             "capture-status" => match status {
                 CaptureStatus::Idle { .. } => include_bytes!("../icons/menu/info.svg"),
                 CaptureStatus::Started { .. } => include_bytes!("../icons/menu/capture.svg"),

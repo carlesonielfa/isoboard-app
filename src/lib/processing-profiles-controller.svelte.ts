@@ -37,6 +37,7 @@ export type ProcessingProfilesControllerOptions = {
     | 'renameProcessingProfile'
     | 'deleteProcessingProfile'
     | 'selectProcessingProfile'
+    | 'updateProfileModel'
   >;
   stateFactory?: <T>(value: T) => T;
 };
@@ -150,6 +151,13 @@ export function createProcessingProfilesController({
     );
   }
 
+  /** Ask how to apply the Profile's offered model update, then apply it. */
+  function updateModel(id: string): Promise<boolean> {
+    return runOperation('updateModel', (expectedRevision) =>
+      commandApi.updateProfileModel(id, expectedRevision),
+    );
+  }
+
   function selectProfile(id: string): Promise<boolean> {
     const config = session.current.processing;
     if (config.activeProfileId === id) return Promise.resolve(true);
@@ -167,5 +175,6 @@ export function createProcessingProfilesController({
     renameProfile,
     deleteProfile,
     selectProfile,
+    updateModel,
   };
 }

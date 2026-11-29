@@ -65,10 +65,10 @@ See [pricing and licensing](../../license/pricing-and-licensing/) and [buy and a
 | Item | What it shows |
 |---|---|
 | **Version** | The installed isoboard version. |
-| **Check for updates** | Checks for a newer isoboard release now. When an update has downloaded, it becomes **Update & relaunch**. |
+| **Check for updates** | Checks for a newer isoboard release now. When an update has downloaded, it becomes **Update & relaunch**, and the **Settings** tab shows a **!**. |
 | **What's new** | Release notes, newest first. The installed version is marked **Current**. After a check, the newest version is marked **Latest**, including versions you have not installed yet. |
 | **Check for updates automatically** | Checks shortly after launch and every six hours, and downloads updates in the background. isoboard asks before it restarts. On by default. |
-| **Configuration file** | Select the label to show the full path to `config.toml`, which you can select and copy. **Show file** reveals it in Finder. See the [configuration file reference](../configuration-file/). |
+| **Configuration file** | Select the label to show the full path to `config.toml`, which you can select and copy. **Show file** reveals it in Finder. Settings in the file that this version ignores, such as a misspelled name, are listed below the row. See the [configuration file reference](../configuration-file/). |
 | **Third-party notices**, **MPL source code** | Open the bundled notices and source-access instructions in your default text viewer. |
 | **Restart initial setup** | Shows the setup guide again. It changes no settings. The setup guide is shown while setup is incomplete, and **Set up later** hides it for the current session. |
 | **Documentation** | Opens this documentation site in your browser. Info buttons (**i**) next to settings across the window open the page about that setting. |

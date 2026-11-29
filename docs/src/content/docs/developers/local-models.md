@@ -155,6 +155,8 @@ After adding an entry:
 3. Add a `model-defaults.jsonc` change only if the model becomes the setup default. It must match a catalog ID.
 4. Update the user docs if the model is visible in Basic mode.
 
+New weights for an existing model get a new catalog ID, never a changed revision under the same ID. To move existing Profiles to it, add a model update, as described in [Model updates](../configuration/#model-updates).
+
 ## Local probe
 
 The opt-in `local-probe` feature runs embedded llama.cpp text and image requests without the desktop app. It adds no provider settings or managed downloads. Use it to check a new bundle.

@@ -1,7 +1,7 @@
 //! Transactional in-memory configuration controller.
 
 use super::bindings::{native_shortcut_id, CaptureInvocation, ShortcutBinding, DEFAULT_BINDING_ID};
-use super::storage::{parse_config, write_config, LoadedConfig};
+use super::storage::{parse_config, write_config, FileState, LoadedConfig};
 use super::types::*;
 use crate::inference::FrozenInference;
 use crate::profiles::{
@@ -27,6 +27,13 @@ pub enum ConfigTransition {
 pub struct ConfigController {
     pub(super) path: PathBuf,
     pub(super) current: AppConfig,
+    /// What the file holds beyond `current`: ignored keys that saves keep,
+    /// unrecognised values, and whether a newer release owns the format.
+    file: FileState,
+    /// Declared model replacements; tests substitute their own.
+    model_updates: Vec<crate::model_updates::ModelUpdate>,
+    /// Accepted updates waiting for their local model to download.
+    pending_model_updates: Vec<PendingModelUpdate>,
     /// Native IDs identify registrations; strings are retained for runtime calls.
     active_shortcuts: BTreeMap<u32, String>,
     registration_suspended: bool,
@@ -37,21 +44,36 @@ pub struct ConfigController {
 
 pub type SharedConfig = std::sync::Arc<std::sync::Mutex<ConfigController>>;
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct PendingModelUpdate {
+    profile_id: String,
+    keep_previous: bool,
+}
+
+/// A replacement model offered to one Profile.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ModelUpdateOffer {
+    pub profile_name: String,
+    pub provider: crate::inference_profiles::InferenceBackend,
+    pub from: String,
+    pub to: String,
+}
+
 impl ConfigController {
     pub fn load_or_default(
         path: impl Into<PathBuf>,
         runtime: Box<dyn ShortcutRuntime>,
     ) -> Result<(Self, Option<ConfigError>), ConfigError> {
         let path = path.into();
-        let (mut current, startup_error) = match fs::read_to_string(&path) {
+        let (mut current, file, startup_error) = match fs::read_to_string(&path) {
             Ok(raw) => match parse_config(&path, &raw) {
-                Ok(loaded) => (loaded.config, None),
-                Err(error) => (AppConfig::default(), Some(error)),
+                Ok(loaded) => (loaded.config, loaded.file, None),
+                Err(error) => (AppConfig::default(), FileState::default(), Some(error)),
             },
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
                 let config = AppConfig::default();
                 write_config(&path, &config)?;
-                (config, None)
+                (config, FileState::default(), None)
             }
             Err(error) => {
                 return Err(ConfigError::io(
@@ -65,13 +87,16 @@ impl ConfigController {
             guided |= profile.normalize_models();
         }
         let provisioned = startup_error.is_none() && current.provision_profiles();
-        if startup_error.is_none() && (guided || provisioned) {
+        if startup_error.is_none() && file.newer_version.is_none() && (guided || provisioned) {
             write_config(&path, &current)?;
         }
         Ok((
             Self {
                 path,
                 current,
+                file,
+                model_updates: crate::model_updates::declared().to_vec(),
+                pending_model_updates: Vec::new(),
                 active_shortcuts: BTreeMap::new(),
                 registration_suspended: false,
                 last_error: None,
@@ -87,13 +112,15 @@ impl ConfigController {
             version: self.current.version,
             capture_bindings: self.capture_binding_snapshots(),
             open_shortcut: self.current.shortcuts.open.clone(),
-            ui_mode: self.current.ui.mode,
+            ui_mode: self.current.ui.mode.value(),
             sounds_enabled: self.current.ui.sounds_enabled,
             keep_history_originals: self.current.history.keep_originals,
             automatic_update_checks: self.current.updates.check_automatically,
             overlay_enabled: self.current.capture.overlay_enabled,
-            overlay_position: self.current.capture.overlay_position,
+            overlay_position: self.current.capture.overlay_position.value(),
             config_path: self.path.display().to_string(),
+            unknown_settings: self.file.unknown.clone(),
+            newer_config_version: self.file.newer_version,
             registered: self.is_fully_registered(),
             registration_error: self
                 .last_error
@@ -114,11 +141,11 @@ impl ConfigController {
                         model_settings: profile
                             .model_settings
                             .as_ref()
-                            .map(|m| m.snapshot(&self.path)),
+                            .map(|m| self.model_settings_snapshot(profile, m)),
                         rules_model_settings: profile
                             .rules_model_settings
                             .as_ref()
-                            .map(|m| m.snapshot(&self.path)),
+                            .map(|m| self.model_settings_snapshot(profile, m)),
                         rules_model_mode: profile.rules_model_mode,
                         conversion: profile.conversion.clone(),
                         additional_rules: profile.additional_rules.clone(),
@@ -373,7 +400,7 @@ impl ConfigController {
     ) -> Result<ConfigSnapshot, ConfigError> {
         self.check_profile_revision(expected_revision)?;
         let mut candidate = self.current.clone();
-        candidate.ui.mode = mode;
+        candidate.ui.mode = mode.into();
         self.apply_candidate(candidate, true)
     }
 
@@ -399,7 +426,7 @@ impl ConfigController {
     ) -> Result<ConfigSnapshot, ConfigError> {
         self.check_profile_revision(expected_revision)?;
         let mut candidate = self.current.clone();
-        candidate.capture.overlay_position = position;
+        candidate.capture.overlay_position = position.into();
         self.apply_candidate(candidate, true)
     }
 
@@ -589,6 +616,10 @@ impl ConfigController {
                 None,
             )));
         }
+        // The editor does not carry declined updates, so keep the saved list.
+        profile.declined_model_updates = candidate.processing.profiles[&id]
+            .declined_model_updates
+            .clone();
         candidate.processing.profiles.insert(id, profile);
         self.apply_candidate(candidate, true)
     }
@@ -667,6 +698,7 @@ impl ConfigController {
         }
         let mut candidate = self.current.clone();
         candidate.processing.active_profile = id;
+        candidate.processing.saved_active_profile = None;
         self.apply_candidate(candidate, true)
     }
 
@@ -675,19 +707,174 @@ impl ConfigController {
             Ok(config) => config,
             Err(error) => return ConfigTransition::Rejected(self.remember_error(error)),
         };
-        let candidate = loaded.config;
+        let LoadedConfig {
+            config: candidate,
+            file,
+        } = loaded;
         if candidate == self.current {
-            if self.last_error.is_some() {
+            let file_changed = file != self.file;
+            self.file = file;
+            if self.last_error.is_some() || file_changed {
                 self.last_error = None;
                 self.revision = self.revision.saturating_add(1);
                 return ConfigTransition::Changed(self.snapshot());
             }
             return ConfigTransition::Unchanged(self.snapshot());
         }
+        let previous_file = std::mem::replace(&mut self.file, file);
         match self.apply_candidate(candidate, false) {
             Ok(snapshot) => ConfigTransition::Changed(snapshot),
-            Err(error) => ConfigTransition::Rejected(error),
+            Err(error) => {
+                self.file = previous_file;
+                ConfigTransition::Rejected(error)
+            }
         }
+    }
+
+    fn model_settings_snapshot(
+        &self,
+        profile: &crate::profiles::ProcessingProfile,
+        settings: &crate::inference_profiles::ModelSettings,
+    ) -> crate::inference_profiles::ModelSettingsSnapshot {
+        let mut snapshot = settings.snapshot(&self.path);
+        snapshot.update = profile
+            .model_update(settings, &self.model_updates)
+            .map(str::to_owned);
+        snapshot
+    }
+
+    #[cfg(test)]
+    pub(crate) fn set_model_updates(&mut self, updates: Vec<crate::model_updates::ModelUpdate>) {
+        self.model_updates = updates;
+    }
+
+    /// The replacement offered to a Profile, if any.
+    pub fn model_update_offer(&self, profile_id: &str) -> Option<ModelUpdateOffer> {
+        let profile = self.current.processing.profiles.get(profile_id)?;
+        let (provider, from, to) = profile.offered_model_update(&self.model_updates)?;
+        Some(ModelUpdateOffer {
+            profile_name: profile.name.clone(),
+            provider,
+            from,
+            to: to.to_owned(),
+        })
+    }
+
+    /// Whether a Profile other than `except`, including ones this build cannot
+    /// read, uses a model.
+    pub fn model_in_use(
+        &self,
+        provider: crate::inference_profiles::InferenceBackend,
+        model: &str,
+        except: Option<&str>,
+    ) -> bool {
+        let available = self
+            .current
+            .processing
+            .profiles
+            .iter()
+            .any(|(id, profile)| {
+                Some(id.as_str()) != except
+                    && [&profile.model_settings, &profile.rules_model_settings]
+                        .into_iter()
+                        .flatten()
+                        .any(|settings| settings.provider == provider && settings.model == model)
+            });
+        let unavailable = self
+            .current
+            .processing
+            .unavailable
+            .values()
+            .flat_map(|profile| &profile.models)
+            .any(|(saved_provider, saved_model)| {
+                saved_provider == provider.id() && saved_model == model
+            });
+        available || unavailable
+    }
+
+    /// Remember an accepted update until its local model finishes downloading.
+    pub fn queue_model_update(&mut self, profile_id: String, keep_previous: bool) {
+        self.pending_model_updates
+            .retain(|pending| pending.profile_id != profile_id);
+        self.pending_model_updates.push(PendingModelUpdate {
+            profile_id,
+            keep_previous,
+        });
+    }
+
+    /// Accepted updates whose target is the model that just downloaded. Each
+    /// is returned once, as `(profile ID, keep previous)`.
+    pub fn take_ready_model_updates(&mut self, model: &str) -> Vec<(String, bool)> {
+        let mut ready = Vec::new();
+        let mut waiting = Vec::new();
+        for pending in std::mem::take(&mut self.pending_model_updates) {
+            match self.model_update_offer(&pending.profile_id) {
+                Some(offer) if offer.to == model => {
+                    ready.push((pending.profile_id, pending.keep_previous));
+                }
+                Some(_) => waiting.push(pending),
+                None => {}
+            }
+        }
+        self.pending_model_updates = waiting;
+        ready
+    }
+
+    /// Move a Profile to its offered model. With `keep_previous_as`, a copy
+    /// named after that model label keeps the current model and is never
+    /// offered this update.
+    pub fn update_profile_model(
+        &mut self,
+        id: String,
+        keep_previous_as: Option<String>,
+        expected_revision: u64,
+    ) -> Result<ConfigSnapshot, ConfigError> {
+        self.check_profile_revision(expected_revision)?;
+        let Some(offer) = self.model_update_offer(&id) else {
+            return Err(self.remember_error(ConfigError::validation(
+                &self.path,
+                format!("profile {id:?} has no model update"),
+                None,
+            )));
+        };
+        let mut candidate = self.current.clone();
+        if let Some(label) = keep_previous_as {
+            let mut kept = candidate.processing.profiles[&id].clone();
+            let base = format!("{} ({label})", kept.name);
+            let mut name = base.clone();
+            let mut suffix = 2;
+            while candidate
+                .processing
+                .profile_names()
+                .any(|(_, existing)| existing.trim().eq_ignore_ascii_case(&name))
+            {
+                name = format!("{base} {suffix}");
+                suffix += 1;
+            }
+            kept.name = name;
+            kept.declined_model_updates.push(offer.to.clone());
+            let kept_id = next_profile_id(&candidate.processing);
+            candidate.processing.profiles.insert(kept_id, kept);
+        }
+        let profile = candidate
+            .processing
+            .profiles
+            .get_mut(&id)
+            .expect("offer belongs to an existing profile");
+        for settings in [
+            &mut profile.model_settings,
+            &mut profile.rules_model_settings,
+        ]
+        .into_iter()
+        .flatten()
+        {
+            if settings.provider == offer.provider && settings.model == offer.from {
+                settings.model = offer.to.clone();
+            }
+        }
+        self.pending_model_updates
+            .retain(|pending| pending.profile_id != id);
+        self.apply_candidate(candidate, true)
     }
 
     pub(super) fn remember_error(&mut self, mut error: ConfigError) -> ConfigError {
@@ -714,6 +901,15 @@ impl ConfigController {
         candidate
             .validate(&self.path)
             .map_err(|error| self.remember_error(error))?;
+        // A newer release owns the file's format; keep its contents intact.
+        let read_only = self.file.newer_version.is_some();
+        if write && read_only {
+            return Err(self.remember_error(ConfigError::validation(
+                &self.path,
+                "settings were saved by a newer version of isoboard; update isoboard to change them",
+                None,
+            )));
+        }
         let old_config = self.current.clone();
         let old_active = self.active_shortcuts.clone();
         if !self.registration_suspended {
@@ -722,7 +918,7 @@ impl ConfigController {
                 return Err(self.remember_error(error));
             }
         }
-        if write || provisioned || guided {
+        if !read_only && (write || provisioned || guided) {
             if let Err(error) = write_config(&self.path, &candidate) {
                 if !self.registration_suspended {
                     self.sync_runtime(&old_active).ok();
@@ -777,22 +973,23 @@ impl ConfigController {
         except_id: &str,
     ) -> Result<(), ConfigError> {
         let normalized = name.to_lowercase();
-        if self
+        let Some(conflict) = self
             .current
             .processing
-            .profiles
-            .iter()
-            .any(|(id, profile)| {
-                id != except_id && profile.name.trim().to_lowercase() == normalized
+            .profile_names()
+            .find(|(id, profile_name)| {
+                *id != except_id && profile_name.trim().to_lowercase() == normalized
             })
-        {
-            return Err(self.remember_error(ConfigError::validation(
-                &self.path,
-                format!("duplicate profile name {:?}", name),
-                None,
-            )));
-        }
-        Ok(())
+            .map(|(id, _)| id.to_owned())
+        else {
+            return Ok(());
+        };
+        let message = if self.current.processing.unavailable.contains_key(&conflict) {
+            format!("the name {name:?} is used by a Profile from a newer isoboard")
+        } else {
+            format!("duplicate profile name {name:?}")
+        };
+        Err(self.remember_error(ConfigError::validation(&self.path, message, None)))
     }
 
     fn read_disk_config(&self) -> Result<LoadedConfig, ConfigError> {
@@ -808,6 +1005,14 @@ impl ConfigController {
     fn desired_shortcuts(&self, config: &AppConfig) -> Result<BTreeMap<u32, String>, ConfigError> {
         let mut desired = BTreeMap::new();
         for binding in &config.capture.bindings {
+            // A shortcut for a profile this build cannot use stays unregistered.
+            if binding
+                .profile_id
+                .as_ref()
+                .is_some_and(|id| config.processing.unavailable.contains_key(id))
+            {
+                continue;
+            }
             let id = native_shortcut_id(&binding.shortcut).map_err(|error| {
                 ConfigError::validation(
                     &self.path,
@@ -905,11 +1110,18 @@ impl ConfigController {
         }
     }
 
+    /// Shortcuts for Profiles this build cannot use stay hidden with them.
     fn capture_binding_snapshots(&self) -> Vec<CaptureBindingSnapshot> {
         self.current
             .capture
             .bindings
             .iter()
+            .filter(|binding| {
+                binding
+                    .profile_id
+                    .as_ref()
+                    .is_none_or(|id| !self.current.processing.unavailable.contains_key(id))
+            })
             .map(|binding| CaptureBindingSnapshot {
                 id: binding.id.clone(),
                 shortcut: binding.shortcut.clone(),

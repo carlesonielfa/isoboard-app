@@ -16,11 +16,13 @@ use std::{
 use crate::product_config::evaluation_seconds;
 
 #[derive(Clone, Default, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 struct Record {
     started_at: Option<u64>,
     last_seen: u64,
     notice_dismissed: bool,
+    /// Fields written by newer releases, kept so saving does not drop them.
+    #[serde(flatten)]
+    extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Clone, Serialize, Type)]
@@ -196,6 +198,7 @@ impl LicenseStore {
                 started_at: Some(time),
                 last_seen: time,
                 notice_dismissed: false,
+                extra: self.record.extra.clone(),
             })?;
         }
         Ok(self.refresh(time))
@@ -380,6 +383,7 @@ mod tests {
                 started_at: Some(start),
                 last_seen: start,
                 notice_dismissed: false,
+                extra: Default::default(),
             };
             assert_eq!(store.status(100), EvaluationStatus::Unavailable);
             assert!(!store.snapshot(100).needs_choice);

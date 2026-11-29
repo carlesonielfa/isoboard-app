@@ -19,6 +19,7 @@ mod licensing;
 pub mod local_models;
 pub mod managed_credentials;
 mod model_catalog;
+mod model_updates;
 mod notifications;
 mod product_config;
 mod profiles;
@@ -78,9 +79,12 @@ pub fn run() {
                 let Some(invocation) = config.resolve_capture_shortcut_id(native_id) else {
                     return;
                 };
-                config
+                let Some(context) = config
                     .resolve_capture_context(&invocation.profile_id, Some(invocation.binding_id))
-                    .expect("capture binding profile must exist")
+                else {
+                    return;
+                };
+                context
             };
             let coordinator = app.state::<capture::CaptureCoordinator>().inner().clone();
             let inference = app
@@ -186,11 +190,15 @@ pub fn run() {
                 .map_err(|error| format!("could not initialize local inference worker: {error}"))?;
             #[cfg(feature = "local-inference")]
             if let Some(worker) = inference.local_worker() {
-                worker
-                    .models()
-                    .set_download_completion_handler(std::sync::Arc::new(
-                        notifications::model_downloaded,
-                    ));
+                worker.models().set_download_completion_handler({
+                    let handle = app.handle().clone();
+                    std::sync::Arc::new(move |model| {
+                        if !config::model_update_commands::finish_downloaded_updates(&handle, model)
+                        {
+                            notifications::model_downloaded(model);
+                        }
+                    })
+                });
                 let handle = app.handle().clone();
                 worker
                     .models()

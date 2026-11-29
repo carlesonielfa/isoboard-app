@@ -674,10 +674,13 @@ emits `completed` with the canonical full document only after that write
 succeeds. Clipboard history follows the settled SQLite contract above. RTF
 remains downstream work.
 
-This pre-release configuration accepts an empty file, `version = 1` alone, or
+The configuration accepts an empty file, `version = 1` alone, or
 any omitted section or field and fills in the defaults. Explicit invalid or
-unknown values, unknown fields, and unsupported versions are rejected without
-overwriting the last valid configuration. Clearing the file is a valid reset.
+unknown values and unsupported versions are rejected without overwriting the
+last valid configuration. Unknown fields and enum values are ignored, listed in
+Settings, and kept when the file is saved. A Profile this build cannot read is
+hidden, along with its shortcuts, and kept unchanged. A file with a higher version is
+read-only. Saving keeps the file's comments and formatting. Clearing the file is a valid reset.
 No migration or manual rewrite is required. This checkpoint includes the
 inference settings surface and capture-time HTML inference. A processing
 profile without an inference assignment reports a sanitized failure.

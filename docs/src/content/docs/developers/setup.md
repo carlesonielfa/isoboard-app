@@ -154,9 +154,9 @@ The app writes diagnostics to standard error with an `isoboard:` prefix and has 
 
 For a release build, start the binary from a terminal to see the same output. Debug mode in the app footer shows resident memory of the native process and the number of loaded local model bundles.
 
-## Reset pre-release configuration
+## Reset configuration
 
-The schema stays at version 1 until the first public release, with no migrations. If an old `config.toml` no longer loads, for example after a schema refactor, quit isoboard, move the file to a backup name, and restart. The app creates defaults and runs setup again. Do not delete the `models/` folder or the managed credentials to reset Profiles. See [Configuration system](../configuration/) for the rules.
+If a development `config.toml` no longer loads, for example after a schema change on a branch, quit isoboard, move the file to a backup name, and restart. The app creates defaults and runs setup again. Do not delete the `models/` folder or the managed credentials to reset Profiles. See [Configuration system](../configuration/) for the rules.
 
 ## Probe tools
 

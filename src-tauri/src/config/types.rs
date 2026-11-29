@@ -1,6 +1,7 @@
 //! Configuration schema, validation errors, and frontend snapshots.
 
 use super::bindings::{validate_bindings, ShortcutBinding};
+use super::recognized::Recognized;
 use crate::inference_profiles::{InferenceConfig, InferenceSnapshot};
 use crate::profiles::{
     default_processing_config, normalize_additional_rules, validate_profile_id,
@@ -32,7 +33,6 @@ impl ShortcutRecordingState {
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
-#[serde(deny_unknown_fields)]
 #[serde(default)]
 pub(crate) struct AppConfig {
     #[serde(default = "default_config_version")]
@@ -56,24 +56,22 @@ pub(crate) enum UiMode {
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
-#[serde(deny_unknown_fields)]
 #[serde(default)]
 pub(crate) struct UiConfig {
-    pub(crate) mode: UiMode,
+    pub(crate) mode: Recognized<UiMode>,
     pub(crate) sounds_enabled: bool,
 }
 
 impl Default for UiConfig {
     fn default() -> Self {
         Self {
-            mode: UiMode::default(),
+            mode: Recognized::default(),
             sounds_enabled: true,
         }
     }
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
-#[serde(deny_unknown_fields)]
 #[serde(default)]
 pub(crate) struct UpdatesConfig {
     pub(crate) check_automatically: bool,
@@ -88,7 +86,6 @@ impl Default for UpdatesConfig {
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
-#[serde(deny_unknown_fields)]
 #[serde(default)]
 pub(crate) struct HistoryConfig {
     /// Keeps full-resolution captures of recent entries for reprocessing.
@@ -104,7 +101,6 @@ impl Default for HistoryConfig {
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
-#[serde(deny_unknown_fields)]
 #[serde(default)]
 pub(crate) struct ShortcutConfig {
     #[serde(default = "default_open_shortcut")]
@@ -120,13 +116,12 @@ impl Default for ShortcutConfig {
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
-#[serde(deny_unknown_fields)]
 #[serde(default)]
 pub(crate) struct CaptureConfig {
     #[serde(default = "default_bindings")]
     pub(crate) bindings: Vec<ShortcutBinding>,
     pub(crate) overlay_enabled: bool,
-    pub(crate) overlay_position: OverlayPosition,
+    pub(crate) overlay_position: Recognized<OverlayPosition>,
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Serialize, specta::Type)]
@@ -161,7 +156,7 @@ impl Default for CaptureConfig {
         Self {
             bindings: default_bindings(),
             overlay_enabled: true,
-            overlay_position: OverlayPosition::default(),
+            overlay_position: Recognized::default(),
         }
     }
 }
@@ -199,7 +194,11 @@ impl AppConfig {
         if self.processing.profiles.is_empty() {
             return Err(ConfigError::validation(
                 path,
-                "processing must contain at least one profile",
+                if self.processing.unavailable.is_empty() {
+                    "processing must contain at least one profile"
+                } else {
+                    "no profile in the file can be used by this version of isoboard"
+                },
                 None,
             ));
         }
@@ -219,19 +218,21 @@ impl AppConfig {
         }
 
         let mut names = std::collections::HashSet::new();
-        for (id, profile) in &self.processing.profiles {
-            validate_profile_id(id)
-                .map_err(|message| ConfigError::validation(path, message, None))?;
-            validate_profile_name(path, &profile.name)?;
-            normalize_additional_rules(&profile.additional_rules)
-                .map_err(|message| ConfigError::validation(path, message, None))?;
-            if !names.insert(profile.name.trim().to_lowercase()) {
+        for (id, name) in self.processing.profile_names() {
+            if !names.insert(name.trim().to_lowercase()) {
                 return Err(ConfigError::validation(
                     path,
-                    format!("duplicate profile name {:?}", profile.name),
+                    format!("duplicate profile name {:?}", name),
                     None,
                 ));
             }
+            validate_profile_id(id)
+                .map_err(|message| ConfigError::validation(path, message, None))?;
+        }
+        for profile in self.processing.profiles.values() {
+            validate_profile_name(path, &profile.name)?;
+            normalize_additional_rules(&profile.additional_rules)
+                .map_err(|message| ConfigError::validation(path, message, None))?;
         }
 
         validate_bindings(self, path)?;
@@ -299,6 +300,10 @@ pub(crate) struct ConfigSnapshot {
     pub(crate) overlay_enabled: bool,
     pub(crate) overlay_position: OverlayPosition,
     pub(crate) config_path: String,
+    /// Settings in the file that this build ignores, as dotted paths.
+    pub(crate) unknown_settings: Vec<String>,
+    /// Set when a newer isoboard saved the file; changes are refused.
+    pub(crate) newer_config_version: Option<u32>,
     pub(crate) registered: bool,
     pub(crate) registration_error: Option<String>,
     pub(crate) last_error: Option<ConfigError>,
@@ -479,11 +484,14 @@ impl AppConfig {
                 .providers
                 .get(backend.id())
                 .is_some_and(|p| p.credential_ref.is_some())
-                || self.inference.provisioned_providers.contains(&backend)
+                || self
+                    .inference
+                    .provisioned_providers
+                    .contains(&Recognized::Known(backend))
             {
                 continue;
             }
-            self.inference.provisioned_providers.push(backend);
+            self.inference.provisioned_providers.push(backend.into());
             changed = true;
             for seed in crate::builtin_inference_profiles::profiles()
                 .iter()
@@ -494,9 +502,8 @@ impl AppConfig {
                 let mut suffix = 2;
                 while self
                     .processing
-                    .profiles
-                    .values()
-                    .any(|p| p.name.eq_ignore_ascii_case(&name))
+                    .profile_names()
+                    .any(|(_, existing)| existing.eq_ignore_ascii_case(&name))
                 {
                     name = format!("{} {}", seed.name, suffix);
                     suffix += 1;

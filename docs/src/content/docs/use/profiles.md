@@ -102,6 +102,10 @@ You need at least one. isoboard sets no upper limit.
 
 Yes. Each Profile chooses its own model. One can use isOCR and another an AI provider.
 
+**What does "A new version is available" mean?**
+
+A newer model replaces the one this Profile uses. The **Profiles** tab and the Profile show a **!** until you choose. Click the **!** to go to the update button, then choose it to see what changes. **Update** moves the Profile to the new model. **Keep both** also saves a copy of the Profile that stays on the current model. **Not now** changes nothing. A local model downloads first, and captures keep using the current model until the download finishes. When no Profile uses the old local model any more, isoboard removes it from your Mac.
+
 **Where are Profiles stored?**
 
 In `config.toml`, so you can edit or share them. See [the configuration file](../../reference/configuration-file/).

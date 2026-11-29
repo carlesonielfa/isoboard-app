@@ -16,7 +16,7 @@ isoboard puts both versions on the clipboard:
 
 | Version | What it contains | Used by |
 |---|---|---|
-| Rich content | Text with styling, tables, links and images | Apps that accept formatted content, such as word processors, spreadsheets and many note apps |
+| Rich content | Text with styling, tables and images | Apps that accept formatted content, such as word processors, spreadsheets and many note apps |
 | Plain text | The same text without styling. Table cells are separated by spaces and rows by line breaks. | Apps and fields that accept only text, such as terminals, search boxes and some chat apps |
 
 Not every app supports rich content, and the ones that do support it to different degrees. One app may keep tables and images but drop colors, and another may keep everything but need some rearranging.
@@ -27,7 +27,7 @@ These are the apps tested so far. This table is a work in progress and will grow
 
 | App | Text styling | Tables | Images | Notes |
 |---|:---:|:---:|:---:|---|
-| Microsoft Word | ✅ | ✅ | ✅ | For the best result, paste with **Keep Source Formatting**. See [the FAQ below](#frequently-asked-questions). |
+| Microsoft Word | ✅ | ✅ | ✅ | |
 | Microsoft Excel | ✅ | ✅ | ✅ | Tables paste into cells. |
 | Google Docs | ✅ | ✅ | ✅ | |
 | Microsoft PowerPoint | ✅ | ✅ | ✅ | Everything pastes, but you may need to move and resize elements afterward. |
@@ -51,11 +51,10 @@ isoboard keeps the structure a model reads from your capture, then cleans it so 
 | Text | Headings, paragraphs, bold, italic and other emphasis, lists, quotes and code |
 | Tables | Rows, columns, merged cells and captions. Borders are kept where the capture shows them. |
 | Colors | Text and background colors, if **Colors** is on in the [Profile](../profiles/) |
-| Layout | Alignment, font size, indentation and spacing |
-| Links | Web and email links. Other links lose their address and stay as text. |
+| Layout | Alignment, font size and indentation |
 | Images | Photos and figures in the capture, cropped and added to the result, if **Images** is on |
 
-The plain-text version has no Markdown symbols, table borders or link addresses.
+The plain-text version has no Markdown symbols or table borders.
 
 ## How do I paste only the text?
 
@@ -82,7 +81,7 @@ The destination app accepts only plain text, or it kept only the text from the r
 
 **How do I get the best results in Microsoft Word?**
 
-Paste as usual, then select the **Paste Options** button that appears next to the pasted content and choose **Keep Source Formatting**. Word's other paste options can drop colors, table styling or images. To make it the default, set pasting from other programs to **Keep Source Formatting** in Word's settings.
+Paste as usual. Word keeps the formatting of pasted content by default, so styling, colors, tables and images all come through. If a result looks plain, select the **Paste Options** button that appears next to the pasted content and check that **Keep Source Formatting** is chosen. Word's other paste options can drop colors, table styling or images.
 
 **Can I paste a table into Excel or Google Sheets?**
 

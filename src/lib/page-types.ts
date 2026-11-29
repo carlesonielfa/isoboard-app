@@ -59,7 +59,7 @@ export type ProcessingPromptTemplateDefaults =
   import('$lib/generated/bindings').PromptTemplateDefaults;
 
 export type ProcessingProfilesViewState = {
-  pending: 'create' | 'update' | 'rename' | 'delete' | 'select' | null;
+  pending: 'create' | 'update' | 'rename' | 'delete' | 'select' | 'updateModel' | null;
   error: string | null;
 };
 

@@ -7,6 +7,8 @@
   import SettingsHeader from '$lib/components/SettingsHeader.svelte';
   import SettingsSectionIcon from '$lib/components/SettingsSectionIcon.svelte';
   import type { SettingsSectionIconName } from '$lib/components/SettingsSectionIcon.svelte';
+  import AttentionBadge from '$lib/components/AttentionBadge.svelte';
+  import type { Attention, AttentionTarget } from '$lib/attention';
 
   export type SettingsSection = SettingsSectionIconName;
 
@@ -30,6 +32,8 @@
     captureActions,
     hidden = false,
     sounds = false,
+    attention = {},
+    onAttention,
   }: {
     value: SettingsSection;
     onChange: (value: SettingsSection) => void;
@@ -42,6 +46,10 @@
     captureActions?: Snippet;
     hidden?: boolean;
     sounds?: boolean;
+    /** Sections showing a `!` badge, with its reason and where it leads. */
+    attention?: Partial<Record<SettingsSection, Attention>>;
+    /** Opens the place a section's `!` badge points at. */
+    onAttention?: (target: AttentionTarget) => void;
   } = $props();
 
   // Scroll panels that reveal the maker mark when scrolled past their edges.
@@ -72,15 +80,26 @@
         class="w-fit max-w-full justify-start gap-0 overflow-x-auto overflow-y-hidden"
       >
         {#each sections as section (section.value)}
+          {@const notice = attention[section.value]}
           <Tabs.Trigger
             id={`settings-tab-${section.value}`}
             value={section.value}
             aria-controls={`settings-panel-${section.value}`}
-            aria-label={section.label}
+            aria-label={notice ? `${section.label}, ${notice.reason}` : section.label}
             title={section.label}
             class="h-toolbar-button !w-auto !min-w-10 shrink-0 gap-0 px-2 py-1 transition-[background-color,color,box-shadow] duration-200 ease-out data-[state=active]:bg-highlight data-[state=active]:text-canvas motion-reduce:transition-none"
           >
-            <SettingsSectionIcon name={section.value} active={value === section.value} />
+            <span class="relative inline-flex">
+              <SettingsSectionIcon name={section.value} active={value === section.value} />
+              {#if notice}
+                <AttentionBadge
+                  nested
+                  label={notice.reason}
+                  onclick={() => onAttention?.(notice.target)}
+                  class="absolute -right-1.5 -top-1"
+                />
+              {/if}
+            </span>
             <span
               aria-hidden="true"
               class={`inline-block overflow-hidden whitespace-nowrap text-left transition-[max-width,opacity,margin] duration-200 ease-out motion-reduce:transition-none ${value === section.value ? 'max-w-40 ml-1.5 opacity-100' : 'max-w-0 ml-0 opacity-0'}`}

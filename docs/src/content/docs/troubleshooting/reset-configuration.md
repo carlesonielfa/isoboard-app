@@ -15,7 +15,8 @@ Reset when isoboard shows one of these errors and you cannot fix the file by han
 
 - `could not parse config <path>: ...`
 - `unsupported config version N; expected 1`
-- `unknown field` followed by a name, which means the file has a setting that isoboard does not know
+- `config version N was written by a newer isoboard and cannot be read`, if you cannot update isoboard
+- `no profile in the file can be used by this version of isoboard`
 - `active profile "..." does not exist`
 - `duplicate profile name "..."`
 - `processing must contain at least one profile`

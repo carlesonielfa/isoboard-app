@@ -101,12 +101,20 @@ pub async fn remove_local_model_download(
     if !receive.await.map_err(|error| error.to_string())? {
         return Ok(models.snapshot());
     }
-    require_idle_capture(&app)?;
-    let guard = models.begin_operation(&model, true)?;
-    unload(&app, &model).await?;
-    models.remove_download(&model).await?;
-    drop(guard);
+    remove_files(&app, &model).await?;
     Ok(models.snapshot())
+}
+
+/// Unload a model and delete its files, refusing while a capture or another
+/// model change is running.
+pub(crate) async fn remove_files(app: &AppHandle, model: &str) -> Result<(), String> {
+    require_idle_capture(app)?;
+    let models = models(app)?;
+    let guard = models.begin_operation(model, true)?;
+    unload(app, model).await?;
+    models.remove_download(model).await?;
+    drop(guard);
+    Ok(())
 }
 async fn unload(app: &AppHandle, model: &str) -> Result<(), String> {
     #[cfg(feature = "local-inference")]

@@ -23,14 +23,44 @@
 
 ## Development
 
-### Pre-release configuration schema
+### Configuration compatibility
 
-The app is unreleased. Keep the TOML schema at version 1 until the first public
-release. An empty `config.toml`, a file containing only `version = 1`, and files
-with omitted sections or fields load the documented defaults. Explicit invalid
-or unknown values, unknown fields, and unsupported versions are errors; preserve
-the last valid configuration. Do not add migration, legacy virtual-profile, or
-shortcut-only format-preservation branches before release.
+The app is released, so every persisted format must stay compatible. A
+`config.toml`, history database, licensing record, or downloaded model written by
+an earlier release must keep loading after an upgrade, and the app must not
+discard or rewrite user data it cannot interpret. Additive changes keep the TOML
+schema at version 1. A change that existing files cannot load needs a migration
+and a test that upgrades a file written in the previous format. Consider
+downgrades too: a field or enum value added now can make an older build reject
+the file.
+
+An empty `config.toml`, a file containing only `version = 1`, and files with
+omitted sections or fields load the documented defaults. Explicit invalid values
+of the wrong type and versions below 1 are errors; the last valid configuration
+is preserved. Anything a newer release may have written loads instead:
+
+- Unknown fields: `storage.rs` finds them with `serde_ignored` and reports them
+  as `unknownSettings`. They stay in the file: nothing caches them.
+- Unknown enum strings: wrap persisted enums outside Profiles in
+  `config::recognized::Recognized<T>`, which keeps the written string and acts
+  on the default.
+- Unknown provider IDs under `inference.providers` are skipped and kept.
+- A Profile that fails to load or fails its own checks becomes unavailable:
+  left untouched in the file, listed in `ProcessingConfig.unavailable` with its
+  name (reserved) and models, its shortcuts unregistered, and its ID kept as
+  the saved active profile until the user selects another.
+- A higher `version` loads what this build understands and is read-only; every
+  save is refused.
+
+The file on disk is the only record of what this build does not own. Each save
+re-reads it, merges the serialized configuration into it with `toml_edit` and
+leaves foreign keys and unavailable Profiles alone, so comments and formatting
+survive too. The merged file must read back and serialize to the same text as
+the configuration being saved, or the save is refused. A file with errors is
+never overwritten. Do not add `deny_unknown_fields` to persisted formats (`config.toml`
+structs and the licensing JSON records, which keep unknown fields in a flattened
+`extra` map). Keep it on build-time JSONC, the local model catalog, and IPC
+drafts.
 The defaults are version 1, the standard default capture binding, the `default`
 profile, and empty provider and provisioning records.
 
@@ -201,6 +231,15 @@ deletion. Shortcut profile selects remain selection-only.
 - Keep layouts stable while an action is in progress. Remove redundant helper
   copy and confirmation controls, while retaining useful errors and accessible
   labels.
+- Every `!` attention badge (`AttentionBadge`) has a tooltip that says what it
+  is flagging (for example "A new model version is available for “Accurate”"),
+  not a bare "Needs attention". Wherever there is a place that resolves it, the
+  badge is a button that opens that place: the section, the Profile and the
+  control itself, scrolled into view and focused. Mark that control with
+  `data-attention-target` and route to it through `AttentionTarget` in
+  `src/lib/attention.ts`. A badge that already sits at its destination only
+  needs the tooltip. Native surfaces follow the same rule where macOS allows,
+  for example the menu bar tooltip naming a ready update.
 ### Profile tabs
 
 - Profiles and History use the shared `SidebarTabs` family of wrappers.
@@ -226,6 +265,10 @@ Add a changelog line with every user-visible change:
 - If the current version is unreleased, add the line to its section. When a
   feature lands in a pending patch version, change it to the next minor
   version, for example 1.0.1 to 1.1.0, and rename its section.
+- When a version is released, update
+  `docs/src/content/docs/reference/release-notes.md` to list the released
+  versions with the same items as `CHANGELOG.md`, and name the new release in
+  its intro and description.
 - Keep the version the same in `package.json`, `src-tauri/Cargo.toml`, and
   `src-tauri/tauri.conf.json`, and rebuild to refresh `Cargo.lock`.
 

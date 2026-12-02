@@ -55,6 +55,7 @@ pub(crate) fn builder() -> Builder<tauri::Wry> {
             crate::local_models::commands::get_local_models_state,
             crate::local_models::commands::prepare_local_model,
             crate::local_models::commands::download_local_model,
+            crate::config::model_update_commands::update_profile_model,
             crate::local_models::commands::cancel_local_model_download,
             crate::local_models::commands::remove_local_model_download,
             crate::config::commands::get_capture_config,

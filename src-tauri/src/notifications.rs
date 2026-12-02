@@ -42,6 +42,26 @@ pub(crate) fn open_notification_settings() -> Result<(), String> {
     Err("Notification settings are only available on macOS.".into())
 }
 
+/// Tell the user a Profile moved to a new model after its download finished.
+pub(crate) fn profile_model_updated(profile: &str, model: &str) {
+    #[cfg(target_os = "macos")]
+    {
+        let (profile, model) = (profile.to_owned(), model.to_owned());
+        tauri::async_runtime::spawn(async move {
+            if matches!(
+                macos::permission().await,
+                Ok(NotificationPermission::Granted)
+            ) {
+                if let Err(error) = macos::profile_model_updated(&profile, &model) {
+                    eprintln!("isoboard: could not send profile update notification: {error}");
+                }
+            }
+        });
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = (profile, model);
+}
+
 pub(crate) fn model_downloaded(model: &str) {
     #[cfg(target_os = "macos")]
     {

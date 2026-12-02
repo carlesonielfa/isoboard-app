@@ -21,7 +21,6 @@ const KEYCHAIN_ERROR: &str = "Could not access the saved license key. Unlock Key
 const KIND: ManagedSecretKind = ManagedSecretKind::LicenseKey;
 
 #[derive(Clone, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 struct LicenseRecord {
     reference: ManagedSecretRef,
     masked_key: String,
@@ -34,14 +33,20 @@ struct LicenseRecord {
     granted: bool,
     rejection: Option<String>,
     support_expires_at: Option<u64>,
+    /// Fields written by newer releases, kept so saving does not drop them.
+    #[serde(flatten)]
+    extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Clone, Default, Serialize, Deserialize)]
-#[serde(default, deny_unknown_fields)]
+#[serde(default)]
 struct Record {
     license: Option<LicenseRecord>,
     choice_completed: bool,
     pending_cleanup: Vec<ManagedSecretRef>,
+    /// Fields written by newer releases, kept so saving does not drop them.
+    #[serde(flatten)]
+    extra: serde_json::Map<String, serde_json::Value>,
 }
 
 struct State {
@@ -279,6 +284,7 @@ impl CommercialService {
             granted: true,
             rejection: None,
             support_expires_at,
+            extra: Default::default(),
         });
         if let Err(error) = self.save(&mut state, record) {
             drop(state);

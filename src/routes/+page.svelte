@@ -18,6 +18,12 @@
   import LocalModelSetupStep from '$lib/components/LocalModelSetupStep.svelte';
   import ScreenCapturePermissionStep from '$lib/components/ScreenCapturePermissionStep.svelte';
   import SettingsTabs, { type SettingsSection } from '$lib/components/SettingsTabs.svelte';
+  import {
+    attentionSection,
+    revealAttention,
+    sectionAttention,
+    type AttentionTarget,
+  } from '$lib/attention';
   import ShortcutSettings from '$lib/components/ShortcutSettings.svelte';
   import { createCaptureController } from '$lib/capture-controller.svelte';
   import { createAppErrorStore } from '$lib/app-error-store.svelte';
@@ -86,6 +92,8 @@
     synthesizeInferenceProviders(inference.state.metadata, config.current.inference.providers),
   );
   let activeSection = $state<SettingsSection>('history');
+  // Where a clicked `!` badge leads, revealed once its section and Profile show.
+  let attentionTarget = $state<AttentionTarget | null>(null);
   let setupStep = $state<SetupGuideStep | 'permissions' | 'local' | 'license'>('permissions');
   let setupPath = $state<SetupPath>('local');
   let setupConnectedProvider = $state<string | null>(null);
@@ -397,6 +405,33 @@
     }
   }
 
+  function openAttention(target: AttentionTarget): void {
+    activeSection = attentionSection(target);
+    attentionTarget = target;
+    if (target.kind !== 'model-update') return;
+    // A click on the Profile's own row may already be selecting it.
+    void profiles.selectProfile(target.profileId).then((selected) => {
+      if (!selected && !profiles.state.pending && attentionTarget === target)
+        attentionTarget = null;
+    });
+  }
+
+  $effect(() => {
+    const target = attentionTarget;
+    if (!target || profiles.state.pending) return;
+    if (activeSection !== attentionSection(target)) {
+      attentionTarget = null;
+      return;
+    }
+    if (
+      target.kind === 'model-update' &&
+      config.current.processing.activeProfileId !== target.profileId
+    )
+      return;
+    attentionTarget = null;
+    void revealAttention(target);
+  });
+
   function backSetup(): void {
     if (setupStep === 'provider') {
       setupPath = 'local';
@@ -517,6 +552,8 @@
   {/if}
   <SettingsTabs
     value={activeSection}
+    attention={sectionAttention(config.current, updates.state.status)}
+    onAttention={openAttention}
     sounds={config.current.soundsEnabled}
     onChange={(section) => (activeSection = section)}
     hidden={setupVisible &&
@@ -621,6 +658,8 @@
         onSave={profiles.saveProfile}
         onDelete={profiles.deleteProfile}
         onSelect={profiles.selectProfile}
+        onUpdateModel={(id) => void profiles.updateModel(id)}
+        onOpenModelUpdate={(profileId) => openAttention({ kind: 'model-update', profileId })}
         backendMetadata={inference.state.metadata}
         {inferenceProviders}
         credentials={inference.state.readiness}
@@ -650,6 +689,8 @@
       <GeneralSettings
         {licensing}
         path={config.current.configPath}
+        unknownSettings={config.current.unknownSettings}
+        newerConfigVersion={config.current.newerConfigVersion}
         configLoaded={config.state.loaded}
         overlayEnabled={config.current.overlayEnabled}
         overlayEnabledDisabled={!availability.desktopAvailable ||

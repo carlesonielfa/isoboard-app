@@ -863,23 +863,29 @@ fn malformed_external_edit_keeps_last_good_runtime_and_ui_state() {
 }
 
 #[test]
-fn unknown_external_fields_are_rejected_without_overwrite() {
+fn unknown_external_fields_are_reported_and_kept_on_save() {
     let directory = test_path();
     let path = directory.join("config.toml");
     let (mut controller, _) = controller(&path);
-    let invalid = format!(
+    let newer = format!(
         "future_setting = true\n{}",
         config_toml(DEFAULT_CAPTURE_SHORTCUT)
     );
-    fs::write(&path, invalid.clone()).unwrap();
-    assert!(matches!(
-        controller.reload_from_disk(),
-        ConfigTransition::Rejected(ConfigError {
-            kind: ConfigErrorKind::Parse,
-            ..
-        })
-    ));
-    assert_eq!(fs::read_to_string(&path).unwrap(), invalid);
+    fs::write(&path, newer).unwrap();
+    let snapshot = match controller.reload_from_disk() {
+        ConfigTransition::Changed(snapshot) => snapshot,
+        other => panic!("unexpected transition {other:?}"),
+    };
+    assert!(snapshot.last_error.is_none());
+    assert_eq!(snapshot.unknown_settings, ["future_setting"]);
+
+    let saved = controller
+        .set_sounds_enabled(false, snapshot.revision)
+        .unwrap();
+    assert!(!saved.sounds_enabled);
+    let raw = fs::read_to_string(&path).unwrap();
+    assert!(raw.contains("future_setting = true"), "{raw}");
+    assert!(raw.contains("sounds_enabled = false"), "{raw}");
     finish(directory);
 }
 
@@ -889,7 +895,11 @@ fn config_version_errors_keep_parse_and_validation_classes() {
         ("[capture]\nbindings = []\n", ConfigErrorKind::Validation),
         ("version = \"one\"\n", ConfigErrorKind::Parse),
         ("version = -1\n", ConfigErrorKind::Parse),
-        ("version = 2\n", ConfigErrorKind::Validation),
+        ("version = 0\n", ConfigErrorKind::Validation),
+        (
+            "version = 2\n[capture]\nbindings = 'changed'\n",
+            ConfigErrorKind::Parse,
+        ),
     ];
     for (raw, expected_kind) in cases {
         let directory = test_path();
@@ -1082,6 +1092,7 @@ fn failed_config_write_keeps_registered_shortcuts_and_config_state() {
             application_mode_override: None,
             conversion_prompt_template: None,
             postprocessing_prompt_template: None,
+            declined_model_updates: Vec::new(),
         },
     );
     let blocked_parent = directory.join("write-blocker");
@@ -1159,35 +1170,57 @@ fn processing_profile_draft_round_trips_defaults_and_full_snapshot() {
 }
 
 #[test]
-fn processing_profile_partial_conversion_defaults_and_invalid_fields_are_strict() {
+fn profile_partial_conversion_defaults_and_invalid_values_isolate_the_profile() {
     let cases = [
-        "[processing.profiles.default.conversion]\ntables = false\n",
-        "[processing.profiles.default.conversion]\nunknown = true\n",
-        "[processing.profiles.default]\napplication_mode_override = \"later\"\n",
-        "[processing.profiles.default]\nadditional_rules = 42\n",
+        "[processing.profiles.default.conversion]\ntables = false\nunknown = true\n",
+        "application_mode_override = \"later\"\n",
+        "additional_rules = 42\n",
     ];
     for (index, suffix) in cases.iter().enumerate() {
         let directory = test_path();
-        let path = directory.join("config.toml");
-        let raw =
-            format!("version = 1\n\n[processing.profiles.default]\nname = \"Default\"\n\n{suffix}");
-        fs::create_dir_all(&directory).unwrap();
-        fs::write(&path, &raw).unwrap();
+        let raw = format!(
+            "version = 1\n\n[processing.profiles.default]\nname = \"Default\"\n{suffix}\n[processing.profiles.other]\nname = \"Other\"\n"
+        );
+        let path = write_config_file(&directory, &raw);
         let runtime = Box::new(FakeRuntime(Arc::new(Mutex::new(RuntimeState::default()))));
         let (controller, startup_error) =
             ConfigController::load_or_default(&path, runtime).unwrap();
+        assert!(startup_error.is_none());
+        let snapshot = controller.snapshot();
         if index == 0 {
-            assert!(startup_error.is_none());
-            let conversion = &controller.snapshot().processing.profiles[0].conversion;
+            let conversion = &snapshot.processing.profiles[0].conversion;
             assert!(!conversion.tables);
             assert!(conversion.colors);
             assert!(conversion.images);
+            assert_eq!(
+                snapshot.unknown_settings,
+                ["processing.profiles.default.conversion.unknown"]
+            );
         } else {
-            assert_eq!(startup_error.unwrap().kind, ConfigErrorKind::Parse);
-            assert_eq!(fs::read_to_string(&path).unwrap(), raw);
+            assert_eq!(snapshot.processing.active_profile_id, "other");
+            assert!(controller
+                .current
+                .processing
+                .unavailable
+                .contains_key("default"));
         }
+        assert_eq!(fs::read_to_string(&path).unwrap(), raw);
         finish(directory);
     }
+}
+
+#[test]
+fn a_file_without_a_usable_profile_is_rejected() {
+    let directory = test_path();
+    let raw = "version = 1\n\n[processing.profiles.default]\nname = \"Default\"\nrules_model_mode = \"later\"\n";
+    let path = write_config_file(&directory, raw);
+    let runtime = Box::new(FakeRuntime(Arc::new(Mutex::new(RuntimeState::default()))));
+    let (_, startup_error) = ConfigController::load_or_default(&path, runtime).unwrap();
+    let error = startup_error.unwrap();
+    assert_eq!(error.kind, ConfigErrorKind::Validation);
+    assert!(error.message.contains("no profile"), "{}", error.message);
+    assert_eq!(fs::read_to_string(&path).unwrap(), raw);
+    finish(directory);
 }
 
 #[test]
@@ -1548,5 +1581,252 @@ fn independent_rules_model_rejects_extraction_only_local_models() {
             snapshot.revision,
         )
         .unwrap();
+    finish(directory);
+}
+
+const FUTURE_CONFIG: &str = r#"
+version = 1
+
+[[capture.bindings]]
+id = "default"
+shortcut = "CommandOrControl+Shift+2"
+
+[[capture.bindings]]
+id = "future"
+shortcut = "CommandOrControl+Shift+3"
+profile_id = "profile-1"
+
+[processing]
+active_profile = "profile-1"
+
+[processing.profiles.default]
+name = "Default"
+
+[processing.profiles.profile-1]
+name = "Future"
+future_profile_option = true
+
+[processing.profiles.profile-1.model_settings]
+provider = "future_api"
+model = "next"
+
+[inference.providers.future_api]
+credential_ref = "0123456789abcdef0123456789abcdef"
+"#;
+
+fn write_config_file(directory: &Path, raw: &str) -> PathBuf {
+    fs::create_dir_all(directory).unwrap();
+    let path = directory.join("config.toml");
+    fs::write(&path, raw).unwrap();
+    path
+}
+
+#[test]
+fn profiles_from_newer_releases_are_hidden_and_kept() {
+    let directory = test_path();
+    let path = write_config_file(&directory, FUTURE_CONFIG);
+    let (mut controller, runtime) = controller(&path);
+    let snapshot = controller.activate().unwrap();
+
+    // The unavailable Profile and its shortcut are hidden.
+    assert_eq!(snapshot.processing.active_profile_id, "default");
+    assert_eq!(snapshot.processing.profiles.len(), 1);
+    assert_eq!(snapshot.capture_bindings.len(), 1);
+    let unavailable = &controller.current.processing.unavailable["profile-1"];
+    assert_eq!(unavailable.name.as_deref(), Some("Future"));
+    assert_eq!(snapshot.unknown_settings, ["processing.profiles.profile-1"]);
+    assert!(snapshot.inference.providers.is_empty());
+    // The shortcut for the unavailable profile stays unregistered.
+    let active = runtime.lock().unwrap().active.clone();
+    assert!(active.contains("CommandOrControl+Shift+2"));
+    assert!(!active.contains("CommandOrControl+Shift+3"));
+
+    // Its name and shortcut stay reserved, and the errors say why.
+    let error = controller
+        .create_processing_profile("future".into(), snapshot.revision)
+        .unwrap_err();
+    assert!(
+        error.message.contains("newer isoboard"),
+        "{}",
+        error.message
+    );
+    let error = controller
+        .create_binding(
+            "default".into(),
+            "CommandOrControl+Shift+3".into(),
+            controller.snapshot().revision,
+        )
+        .unwrap_err();
+    assert!(
+        error.message.contains("newer isoboard"),
+        "{}",
+        error.message
+    );
+
+    let saved = controller
+        .set_sounds_enabled(false, controller.snapshot().revision)
+        .unwrap();
+    let raw = fs::read_to_string(&path).unwrap();
+    assert!(raw.contains("active_profile = \"profile-1\""), "{raw}");
+    assert!(raw.contains("provider = \"future_api\""), "{raw}");
+    assert!(raw.contains("future_profile_option = true"), "{raw}");
+    assert!(raw.contains("[inference.providers.future_api]"), "{raw}");
+
+    // Choosing a profile here replaces the saved active profile.
+    controller
+        .select_processing_profile("default".into(), saved.revision)
+        .unwrap();
+    let raw = fs::read_to_string(&path).unwrap();
+    assert!(raw.contains("active_profile = \"default\""), "{raw}");
+    assert!(raw.contains("name = \"Future\""), "{raw}");
+    finish(directory);
+}
+
+#[test]
+fn a_newer_config_version_loads_read_only() {
+    let directory = test_path();
+    let newer = FUTURE_CONFIG.replacen("version = 1", "version = 2", 1);
+    let path = write_config_file(&directory, &newer);
+    let (mut controller, _) = controller(&path);
+    let snapshot = controller.snapshot();
+    assert_eq!(snapshot.newer_config_version, Some(2));
+    assert_eq!(snapshot.processing.active_profile_id, "default");
+
+    let error = controller
+        .set_sounds_enabled(false, snapshot.revision)
+        .unwrap_err();
+    assert!(error.message.contains("newer version"), "{}", error.message);
+    assert_eq!(fs::read_to_string(&path).unwrap(), newer);
+    finish(directory);
+}
+
+const UPDATABLE_CONFIG: &str = r#"
+version = 1
+
+[processing]
+active_profile = "default"
+
+[processing.profiles.default]
+name = "Default"
+model_settings = { provider = "openai_api", model = "gpt-old" }
+"#;
+
+fn updatable_controller(directory: &Path) -> (ConfigController, PathBuf) {
+    let path = write_config_file(directory, UPDATABLE_CONFIG);
+    let (mut controller, _) = controller(&path);
+    controller.set_model_updates(vec![crate::model_updates::ModelUpdate {
+        provider: crate::inference_profiles::InferenceBackend::OpenaiApi,
+        from: "gpt-old".into(),
+        to: "gpt-new".into(),
+    }]);
+    (controller, path)
+}
+
+fn model_of(snapshot: &ConfigSnapshot, name: &str) -> (String, Option<String>) {
+    let settings = snapshot
+        .processing
+        .profiles
+        .iter()
+        .find(|profile| profile.name == name)
+        .unwrap()
+        .model_settings
+        .as_ref()
+        .unwrap();
+    (settings.model.clone(), settings.update.clone())
+}
+
+#[test]
+fn a_model_update_moves_the_profile_in_place() {
+    let directory = test_path();
+    let (mut controller, path) = updatable_controller(&directory);
+    let snapshot = controller.snapshot();
+    assert_eq!(
+        model_of(&snapshot, "Default"),
+        ("gpt-old".into(), Some("gpt-new".into()))
+    );
+    let updated = controller
+        .update_profile_model("default".into(), None, snapshot.revision)
+        .unwrap();
+    assert_eq!(model_of(&updated, "Default"), ("gpt-new".into(), None));
+    assert_eq!(updated.processing.profiles.len(), 1);
+    assert!(fs::read_to_string(&path).unwrap().contains("gpt-new"));
+    assert!(controller.model_update_offer("default").is_none());
+    finish(directory);
+}
+
+#[test]
+fn keep_both_saves_a_copy_that_is_not_offered_the_update_again() {
+    let directory = test_path();
+    let (mut controller, path) = updatable_controller(&directory);
+    let updated = controller
+        .update_profile_model(
+            "default".into(),
+            Some("gpt-old".into()),
+            controller.snapshot().revision,
+        )
+        .unwrap();
+    assert_eq!(model_of(&updated, "Default"), ("gpt-new".into(), None));
+    assert_eq!(
+        model_of(&updated, "Default (gpt-old)"),
+        ("gpt-old".into(), None)
+    );
+    assert!(fs::read_to_string(&path)
+        .unwrap()
+        .contains("declined_model_updates = [\"gpt-new\"]"));
+
+    // Editing the copy keeps its declined update.
+    let copy = updated
+        .processing
+        .profiles
+        .iter()
+        .find(|profile| profile.name == "Default (gpt-old)")
+        .unwrap();
+    let edited = controller
+        .update_processing_profile(
+            copy.id.clone(),
+            ProcessingProfileDraft {
+                name: copy.name.clone(),
+                model_settings: Some(crate::inference_profiles::ModelSettingsDraft {
+                    provider: crate::inference_profiles::InferenceBackend::OpenaiApi,
+                    model: "gpt-old".into(),
+                    options: None,
+                }),
+                rules_model_settings: None,
+                rules_model_mode: crate::profiles::RulesModelMode::Same,
+                conversion: ConversionSettings::default(),
+                additional_rules: "Keep headings.".into(),
+                additional_rules_separate_pass: false,
+                application_mode_override: None,
+                conversion_prompt_template: None,
+                postprocessing_prompt_template: None,
+            },
+            updated.revision,
+        )
+        .unwrap();
+    assert_eq!(
+        model_of(&edited, "Default (gpt-old)"),
+        ("gpt-old".into(), None)
+    );
+    assert!(controller.model_in_use(
+        crate::inference_profiles::InferenceBackend::OpenaiApi,
+        "gpt-old",
+        None
+    ));
+    finish(directory);
+}
+
+#[test]
+fn accepted_updates_wait_for_their_model_download() {
+    let directory = test_path();
+    let (mut controller, _) = updatable_controller(&directory);
+    controller.queue_model_update("default".into(), true);
+    assert!(controller
+        .take_ready_model_updates("other-model")
+        .is_empty());
+    assert_eq!(
+        controller.take_ready_model_updates("gpt-new"),
+        vec![("default".to_owned(), true)]
+    );
+    assert!(controller.take_ready_model_updates("gpt-new").is_empty());
     finish(directory);
 }

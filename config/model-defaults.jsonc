@@ -10,6 +10,15 @@
     "gemini_api": "Gemini",
     "openai_compatible": "OpenAI-compatible",
   },
+  // Replacement models offered to existing Profiles. A Profile that uses `from`
+  // shows "A new version is available" and changes only when the user accepts.
+  // Add an entry whenever a starting model changes, and keep the old local
+  // model in the catalog so Profiles that keep it still work.
+  // Example: { "provider": "local", "from": "isocr1-0.8b", "to": "isocr1.1-0.8b" }
+  "modelUpdates": [
+    // 1.1.0 moved OpenAI API - Accurate from GPT-6.1 Sol to GPT-6.2 Sol.
+    { "provider": "openai_api", "from": "gpt-6.1-sol", "to": "gpt-6.2-sol" },
+  ],
   // Provisioned once per provider; changes do not rewrite saved user profiles.
   "builtinProfiles": [
     {

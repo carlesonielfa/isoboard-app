@@ -9,6 +9,8 @@ const config: ConfigSnapshot = {
   version: 1,
   revision: 1,
   configPath: 'config.toml',
+  unknownSettings: [],
+  newerConfigVersion: null,
   captureBindings: [{ id: 'default', shortcut: 'CommandOrControl+Shift+2', profileId: null }],
   openShortcut: 'CommandOrControl+Alt+KeyZ',
   uiMode: 'basic',

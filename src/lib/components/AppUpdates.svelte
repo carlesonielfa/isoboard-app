@@ -7,6 +7,7 @@
   import SettingsRow from '$lib/components/SettingsRow.svelte';
   import SettingsSwitch from '$lib/components/SettingsSwitch.svelte';
   import StatusIndicator from '$lib/components/StatusIndicator.svelte';
+  import AttentionBadge from '$lib/components/AttentionBadge.svelte';
   import type { UpdatesController } from '$lib/updates-controller.svelte';
   import { docsLinks } from '$lib/docs-links';
 
@@ -60,7 +61,12 @@
     <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
       <AppVersion />
       <span aria-hidden="true">·</span>
-      {#if indicator}
+      {#if status.status === 'ready' && indicator}
+        <span class="inline-flex items-center gap-1.5">
+          <AttentionBadge label="Downloaded. Choose Update & relaunch to install it" />
+          {indicator.label}
+        </span>
+      {:else if indicator}
         <StatusIndicator size="xs" status={indicator.status} label={indicator.label} />
       {:else}
         <span>Not checked yet</span>
@@ -73,6 +79,7 @@
         variant="primary"
         size="sm"
         type="button"
+        data-attention-target="app-update"
         disabled={disabled || status.status === 'installing'}
         onclick={() => void updates.install()}
       >

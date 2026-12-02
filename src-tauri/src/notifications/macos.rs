@@ -134,13 +134,32 @@ pub(super) fn model_downloaded(model: &str) -> Result<(), String> {
     let name = crate::local_models::definition(model)
         .map(|definition| definition.name.as_str())
         .ok_or("Unknown local model.")?;
+    deliver(
+        &format!("model-download-{model}"),
+        "Model download complete",
+        &format!("{name} is ready to use in isoboard."),
+    );
+    Ok(())
+}
+
+pub(super) fn profile_model_updated(profile: &str, model: &str) -> Result<(), String> {
+    if !available() {
+        return Ok(());
+    }
+    deliver(
+        &format!("profile-model-update-{profile}"),
+        "Profile updated",
+        &format!("“{profile}” now uses {model}."),
+    );
+    Ok(())
+}
+
+fn deliver(identifier: &str, title: &str, body: &str) {
     let content = UNMutableNotificationContent::new();
-    content.setTitle(&NSString::from_str("Model download complete"));
-    content.setBody(&NSString::from_str(&format!(
-        "{name} is ready to use in isoboard."
-    )));
+    content.setTitle(&NSString::from_str(title));
+    content.setBody(&NSString::from_str(body));
     let request = UNNotificationRequest::requestWithIdentifier_content_trigger(
-        &NSString::from_str(&format!("model-download-{model}")),
+        &NSString::from_str(identifier),
         &content,
         None,
     );
@@ -155,5 +174,4 @@ pub(super) fn model_downloaded(model: &str) -> Result<(), String> {
     });
     UNUserNotificationCenter::currentNotificationCenter()
         .addNotificationRequest_withCompletionHandler(&request, Some(&callback));
-    Ok(())
 }

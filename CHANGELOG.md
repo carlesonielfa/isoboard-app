@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- Keep your comments and layout in `config.toml` when you change settings in the app.
+- Keep settings from a newer isoboard in `config.toml` instead of rejecting the file, and list them under **Configuration file**.
+- Keep Profiles saved by a newer isoboard in `config.toml` instead of failing to load. They stay hidden, with their shortcuts off, and are listed under **Configuration file**. Their names and shortcuts stay reserved, and the error says so if you try to reuse one.
+- Open settings saved by a newer isoboard read-only instead of falling back to the defaults.
+- Offer newer models for your Profiles. A Profile changes only when you choose **Update**, and **Keep both** saves a copy on the current model.
+- Mark things that need you with a **!**: Profiles with a newer model, and an app update ready to install. Point at a **!** to see why, and click it to go straight there. When an update is ready, the menu bar icon shows a dot and its tooltip names the version.
+
 ## 1.1.0
 
 - Add an Examples gallery to Additional Rules with ready-made rules you can add in one click.

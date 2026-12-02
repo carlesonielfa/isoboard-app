@@ -22,6 +22,8 @@
   import DropdownMenuButton from '$lib/components/DropdownMenuButton.svelte';
   import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
   import { assessProfile, type CredentialReadiness } from '$lib/processing-profile-state';
+  import AttentionBadge from '$lib/components/AttentionBadge.svelte';
+  import { profileHasModelUpdate } from '$lib/attention';
   import { useLocalModels } from '$lib/local-models-controller.svelte';
   import { CircleAlert, CopyPlus, Trash2 } from '@lucide/svelte';
   import InfoLink from '$lib/components/InfoLink.svelte';
@@ -46,6 +48,8 @@
     modelCatalog,
     advanced = false,
     promptTemplateDefaults,
+    onUpdateModel,
+    onOpenModelUpdate,
   }: {
     state: ProcessingProfilesViewState;
     config: ConfigSnapshot;
@@ -64,6 +68,9 @@
     modelCatalog: ModelCatalogState;
     advanced?: boolean;
     promptTemplateDefaults?: ProcessingPromptTemplateDefaults;
+    onUpdateModel?: (id: string) => void;
+    /** Opens a Profile at its model update. */
+    onOpenModelUpdate?: (id: string) => void;
   } = $props();
 
   const localModels = useLocalModels();
@@ -128,13 +135,18 @@
                 value={profile.id}
                 disabled={busy}
                 title={`${profile.name} — ${issue?.message ?? profile.modelSettings?.model ?? 'Choose a model'}`}
-                aria-label={`${profile.name}${profile.id === config.processing.activeProfileId ? ', active for capture' : ''}${issue ? `, ${issue.label}` : ''}`}
+                aria-label={`${profile.name}${profile.id === config.processing.activeProfileId ? ', active for capture' : ''}${issue ? `, ${issue.label}` : ''}${profileHasModelUpdate(profile) ? ', a new model version is available' : ''}`}
                 activeMarker={profile.id === config.processing.activeProfileId}
                 class="gap-2 py-2"
               >
                 <span class="grid min-w-0 gap-0.5">
                   <span class="flex min-w-0 items-center gap-1.5 text-sm font-semibold">
                     <span class="truncate">{profile.name}</span>
+                    {#if profileHasModelUpdate(profile)}<AttentionBadge
+                        nested
+                        label="A new model version is available"
+                        onclick={() => onOpenModelUpdate?.(profile.id)}
+                      />{/if}
                     {#if issue && !issue.checking}<CircleAlert
                         class="size-3.5 shrink-0 text-danger"
                         aria-hidden="true"
@@ -201,6 +213,7 @@
                 {advanced}
                 {promptTemplateDefaults}
                 {modelCatalog}
+                {onUpdateModel}
                 modelPickerId={`profile-${profile.id}-model`}
               />
             </div>

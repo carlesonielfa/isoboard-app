@@ -10,7 +10,7 @@ sidebar:
 isoboard stores its settings in a TOML file named `config.toml`. Most people never need to edit it, because every setting has a control in the app. Advanced users can read this page to edit the file by hand. The file lives in `~/Library/Application Support/app.isoboard/`, and isoboard reloads it when it changes. This page is written for macOS.
 
 :::caution
-Keep a backup before you edit. The app rewrites the whole file whenever you change a setting in its window, so your comments and key order are not preserved.
+Keep a backup before you edit. When you change a setting in the app window, isoboard updates only the values that changed and keeps your comments and layout. Comments attached to a setting or Profile that you remove in the app are removed with it.
 :::
 
 ## Where is the configuration file?
@@ -84,13 +84,19 @@ provisioned_providers = []
 - If you edit the file while a change is pending in the settings window, the window can show "config changed externally; wait for the settings to refresh before saving". Wait a moment and try again.
 - At startup, an invalid file does not stop the app. isoboard runs with the defaults and shows the error. It does not overwrite your file.
 
-Unknown fields are errors, and unknown values are errors. Omitted fields use their defaults. To start over, see [reset isoboard settings](../../troubleshooting/reset-configuration/).
+Omitted fields use their defaults. A value of the wrong type is an error. isoboard ignores what it does not know and keeps it in the file when it saves:
+
+- A field it does not know, such as a misspelled name or a setting added by a newer version. It is removed along with the table that holds it, for example when you delete a Profile or clear all of a model's options.
+- A choice it does not know for `mode`, `overlay_position` or a provider. It uses the default instead.
+- A Profile it cannot read, for example one that uses a provider from a newer version or has an invalid value. isoboard hides it and its shortcuts, and keeps both in the file. To remove it, delete its table from the file.
+
+**Settings** lists ignored fields and Profiles under **Configuration file**. A file saved with a higher `version` by a newer isoboard is read-only: isoboard uses what it understands and refuses changes until you update. To start over, see [reset isoboard settings](../../troubleshooting/reset-configuration/).
 
 ## version
 
 | Field | Type | Default | Notes |
 |---|---|---|---|
-| `version` | integer | `1` | Must be `1`. Any other number gives "unsupported config version N; expected 1". A non-integer gives "config version must be an integer". |
+| `version` | integer | `1` | `1` for this version of isoboard. `0` or a negative number is an error. A higher number means a newer isoboard saved the file, which makes it read-only here. A non-integer gives "config version must be an integer". |
 
 ## [capture]
 
@@ -230,7 +236,7 @@ For `provider = "local"`, `model` is the ID of a built-in local model. Copy it f
 | `reasoning` | string | See below | Available in every mode. |
 | `request_timeout_seconds` | integer | 1 to 3600 | Advanced mode. Omitted uses 120 seconds. |
 
-`reasoning` accepts `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, `on` or `off`. What a provider supports varies by model. An explicit value that the provider cannot honor makes the capture fail with "the inference option reasoning is not supported by this provider or model". The `on` and `off` values are not supported at this time. Omitting the field is not the same as `none`. Unknown option names are errors.
+`reasoning` accepts `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, `on` or `off`. What a provider supports varies by model. An explicit value that the provider cannot honor makes the capture fail with "the inference option reasoning is not supported by this provider or model". The `on` and `off` values are not supported at this time. Omitting the field is not the same as `none`. Unknown option names are ignored and listed in **Settings**.
 
 ## [inference]
 
@@ -261,8 +267,13 @@ Do not write or edit `credential_ref` by hand. An invalid value is rejected. If 
 
 | Error | Cause |
 |---|---|
-| `could not parse config <path>: ...` | Invalid TOML, an unknown field, a wrong type or an unknown enum value. |
-| `unsupported config version N; expected 1` | `version` is not `1`. |
+| `could not parse config <path>: ...` | Invalid TOML or a value of the wrong type outside a Profile. |
+| `unsupported config version N; expected 1` | `version` is `0`. |
+| `config version N was written by a newer isoboard and cannot be read: ...` | A newer isoboard saved the file in a format this version cannot read. Update isoboard. |
+| `settings were saved by a newer version of isoboard; update isoboard to change them` | The file is read-only because a newer isoboard saved it. |
+| `the name "..." is used by a Profile from a newer isoboard` or `capture shortcut "..." is used by a Profile from a newer isoboard` | A hidden Profile keeps its name and shortcuts. Choose another, or delete that Profile's table from the file. |
+| `could not save the settings without changing other content in the file` | isoboard could not merge the change without altering something else in the file. Nothing was written. Edit the file by hand, or report the problem. |
+| `no profile in the file can be used by this version of isoboard` | Every Profile in the file is unavailable. Fix one, or update isoboard. |
 | `processing must contain at least one profile` | The `profiles` table is present but empty. |
 | `active profile "..." does not exist` | `active_profile` names a missing ID. |
 | `duplicate profile name "..."` | Two Profiles share a name, ignoring case. |
@@ -278,7 +289,7 @@ Do not write or edit `credential_ref` by hand. An invalid value is rejected. If 
 
 **Can I edit config.toml while isoboard is running?**
 
-Yes. isoboard reloads the file shortly after you save it. An invalid edit is rejected and the last valid configuration stays active. Changes you make in the settings window rewrite the file without your comments.
+Yes. isoboard reloads the file shortly after you save it. An invalid edit is rejected and the last valid configuration stays active. Changes you make in the settings window keep your comments.
 
 **Where does isoboard store my API key?**
 

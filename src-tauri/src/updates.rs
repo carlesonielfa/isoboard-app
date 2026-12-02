@@ -232,8 +232,17 @@ impl UpdateManager {
     /// Runs automatic checks after launch and then on the configured
     /// interval, while the setting allows them. Development builds only check
     /// on request, so a dev bundle is never replaced by a release.
+    /// `ISOBOARD_DEV_UPDATE_READY=<version>` starts a development build with
+    /// that version shown as ready, to review the update UI. Nothing is
+    /// downloaded, so installing it reports that no update is ready.
     pub(crate) fn start_background<R: Runtime>(self: &Arc<Self>, app: AppHandle<R>) {
         if cfg!(debug_assertions) {
+            if let Some(version) = std::env::var("ISOBOARD_DEV_UPDATE_READY")
+                .ok()
+                .filter(|version| !version.is_empty())
+            {
+                self.set_status(&app, UpdateStatus::Ready { version });
+            }
             return;
         }
         let manager = self.clone();
@@ -256,9 +265,11 @@ impl UpdateManager {
 
 fn publish<R: Runtime>(app: &AppHandle<R>, status: UpdateStatus) {
     use tauri_specta::Event;
+    crate::tray_activity::set_attention(app, matches!(status, UpdateStatus::Ready { .. }));
     if let Err(error) = status.emit(app) {
         eprintln!("isoboard: could not emit update status: {error}");
     }
+    crate::capture_feedback::refresh_tooltip(app);
     if let Err(error) = crate::history::refresh_tray_menu(app) {
         eprintln!("isoboard: could not refresh tray menu: {error}");
     }

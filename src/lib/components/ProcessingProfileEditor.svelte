@@ -46,6 +46,7 @@
     modelCatalog,
     advanced = false,
     promptTemplateDefaults,
+    onUpdateModel,
   }: {
     profile: ProcessingProfileSnapshot;
     backendMetadata?: InferenceBackendMetadata[];
@@ -60,6 +61,7 @@
     modelCatalog: ModelCatalogState;
     advanced?: boolean;
     promptTemplateDefaults?: ProcessingPromptTemplateDefaults;
+    onUpdateModel?: (id: string) => void;
   } = $props();
   let draft = $state(defaultProcessingProfileDraft(''));
   let baseline = $state(defaultProcessingProfileDraft(''));
@@ -245,6 +247,8 @@
       modelCatalogLoading={modelCatalog.loading}
       modelCatalogStatus={modelCatalog.status}
       onSave={(value) => saveModel('modelSettings', value)}
+      update={profile.modelSettings?.update ?? null}
+      onUpdate={onUpdateModel ? () => onUpdateModel(profile.id) : undefined}
     />
   </SettingsSection>
   <SettingsSection
@@ -319,6 +323,8 @@
             modelCatalogLoading={modelCatalog.loading}
             modelCatalogStatus={modelCatalog.status}
             onSave={(value) => saveModel('rulesModelSettings', value)}
+            update={profile.rulesModelSettings?.update ?? null}
+            onUpdate={onUpdateModel ? () => onUpdateModel(profile.id) : undefined}
           />
         {/if}
         {#if advanced && promptTemplateDefaults}

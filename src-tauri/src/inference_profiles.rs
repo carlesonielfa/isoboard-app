@@ -45,6 +45,16 @@ impl InferenceBackend {
         }
     }
 
+    /// The provider's ID in the models.dev catalog, for backends it lists.
+    pub const fn catalog_provider(self) -> Option<&'static str> {
+        match self {
+            Self::OpenaiApi => Some("openai"),
+            Self::AnthropicApi => Some("anthropic"),
+            Self::GeminiApi => Some("google"),
+            Self::Local | Self::OpenaiCompatible => None,
+        }
+    }
+
     pub fn parse(value: &str) -> Option<Self> {
         match value.trim() {
             "local" => Some(Self::Local),
@@ -83,17 +93,15 @@ pub enum CredentialKind {
     ApiKey,
 }
 
-#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize, specta::Type)]
-#[serde(deny_unknown_fields)]
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 #[serde(default)]
 pub struct InferenceConfig {
     pub providers: BTreeMap<String, ProviderConfig>,
-    pub provisioned_providers: Vec<InferenceBackend>,
+    pub provisioned_providers: Vec<crate::config::recognized::Recognized<InferenceBackend>>,
 }
 
 /// Reusable transport and authentication configuration for one fixed backend.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, specta::Type)]
-#[serde(deny_unknown_fields)]
 pub struct ProviderConfig {
     #[serde(default)]
     pub endpoint: Option<String>,
@@ -103,7 +111,6 @@ pub struct ProviderConfig {
 
 /// A model selection that references a reusable provider configuration.
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize, specta::Type)]
-#[serde(deny_unknown_fields)]
 pub struct ModelSettings {
     pub provider: InferenceBackend,
     pub model: String,
@@ -116,7 +123,6 @@ fn is_none_or_empty_options(options: &Option<InferenceOptions>) -> bool {
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize, specta::Type)]
-#[serde(deny_unknown_fields)]
 #[serde(default)]
 pub struct InferenceOptions {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -261,6 +267,9 @@ pub struct ModelSettingsSnapshot {
     pub local_model_downloaded: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub local_model_supports_text: Option<bool>,
+    /// The model this one can be updated to, when the user has not declined it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub update: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, specta::Type)]
@@ -336,8 +345,10 @@ impl InferenceConfig {
     pub fn validate(&self, path: &Path) -> Result<(), String> {
         let mut provider_ids = HashSet::new();
         for (id, provider) in &self.providers {
-            let backend = InferenceBackend::parse(id)
-                .ok_or_else(|| format!("unsupported provider {:?}", id))?;
+            // A provider added by a newer release is kept for it untouched.
+            let Some(backend) = InferenceBackend::parse(id) else {
+                continue;
+            };
             if !provider_ids.insert(backend) {
                 return Err(format!("duplicate provider {:?}", id));
             }
@@ -414,11 +425,13 @@ impl From<&InferenceConfig> for InferenceSnapshot {
             providers: config
                 .providers
                 .iter()
-                .map(|(id, provider)| ProviderSnapshot {
-                    id: id.clone(),
-                    backend: InferenceBackend::parse(id).expect("validated provider backend"),
-                    endpoint: provider.endpoint.clone(),
-                    credential_ref: provider.credential_ref.clone(),
+                .filter_map(|(id, provider)| {
+                    Some(ProviderSnapshot {
+                        id: id.clone(),
+                        backend: InferenceBackend::parse(id)?,
+                        endpoint: provider.endpoint.clone(),
+                        credential_ref: provider.credential_ref.clone(),
+                    })
                 })
                 .collect(),
         }
@@ -464,6 +477,7 @@ impl ModelSettings {
             local_model_supports_text: local.then(|| {
                 crate::local_models::definition(&self.model).is_some_and(|m| m.supports_text)
             }),
+            update: None,
         }
     }
 }
@@ -575,13 +589,11 @@ mod tests {
     }
 
     #[test]
-    fn inference_options_are_strict_and_empty_options_are_omitted() {
+    fn inference_option_drafts_are_strict_and_empty_options_are_omitted() {
         let parsed: InferenceOptions =
             toml::from_str("temperature = 0.5\nmax_output_tokens = 256\nreasoning = \"high\"\n")
                 .unwrap();
         assert_eq!(parsed.reasoning, Some(ReasoningLevel::High));
-        assert!(toml::from_str::<InferenceOptions>("unexpected = true").is_err());
-        assert!(toml::from_str::<InferenceOptions>("maxOutputTokens = 256").is_err());
         let draft: InferenceOptionsDraft = serde_json::from_str(
             r#"{"maxOutputTokens":256,"requestTimeoutSeconds":90,"reasoning":"high"}"#,
         )

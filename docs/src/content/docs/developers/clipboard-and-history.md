@@ -158,7 +158,7 @@ Migrations use `rusqlite_migration` and the SQLite `user_version` pragma. The cu
 
 A database whose `user_version` is newer than the build supports is refused with a schema error instead of being touched. To add a migration, append an `M::up` entry, bump `SCHEMA_VERSION`, and add a test that builds the previous schema and upgrades it. The existing tests do this for versions 1 to 3.
 
-This is an exception to the pre-release rule that TOML carries no migrations. History is user data on disk, so schema upgrades are real migrations, while the models.dev cache is disposable and has none.
+History is user data on disk, so schema upgrades are real migrations, as for any persisted format. The models.dev cache is disposable and has none.
 
 ## Privacy
 

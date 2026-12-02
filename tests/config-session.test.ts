@@ -20,6 +20,8 @@ function snapshot(revision: number, overrides: Partial<ConfigSnapshot> = {}): Co
     overlayEnabled: true,
     overlayPosition: 'bottom_center',
     configPath: 'config.toml',
+    unknownSettings: [],
+    newerConfigVersion: null,
     processing: {
       activeProfileId: 'default',
       profiles: [processingProfileSnapshotFromDraft('default')],

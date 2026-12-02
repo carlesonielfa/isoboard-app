@@ -25,6 +25,12 @@ export const commands = {
 	getLocalModelsState: () => __TAURI_INVOKE<LocalModelsChangedEvent>("get_local_models_state"),
 	prepareLocalModel: (model: string) => __TAURI_INVOKE<LocalModelsChangedEvent>("prepare_local_model", { model }),
 	downloadLocalModel: (model: string) => __TAURI_INVOKE<LocalModelsChangedEvent>("download_local_model", { model }),
+	/**
+	 *  Ask how to apply a Profile's model update, then apply it. A local model
+	 *  that is not downloaded yet downloads first, and the Profile switches when
+	 *  it finishes.
+	 */
+	updateProfileModel: (profileId: string, expectedRevision: number) => __TAURI_INVOKE<ConfigSnapshot_Serialize>("update_profile_model", { profileId, expectedRevision }),
 	cancelLocalModelDownload: (model: string) => __TAURI_INVOKE<LocalModelsChangedEvent>("cancel_local_model_download", { model }),
 	removeLocalModelDownload: (model: string) => __TAURI_INVOKE<LocalModelsChangedEvent>("remove_local_model_download", { model }),
 	getCaptureConfig: () => __TAURI_INVOKE<ConfigSnapshot_Serialize>("get_capture_config"),
@@ -222,6 +228,10 @@ export type ConfigSnapshot_Deserialize = {
 	overlayEnabled: boolean,
 	overlayPosition: OverlayPosition,
 	configPath: string,
+	/**  Settings in the file that this build ignores, as dotted paths. */
+	unknownSettings: string[],
+	/**  Set when a newer isoboard saved the file; changes are refused. */
+	newerConfigVersion: number | null,
 	registered: boolean,
 	registrationError: string | null,
 	lastError: ConfigError | null,
@@ -241,6 +251,10 @@ export type ConfigSnapshot_Serialize = {
 	overlayEnabled: boolean,
 	overlayPosition: OverlayPosition,
 	configPath: string,
+	/**  Settings in the file that this build ignores, as dotted paths. */
+	unknownSettings: string[],
+	/**  Set when a newer isoboard saved the file; changes are refused. */
+	newerConfigVersion: number | null,
 	registered: boolean,
 	registrationError: string | null,
 	lastError: ConfigError | null,
@@ -594,6 +608,7 @@ export type ModelDefaults = {
 	setupLocalModel: string,
 	providerLabels: Partial<{ [key in InferenceBackend]: string }>,
 	builtinProfiles: BuiltinProfileDefinition[],
+	modelUpdates: ModelUpdate[],
 };
 
 export type ModelReasoningOption = ModelReasoningOption_Serialize | ModelReasoningOption_Deserialize;
@@ -618,6 +633,8 @@ export type ModelSettingsSnapshot_Deserialize = {
 	localModelDownloadAvailable?: boolean | null,
 	localModelDownloaded?: boolean | null,
 	localModelSupportsText?: boolean | null,
+	/**  The model this one can be updated to, when the user has not declined it. */
+	update?: string | null,
 };
 
 export type ModelSettingsSnapshot_Serialize = {
@@ -627,6 +644,15 @@ export type ModelSettingsSnapshot_Serialize = {
 	localModelDownloadAvailable?: boolean | null,
 	localModelDownloaded?: boolean | null,
 	localModelSupportsText?: boolean | null,
+	/**  The model this one can be updated to, when the user has not declined it. */
+	update?: string | null,
+};
+
+/**  One declared replacement from `config/model-defaults.jsonc`. */
+export type ModelUpdate = {
+	provider: InferenceBackend,
+	from: string,
+	to: string,
 };
 
 export type ModelsDevService = {
@@ -856,4 +882,4 @@ function makeEvent<T>(name: string, serialize?: (payload: T) => unknown, deseria
 export const DEFAULT_INFERENCE_BACKEND_METADATA: InferenceBackendMetadata[] = [{"id":"openai_api","credentialKind":"api_key","credentialOptional":false,"supportsCustomEndpoint":false,"builtInProfiles":[]},{"id":"anthropic_api","credentialKind":"api_key","credentialOptional":false,"supportsCustomEndpoint":false,"builtInProfiles":[]},{"id":"gemini_api","credentialKind":"api_key","credentialOptional":false,"supportsCustomEndpoint":false,"builtInProfiles":[]},{"id":"openai_compatible","credentialKind":"api_key","credentialOptional":true,"supportsCustomEndpoint":true,"builtInProfiles":[]},{"id":"local","credentialKind":"none","credentialOptional":false,"supportsCustomEndpoint":false,"builtInProfiles":[]}];
 export const PRODUCT_CONFIG = {"checkoutUrl":"https://buy.polar.sh/polar_cl_xC3ihQZGNhAP7RnVMwfyv6QpF22Pwqg4l0XWd4cDsJo","docsUrl":"https://docs.isoboard.app","legalDocuments":[{"label":"License terms","resource":"legal/SOURCE-LICENSE.md"},{"label":"Commercial terms","resource":"legal/COMMERCIAL-TERMS.md"},{"label":"Privacy","resource":"legal/PRIVACY-NOTICE.md"}],"licensing":{"backgroundPollSeconds":60,"coveredMajor":1,"keyPrefix":"ISOAPP-","statusRefreshMilliseconds":60000,"supportMonths":12,"trialDays":7,"validationIntervalSeconds":86400},"polar":{"benefitId":"28056087-ae7b-4ea3-8e05-55c10b23d084","connectTimeoutSeconds":5,"organizationId":"f9a76de5-56ce-4525-8d75-ee10f3cba16b","productId":"51438471-fde7-4f98-96dc-6b0198a5e39a","requestTimeoutSeconds":15,"storefrontUrl":"https://api.polar.sh/v1/customer-portal/organizations/isoboard","validationUrl":"https://api.polar.sh/v1/customer-portal/license-keys/validate"},"supportEmail":"support@isoboard.app","thirdPartyDocuments":[{"label":"Third-party notices","resource":"legal/THIRD_PARTY_NOTICES.txt"},{"label":"MPL source code","resource":"legal/MPL-SOURCE-ACCESS.txt"}]} satisfies ProductConfig;
 export const APPLICATION_CONFIG = {"feedback":{"captureCursorPollMilliseconds":50,"captureExitGraceMilliseconds":320,"captureFadeMilliseconds":220,"captureFailureMilliseconds":12000,"captureSuccessMilliseconds":4000,"copyMilliseconds":1600,"resourcePollMilliseconds":2000,"trayFrameMilliseconds":[300,300,300,500]},"history":{"maxBytes":524288000,"maxEntries":1000,"maxOriginalBytes":1073741824,"maxOriginals":50},"limits":{"additionalRulesBytes":65536,"maxOutputTokens":4294967295,"profileNameCharacters":80,"promptTemplateBytes":65536,"requestTimeoutMaxSeconds":3600,"requestTimeoutMinSeconds":1,"temperatureMax":2.0,"temperatureMin":0.0}} satisfies ApplicationConfig;
-export const MODEL_DEFAULTS = {"builtinProfiles":[{"backend":"openai_api","explanation":"Favors faster, lower-cost everyday captures.","id":"builtin:openai_api:efficient","model":"gpt-6.1-terra","name":"OpenAI API - Efficient","tier":"efficient"},{"backend":"openai_api","explanation":"Favors difficult captures; may take longer and cost more.","id":"builtin:openai_api:accurate","model":"gpt-6.2-sol","name":"OpenAI API - Accurate","tier":"accurate"},{"backend":"anthropic_api","explanation":"Favors faster, lower-cost everyday captures.","id":"builtin:anthropic_api:efficient","model":"claude-haiku-5.5","name":"Anthropic - Efficient","tier":"efficient"},{"backend":"anthropic_api","explanation":"Favors difficult captures; may take longer and cost more.","id":"builtin:anthropic_api:accurate","model":"claude-sonnet-5-5","name":"Anthropic - Accurate","tier":"accurate"},{"backend":"gemini_api","explanation":"Favors faster, lower-cost everyday captures.","id":"builtin:gemini_api:efficient","model":"gemini-4-argon","name":"Gemini - Efficient","tier":"efficient"},{"backend":"gemini_api","explanation":"Favors difficult captures; may take longer and cost more.","id":"builtin:gemini_api:accurate","model":"gemini-4-carbon","name":"Gemini - Accurate","tier":"accurate"}],"providerLabels":{"anthropic_api":"Anthropic","gemini_api":"Gemini","local":"Local","openai_api":"OpenAI","openai_compatible":"OpenAI-compatible"},"setupLocalModel":"isocr1-0.8b"} satisfies ModelDefaults;
+export const MODEL_DEFAULTS = {"builtinProfiles":[{"backend":"openai_api","explanation":"Favors faster, lower-cost everyday captures.","id":"builtin:openai_api:efficient","model":"gpt-6.1-terra","name":"OpenAI API - Efficient","tier":"efficient"},{"backend":"openai_api","explanation":"Favors difficult captures; may take longer and cost more.","id":"builtin:openai_api:accurate","model":"gpt-6.2-sol","name":"OpenAI API - Accurate","tier":"accurate"},{"backend":"anthropic_api","explanation":"Favors faster, lower-cost everyday captures.","id":"builtin:anthropic_api:efficient","model":"claude-haiku-5.5","name":"Anthropic - Efficient","tier":"efficient"},{"backend":"anthropic_api","explanation":"Favors difficult captures; may take longer and cost more.","id":"builtin:anthropic_api:accurate","model":"claude-sonnet-5-5","name":"Anthropic - Accurate","tier":"accurate"},{"backend":"gemini_api","explanation":"Favors faster, lower-cost everyday captures.","id":"builtin:gemini_api:efficient","model":"gemini-4-argon","name":"Gemini - Efficient","tier":"efficient"},{"backend":"gemini_api","explanation":"Favors difficult captures; may take longer and cost more.","id":"builtin:gemini_api:accurate","model":"gemini-4-carbon","name":"Gemini - Accurate","tier":"accurate"}],"modelUpdates":[{"from":"gpt-6.1-sol","provider":"openai_api","to":"gpt-6.2-sol"}],"providerLabels":{"anthropic_api":"Anthropic","gemini_api":"Gemini","local":"Local","openai_api":"OpenAI","openai_compatible":"OpenAI-compatible"},"setupLocalModel":"isocr1-0.8b"} satisfies ModelDefaults;

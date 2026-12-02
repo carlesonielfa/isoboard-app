@@ -19,10 +19,81 @@ static PROFILE_NAME_LIMIT_ERROR: std::sync::LazyLock<String> = std::sync::LazyLo
     )
 });
 
-#[derive(Clone, Debug, PartialEq, Serialize, specta::Type)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct ProcessingConfig {
     pub active_profile: String,
     pub profiles: BTreeMap<String, ProcessingProfile>,
+    /// Profiles this build cannot use, usually because a newer release wrote
+    /// them. They are hidden and stay in the file untouched; this keeps only
+    /// what the rest of the app needs to know about them.
+    pub unavailable: BTreeMap<String, UnavailableProfile>,
+    /// The saved active profile when it is unavailable here. It is written
+    /// back until the user selects another profile.
+    pub saved_active_profile: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct UnavailableProfile {
+    /// Reserved, so new or renamed Profiles do not collide with it.
+    pub name: Option<String>,
+    /// The `(provider, model)` pairs it uses, so their local models are kept.
+    pub models: Vec<(String, String)>,
+}
+
+impl UnavailableProfile {
+    fn new(raw: &toml::Value) -> Self {
+        fn text(value: Option<&toml::Value>) -> Option<&str> {
+            value.and_then(toml::Value::as_str).map(str::trim)
+        }
+        Self {
+            name: text(raw.get("name")).map(str::to_owned),
+            models: ["model_settings", "rules_model_settings"]
+                .iter()
+                .filter_map(|slot| {
+                    let settings = raw.get(slot)?;
+                    Some((
+                        text(settings.get("provider"))?.to_owned(),
+                        text(settings.get("model"))?.to_owned(),
+                    ))
+                })
+                .collect(),
+        }
+    }
+}
+
+impl ProcessingConfig {
+    /// Every profile name in use, including names of unavailable profiles,
+    /// so new or renamed profiles do not collide with them.
+    pub fn profile_names(&self) -> impl Iterator<Item = (&str, &str)> {
+        self.profiles
+            .iter()
+            .map(|(id, profile)| (id.as_str(), profile.name.as_str()))
+            .chain(self.unavailable.iter().filter_map(|(id, profile)| {
+                profile.name.as_deref().map(|name| (id.as_str(), name))
+            }))
+    }
+
+    pub fn contains_profile(&self, id: &str) -> bool {
+        self.profiles.contains_key(id) || self.unavailable.contains_key(id)
+    }
+
+    /// Load one saved profile. A profile this build cannot read or that
+    /// fails its own checks becomes unavailable instead of failing the file.
+    fn load_profile(&mut self, id: String, raw: toml::Value) {
+        let loaded = raw
+            .clone()
+            .try_into::<ProcessingProfile>()
+            .ok()
+            .and_then(|mut profile| profile.check_loaded(&id).is_ok().then_some(profile));
+        match loaded {
+            Some(profile) => {
+                self.profiles.insert(id, profile);
+            }
+            None => {
+                self.unavailable.insert(id, UnavailableProfile::new(&raw));
+            }
+        }
+    }
 }
 
 impl<'de> Deserialize<'de> for ProcessingConfig {
@@ -31,38 +102,68 @@ impl<'de> Deserialize<'de> for ProcessingConfig {
         D: Deserializer<'de>,
     {
         #[derive(Deserialize)]
-        #[serde(deny_unknown_fields)]
         struct Fields {
             #[serde(default)]
             active_profile: Option<String>,
             #[serde(default)]
-            profiles: Option<BTreeMap<String, ProcessingProfile>>,
+            profiles: Option<BTreeMap<String, toml::Value>>,
         }
 
         let fields = Fields::deserialize(deserializer)?;
-        let (active_profile, profiles) = match (fields.active_profile, fields.profiles) {
-            (None, None) => return Ok(default_processing_config()),
-            (None, Some(profiles)) if !profiles.is_empty() => (
-                profiles
-                    .keys()
-                    .next()
-                    .expect("non-empty profiles have a first key")
-                    .clone(),
-                profiles,
-            ),
-            (None, Some(profiles)) => (DEFAULT_PROFILE_ID.to_string(), profiles),
-            (Some(active_profile), None) => (active_profile, default_profiles()),
-            (Some(active_profile), Some(profiles)) => (active_profile, profiles),
+        let Some(raw_profiles) = fields.profiles else {
+            let mut config = default_processing_config();
+            if let Some(active_profile) = fields.active_profile {
+                config.active_profile = active_profile;
+            }
+            return Ok(config);
         };
-        Ok(Self {
-            active_profile,
-            profiles,
-        })
+        let mut config = Self {
+            active_profile: String::new(),
+            profiles: BTreeMap::new(),
+            unavailable: BTreeMap::new(),
+            saved_active_profile: None,
+        };
+        for (id, raw) in raw_profiles {
+            config.load_profile(id, raw);
+        }
+        let first_available = config.profiles.keys().next().cloned();
+        config.active_profile = match fields.active_profile {
+            Some(active) if config.unavailable.contains_key(&active) => {
+                config.saved_active_profile = Some(active.clone());
+                first_available.unwrap_or(active)
+            }
+            Some(active) => active,
+            None => first_available.unwrap_or_else(|| DEFAULT_PROFILE_ID.to_string()),
+        };
+        Ok(config)
+    }
+}
+
+/// Unavailable profiles are not written: they stay in the file, where saving
+/// leaves them untouched.
+impl Serialize for ProcessingConfig {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        #[derive(Serialize)]
+        struct Fields<'a> {
+            active_profile: &'a str,
+            profiles: &'a BTreeMap<String, ProcessingProfile>,
+        }
+
+        Fields {
+            active_profile: self
+                .saved_active_profile
+                .as_deref()
+                .unwrap_or(&self.active_profile),
+            profiles: &self.profiles,
+        }
+        .serialize(serializer)
     }
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize, specta::Type)]
-#[serde(deny_unknown_fields)]
 pub struct ProcessingProfile {
     pub name: String,
     /// Optional inference selection.  A profile without one remains valid
@@ -93,6 +194,10 @@ pub struct ProcessingProfile {
     /// The bundled source is represented by `None`.
     #[serde(default)]
     pub postprocessing_prompt_template: Option<String>,
+    /// Replacement models this Profile keeps declining, set on the copy saved
+    /// by "Keep both" so it is not offered the update again.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub declined_model_updates: Vec<String>,
 }
 
 /// Complete editable processing-profile payload used by the transactional IPC
@@ -168,6 +273,7 @@ impl ProcessingProfileDraft {
             application_mode_override: self.application_mode_override,
             conversion_prompt_template,
             postprocessing_prompt_template,
+            declined_model_updates: Vec::new(),
         })
     }
 }
@@ -181,7 +287,6 @@ pub enum ConversionSettingsApplicationMode {
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize, specta::Type)]
-#[serde(deny_unknown_fields)]
 #[serde(default)]
 pub struct ConversionSettings {
     pub tables: bool,
@@ -274,6 +379,8 @@ pub fn default_processing_config() -> ProcessingConfig {
     ProcessingConfig {
         active_profile: DEFAULT_PROFILE_ID.to_string(),
         profiles: default_profiles(),
+        unavailable: BTreeMap::new(),
+        saved_active_profile: None,
     }
 }
 
@@ -291,6 +398,7 @@ fn default_profiles() -> BTreeMap<String, ProcessingProfile> {
             application_mode_override: None,
             conversion_prompt_template: None,
             postprocessing_prompt_template: None,
+            declined_model_updates: Vec::new(),
         },
     )])
 }
@@ -324,7 +432,7 @@ pub fn next_profile_id(config: &ProcessingConfig) -> String {
     let mut index = 1_u64;
     loop {
         let id = format!("profile-{index}");
-        if !config.profiles.contains_key(&id) {
+        if !config.contains_profile(&id) {
             return id;
         }
         index += 1;
@@ -340,6 +448,63 @@ pub enum RulesModelMode {
 }
 
 impl ProcessingProfile {
+    /// Normalize a profile read from disk and run the checks that belong to
+    /// it alone. Cross-profile rules stay in the configuration validation.
+    fn check_loaded(&mut self, id: &str) -> Result<(), String> {
+        validate_profile_id(id)?;
+        validate_profile_name(&self.name)?;
+        for settings in [&mut self.model_settings, &mut self.rules_model_settings]
+            .into_iter()
+            .flatten()
+        {
+            settings.normalize_options();
+            settings.validate()?;
+        }
+        self.conversion_prompt_template =
+            crate::inference::params::normalize_prompt_template_override(
+                self.conversion_prompt_template.take(),
+                crate::inference::params::default_conversion_prompt_template(),
+            )
+            .map_err(|error| format!("conversion prompt template: {error}"))?;
+        self.postprocessing_prompt_template =
+            crate::inference::params::normalize_prompt_template_override(
+                self.postprocessing_prompt_template.take(),
+                crate::inference::params::default_postprocessing_prompt_template(),
+            )
+            .map_err(|error| format!("postprocessing prompt template: {error}"))?;
+        Ok(())
+    }
+
+    /// The replacement offered for one of this Profile's model settings.
+    pub fn model_update<'a>(
+        &self,
+        settings: &ModelSettings,
+        updates: &'a [crate::model_updates::ModelUpdate],
+    ) -> Option<&'a str> {
+        crate::model_updates::replacement(updates, settings.provider, &settings.model).filter(
+            |to| {
+                !self
+                    .declined_model_updates
+                    .iter()
+                    .any(|declined| declined == to)
+            },
+        )
+    }
+
+    /// The first offered replacement across this Profile's model settings.
+    pub fn offered_model_update<'a>(
+        &self,
+        updates: &'a [crate::model_updates::ModelUpdate],
+    ) -> Option<(crate::inference_profiles::InferenceBackend, String, &'a str)> {
+        [&self.model_settings, &self.rules_model_settings]
+            .into_iter()
+            .flatten()
+            .find_map(|settings| {
+                self.model_update(settings, updates)
+                    .map(|to| (settings.provider, settings.model.clone(), to))
+            })
+    }
+
     pub fn normalize_models(&mut self) -> bool {
         let previous = (self.additional_rules_separate_pass, self.rules_model_mode);
         for settings in [&mut self.model_settings, &mut self.rules_model_settings]

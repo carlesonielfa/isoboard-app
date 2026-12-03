@@ -31,7 +31,13 @@
   } = $props();
 </script>
 
-<div class={cn('inline-flex shrink-0 items-stretch rounded-control', className)}>
+<div
+  class={cn(
+    'inline-flex shrink-0 items-stretch',
+    size === 'toolbar' || size === 'toolbar-icon' ? 'rounded-control' : 'rounded-small',
+    className,
+  )}
+>
   <Button
     variant="ghost"
     {size}

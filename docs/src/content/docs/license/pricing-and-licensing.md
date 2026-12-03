@@ -1,12 +1,12 @@
 ---
 title: isoboard pricing and licensing
-description: isoboard is free for personal use. Work use costs €50 once per user after a seven-day evaluation, with priority email support for 12 months.
+description: isoboard is free for personal use. Work use costs €50 once per user after a 14-day evaluation, with priority email support for 12 months.
 sidebar:
   label: Pricing and licensing
   order: 1
 ---
 
-isoboard is free for personal use. Using it for work needs a commercial license, which costs €50 once per user and includes updates for the covered major version and 12 months of priority email support. Every new installation can evaluate work use for seven days before buying.
+isoboard is free for personal use. Using it for work needs a commercial license, which costs €50 once per user and includes updates for the covered major version and 12 months of priority email support. Every new installation can evaluate work use for 14 days before buying.
 
 :::note
 This page summarizes the license. The [commercial terms](https://isoboard.app/legal/commercial-terms/) and the [source license](https://isoboard.app/legal/source-license/) govern if anything here differs.
@@ -18,7 +18,7 @@ This page summarizes the license. The [commercial terms](https://isoboard.app/le
 |---|---|---|
 | Price | Free | €50 per commercial license |
 | Billing | None | One payment, no subscription |
-| Evaluation | Not needed | Seven days from first use, then a license is required |
+| Evaluation | Not needed | 14 days from first use, then a license is required |
 | Support | Community, through [GitHub Issues](https://github.com/carlesonielfa/isoboard-app/issues) | 12 months of priority email support |
 
 Polar is the seller and applies tax display for your region. In some regions the €50 already includes tax, and in others tax is added at checkout. Checkout shows the price, currency, taxes and total before you pay.
@@ -31,18 +31,18 @@ Yes, for these uses:
 
 - **Personal use.** Personal, non-commercial activities, including personal study and unpaid student coursework.
 - **Development and testing.** You may inspect, copy, modify and test the code, including as paid or employer-sponsored development. This does not cover ordinary productive use of the app for work.
-- **The seven-day evaluation** of work use, described below.
+- **The 14-day evaluation** of work use, described below.
 
 Personal use stays free after the evaluation ends. Capture, History and settings keep working.
 
 ## Can I use isoboard at work?
 
-Yes, for seven days. After that, work use needs a commercial license. The terms define commercial use as use in employment, a trade or profession, or the work of an organization. That includes nonprofit and public-sector work, paid teaching and research employment. Who owns the computer and whether the organization makes a profit do not decide the category. If you mix personal and work use, the work use needs the license.
+Yes, for 14 days. After that, work use needs a commercial license. The terms define commercial use as use in employment, a trade or profession, or the work of an organization. That includes nonprofit and public-sector work, paid teaching and research employment. Who owns the computer and whether the organization makes a profit do not decide the category. If you mix personal and work use, the work use needs the license.
 
-### How does the seven-day evaluation work?
+### How does the 14-day evaluation work?
 
 1. On first setup, isoboard shows **Continue without a license key** and **Activate commercial license**.
-2. Choose **Continue without a license key**. The evaluation starts then and lasts seven consecutive 24-hour periods.
+2. Choose **Continue without a license key**. The evaluation starts then and lasts 14 consecutive 24-hour periods.
 3. Check **Settings** tab → **License** for the end date. It shows the dates in your local time.
 
 The evaluation needs no account, payment card or network request. Updates, reinstalling and restarting setup do not start another evaluation.
@@ -82,7 +82,7 @@ A full refund ends the refunded commercial license. Personal use stays available
 
 **Is isoboard free?**
 
-Personal use is free. Using isoboard for work costs €50 per user after a seven-day evaluation. Development and testing of modifications are free.
+Personal use is free. Using isoboard for work costs €50 per user after a 14-day evaluation. Development and testing of modifications are free.
 
 **How much does isoboard cost?**
 
@@ -90,7 +90,7 @@ A commercial license is €50 once per user, with no subscription. Polar applies
 
 **Can I use isoboard at work for free?**
 
-Only during the seven-day evaluation. After that, a commercial license is required for work use, including at nonprofits and public institutions.
+Only during the 14-day evaluation. After that, a commercial license is required for work use, including at nonprofits and public institutions.
 
 ## Related
 

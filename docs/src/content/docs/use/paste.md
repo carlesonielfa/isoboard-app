@@ -28,17 +28,39 @@ These are the apps tested so far. This table is a work in progress and will grow
 | App | Text styling | Tables | Images | Notes |
 |---|:---:|:---:|:---:|---|
 | Microsoft Word | ✅ | ✅ | ✅ | |
-| Microsoft Excel | ✅ | ✅ | ✅ | Tables paste into cells. |
+| TextEdit | ✅ | ✅ | ✅ | |
+| Microsoft Excel | 🟡 | 🟡 | ✅ | Tables paste into cells, but merged cells are split and the cells after them shift. Lists lose their numbers and bullets. Borders, cell colors and alignment are not kept. Images float over the cells. |
 | Google Docs | ✅ | ✅ | ✅ | |
-| Microsoft PowerPoint | ✅ | ✅ | ✅ | Everything pastes, but you may need to move and resize elements afterward. |
-| Google Slides | ✅ | ✅ | ✅ | Everything pastes, but you may need to move and resize elements afterward. |
-| Notion | 🟡 | ✅ | ❔ | Some text styling is lost. |
-| Apple Notes | 🟡 | ❔ | ❔ | Some text styling is lost. |
-| Canva | ❌ | ❌ | ❌ | Does not accept rich content. Text pastes without formatting. |
+| Google Sheets | 🟡 | ✅ | ❌ | Tables paste cleanly into cells. When text and a table are pasted together, formatting from one line can spread into the lines below. Images are not pasted. |
+| Microsoft PowerPoint | ✅ | ✅ | ✅ | For the best result, paste with **Keep Source Formatting** from the Paste menu. Text, tables and images arrive as separate objects that you need to move and resize. Font sizes are not kept. |
+| Google Slides | ✅ | ✅ | ✅ | Text, tables and images arrive as separate objects that you need to move and resize. Images inside table cells are dropped. |
+| Notion | 🟡 | 🟡 | ❌ | Text colors are lost. Tables become a Notion database, and merged cells are split. Images are not pasted. |
+| Apple Notes | ✅ | 🟡 | ✅ | For the best result, choose **Edit → Paste and Retain Style**. Merged table cells are split, and images inside table cells are dropped. Highlight and cell colors are not kept. |
+| Apple Pages | ✅ | ✅ | ✅ | Quotes are squeezed into a very narrow column. Table borders turn light gray, and a cell's text can be cut off until you resize the row. |
+| Apple Numbers | 🟡 | 🟡 | 🟡 | Select a cell before pasting; pasting into a cell you are editing puts everything in that one cell. Tables paste into cells, but cells that span columns are split. Text pasted with a table is split into many rows, and images shrink to fit a cell. |
+| Apple Keynote | ✅ | ✅ | ✅ | Text, tables and images arrive as separate objects that you need to move and resize. |
+| Freeform | 🟡 | 🟡 | ✅ | Text, tables and images arrive as separate objects that you need to move and resize. List numbers and bullets appear twice, and merged table cells are split. |
+| Gmail | ✅ | ✅ | ✅ | |
+| Apple Mail | ✅ | ✅ | ✅ | |
+| Microsoft Outlook | ✅ | ✅ | ✅ | |
+| Thunderbird | ✅ | ✅ | ✅ | |
+| Microsoft OneNote | ✅ | ✅ | ✅ | Code loses its monospaced font, and font sizes and centering are not kept. |
+| ONLYOFFICE | ✅ | ✅ | ✅ | Font sizes are not kept, and a code block can join the paragraph before it. |
+| LibreOffice Writer | ✅ | ✅ | ✅ | |
+| LibreOffice Calc | 🟡 | 🟡 | ❌ | Each paragraph lands in its own row. Headings and merged table cells are kept. Bold, italic, colors, list numbers and bullets are lost. Images are not pasted. |
+| LibreOffice Impress | 🟡 | ❌ | ❌ | Pasting a result that contains a table makes LibreOffice quit. Without a table, the text arrives in one text box that runs off the slide, with only headings kept. Images are not pasted. |
+| Slack | 🟡 | ❌ | ❌ | Bold, italic, lists, quotes and code are kept. Headings become plain text and colors are lost. Tables turn into one line with the cells run together, and images are not pasted. |
+| WordPress | 🟡 | 🟡 | ✅ | Text colors and underline are lost, also inside tables. Images are uploaded to the media library. |
+| Evernote | ✅ | ✅ | ✅ | Highlights, cell colors and font sizes are not kept. |
+| Confluence | 🟡 | 🟡 | ❌ | Text colors are lost. Tables keep merged cells and cell colors. Images are not pasted. |
+| Obsidian | 🟡 | 🟡 | ✅ | Pastes as Markdown, so colors and underline are lost. Merged table cells are split and the cells after them shift. Images are stored inside the note as data rather than as attachments. |
+| Bear | 🟡 | 🟡 | ✅ | Colors are lost, and code blocks become large bold text. Tables paste as Bear tables, but a table with merged cells turns into text with "\|" between the cells. |
+| Canva Docs | ✅ | ✅ | ✅ | Paste below the title line. Monospaced text and font sizes are not kept, and cell colors are lost. |
+| Canva designs | ❌ | ❌ | ❌ | Presentations and other designs accept only plain text. Use a Canva Doc instead. |
 
-✅ Supported · 🟡 Partly supported · ❌ Not supported · ❔ Not tested yet
+✅ Works · 🟡 Partly works · ❌ Does not work
 
-<!-- TODO(fact): Test and add Google Sheets, Numbers, Pages, Keynote, Obsidian, Bear, Gmail, Outlook and Slack. Confirm the "Not tested" cells for Notion and Apple Notes. -->
+✅ means the essentials come through and the result is ready to use. The Notes column lists smaller differences, such as font sizes or cell colors. 🟡 means something important is lost, such as list numbers or merged table cells, and you may need to fix it by hand.
 
 Is your app missing, or does it behave differently? [Tell us on GitHub](../../community/feedback/) so the table can include it.
 
@@ -49,7 +71,7 @@ isoboard keeps the structure a model reads from your capture, then cleans it so 
 | Content | What isoboard keeps |
 |---|---|
 | Text | Headings, paragraphs, bold, italic and other emphasis, lists, quotes and code |
-| Tables | Rows, columns, merged cells and captions. Borders are kept where the capture shows them. |
+| Tables | Rows, columns and merged cells. Borders are kept where the capture shows them. |
 | Colors | Text and background colors, if **Colors** is on in the [Profile](../profiles/) |
 | Layout | Alignment, font size and indentation |
 | Images | Photos and figures in the capture, cropped and added to the result, if **Images** is on |
@@ -85,7 +107,7 @@ Paste as usual. Word keeps the formatting of pasted content by default, so styli
 
 **Can I paste a table into Excel or Google Sheets?**
 
-Yes in Excel, where the table pastes into cells. Google Sheets has not been tested yet. If **Tables** is off in the Profile, the table pastes as lines of text instead.
+Yes. In both, the table pastes into cells. Google Sheets keeps merged cells, borders and cell colors. Excel does not. If **Tables** is off in the Profile, the table pastes as lines of text instead.
 
 **Does isoboard produce Markdown?**
 

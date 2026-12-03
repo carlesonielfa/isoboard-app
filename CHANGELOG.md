@@ -8,6 +8,8 @@
 - Open settings saved by a newer isoboard read-only instead of falling back to the defaults.
 - Offer newer models for your Profiles. A Profile changes only when you choose **Update**, and **Keep both** saves a copy on the current model.
 - Mark things that need you with a **!**: Profiles with a newer model, and an app update ready to install. Point at a **!** to see why, and click it to go straight there. When an update is ready, the menu bar icon shows a dot and its tooltip names the version.
+- Extend the commercial evaluation from 7 to 14 days. Evaluations already started get the extra days too.
+- Use tighter corners on small buttons to match the isoboard brand.
 
 ## 1.1.0
 

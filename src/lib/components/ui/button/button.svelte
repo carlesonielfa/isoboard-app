@@ -5,7 +5,7 @@
   import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
   export const buttonVariants = tv({
-    base: "focus-visible:border-focus focus-visible:ring-focus/30 aria-invalid:ring-danger/30 aria-invalid:border-danger-border rounded-control border border-transparent bg-clip-padding text-sm font-semibold focus-visible:ring-2 active:not-aria-[haspopup]:translate-y-px [&_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-[background-color,border-color,color,opacity] duration-150 ease-in-out outline-none select-none disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+    base: "focus-visible:border-focus focus-visible:ring-focus/30 aria-invalid:ring-danger/30 aria-invalid:border-danger-border border border-transparent bg-clip-padding text-sm font-semibold focus-visible:ring-2 active:not-aria-[haspopup]:translate-y-px [&_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-[background-color,border-color,color,opacity] duration-150 ease-in-out outline-none select-none disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0",
     variants: {
       variant: {
         default:
@@ -20,16 +20,16 @@
         link: 'text-ink underline-offset-4 hover:underline',
       },
       size: {
-        default: 'min-h-11 gap-2 px-4 py-2.5',
-        xs: "min-h-8 gap-1 rounded-control px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
-        sm: "min-h-9 gap-1.5 rounded-control px-2.5 text-sm [&_svg:not([class*='size-'])]:size-3.5",
+        default: 'min-h-11 rounded-control gap-2 px-4 py-2.5',
+        xs: "min-h-8 gap-1 rounded-small px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
+        sm: "min-h-9 gap-1.5 rounded-small px-2.5 text-sm [&_svg:not([class*='size-'])]:size-3.5",
         lg: 'min-h-12 gap-2 rounded-control px-4',
-        toolbar: 'h-toolbar-button min-w-0 max-w-full gap-2 px-2 py-1 text-xs',
-        'toolbar-icon': 'h-toolbar-button w-9 p-0',
-        icon: 'size-10 p-0',
-        'icon-xs': "size-6 rounded-control [&_svg:not([class*='size-'])]:size-3",
-        'icon-sm': 'size-8 rounded-control',
-        'icon-lg': 'size-11',
+        toolbar: 'h-toolbar-button rounded-control min-w-0 max-w-full gap-2 px-2 py-1 text-xs',
+        'toolbar-icon': 'h-toolbar-button rounded-control w-9 p-0',
+        icon: 'size-10 rounded-control p-0',
+        'icon-xs': "size-6 rounded-small [&_svg:not([class*='size-'])]:size-3",
+        'icon-sm': 'size-8 rounded-small',
+        'icon-lg': 'size-11 rounded-control',
       },
     },
     defaultVariants: {

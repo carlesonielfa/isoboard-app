@@ -1,12 +1,12 @@
 ---
 title: Licensing implementation
-description: How isoboard stores the seven-day evaluation, validates commercial keys through Polar's client API, caches rights offline and handles support deadlines.
+description: How isoboard stores the 14-day evaluation, validates commercial keys through Polar's client API, caches rights offline and handles support deadlines.
 sidebar:
   label: Licensing
   order: 9
 ---
 
-isoboard licensing is two independent local records. A seven-day evaluation lives in `licensing.json`, and a verified commercial license lives in `commercial-license.json` with its key in the Keychain. Rust owns both. Validation calls Polar's public customer-portal endpoint with no administrative token, and cached rights keep working offline.
+isoboard licensing is two independent local records. A 14-day evaluation lives in `licensing.json`, and a verified commercial license lives in `commercial-license.json` with its key in the Keychain. Rust owns both. Validation calls Polar's public customer-portal endpoint with no administrative token, and cached rights keep working offline.
 
 The terms themselves are in the bundled legal documents and `LICENSE.md`. This page covers only the implementation. For how users see it, see the [user docs](https://docs.isoboard.app/license/pricing-and-licensing/). For the intended behavior, see [Product specification](../spec/#licensing-setup-and-evaluation).
 
@@ -27,7 +27,7 @@ All licensing constants are build-time values in `config/product.jsonc`, parsed 
 
 | Key | Meaning |
 |---|---|
-| `licensing.trialDays` | Evaluation length (7). Shared by the Rust calculation and the UI copy |
+| `licensing.trialDays` | Evaluation length (14). Shared by the Rust calculation and the UI copy |
 | `licensing.supportMonths` | Calendar months of support from license creation (12) |
 | `licensing.coveredMajor` | Major version the entitlement covers (1) |
 | `licensing.keyPrefix` | Expected key prefix, `ISOAPP-` |
@@ -50,7 +50,7 @@ The production Polar environment is used in development builds too. Local storag
 ```
 
 - Timestamps are UTC epoch seconds. Settings converts them to local time for display.
-- The evaluation starts once, when the user picks Continue without a license key. The start is `started_at`, and the end is `started_at + trialDays` (168 hours for 7 days).
+- The evaluation starts once, when the user picks Continue without a license key. The start is `started_at`, and the end is `started_at + trialDays` (336 hours for 14 days).
 - Writes are atomic: a temporary file in the same directory is synced and then persisted over the old file.
 - No account, card, or network request is involved.
 

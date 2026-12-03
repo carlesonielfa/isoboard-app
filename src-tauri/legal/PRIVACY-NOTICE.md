@@ -1,6 +1,6 @@
 # isoboard privacy notice
 
-Version: isoboard-terms-v2 · Effective date: 2026-11-13.
+Version: isoboard-terms-v2 · Effective date: 2026-12-03.
 [Español](es/PRIVACY-NOTICE.md)
 
 ## Who is responsible
@@ -68,6 +68,16 @@ wider EEA, the United Kingdom and Switzerland. This is based on connection
 routing, not the visitor's nationality or residence. Hosting and security
 processing still occurs for visitors in those regions.
 
+Our Cloudflare Worker counts requests to the website's download links, such as
+isoboard.app/download, in Cloudflare Workers Analytics Engine. Each count
+records the requested platform, any campaign tag in the link, the domain of the
+website you arrived from, the country Cloudflare derives from the connection,
+whether the request came from a browser or an automated tool, and whether an
+installer was found. It does not record your IP address, browser identifier or
+cookies, and nothing is stored on your device. Download counts are recorded in
+every region, including the EU, the wider EEA, the United Kingdom and
+Switzerland.
+
 See the [website storage and analytics notice](WEBSITE-STORAGE.md) for the
 verified technologies, purposes, durations and any available controls.
 
@@ -112,6 +122,7 @@ or activation communication, or earlier where legally required.
 | Licensing enquiries and contribution records                     | Contract steps/performance where you are a party; otherwise legitimate interests in administering permissions and verifying authority.                                                                                                    |
 | Required accounting and tax records                              | Compliance with the applicable legal record-keeping obligations.                                                                                                                                                                          |
 | Security, abuse prevention and legal claims                      | Legitimate interests in protecting the service, users and legal rights, subject to necessity and your rights.                                                                                                                             |
+| Download counts                                                  | Legitimate interests in measuring app downloads and which channels bring visitors. Counts exclude IP addresses and identifiers. You may object by contacting legal@isoboard.app.                                                          |
 | Website analytics, if used                                       | Legitimate interests in understanding aggregate site performance and improving the website, where permitted by applicable law. The regional exclusion described above limits collection. You may object by contacting legal@isoboard.app. |
 
 We do not treat acceptance of this notice as blanket consent. Your name, contact
@@ -140,11 +151,11 @@ otherwise compliant personal use.
 
 ## Recipients and international transfers
 
-| Provider                                                                                                   | Information and purpose                                                                                            | Role and international processing                                                                                                                                                                                                                                                                                                                                                |
-| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Apple Distribution International Ltd., Hollyhill Industrial Estate, Hollyhill, Cork, Ireland — iCloud Mail | Sender/recipient details, messages and attachments for legal and support correspondence.                           | Mail hosting under Apple's applicable iCloud terms. Apple's privacy policy describes international processing, including in the United States, and Standard Contractual Clauses for transfers from the EEA. Copies of those safeguards can be requested through [Apple's privacy contact](https://www.apple.com/legal/privacy/contact/).                                         |
-| Polar Software, Inc.                                                                                       | Checkout, customer and order information, seat assignments, license validation, payments, refunds and recovery.    | Merchant processing under its [Privacy Policy](https://polar.sh/legal/privacy-policy); processing on our behalf where covered by its [Data Processing Addendum](https://polar.sh/legal/data-processing-addendum). Its DPA includes EU Standard Contractual Clauses for covered transfers. Processing can occur in the United States and other countries used by its providers.   |
-| Cloudflare                                                                                                 | Website and media requests, connection/security metadata and regionally enabled audience/performance measurements. | Hosting and delivery under its [Customer DPA](https://www.cloudflare.com/cloudflare-customer-dpa/), which includes EU Standard Contractual Clauses for restricted transfers; its [Privacy Policy](https://www.cloudflare.com/privacypolicy/) describes processing for its own purposes. Its global network can process requests outside the EEA, including in the United States. |
+| Provider                                                                                                   | Information and purpose                                                                                                             | Role and international processing                                                                                                                                                                                                                                                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Apple Distribution International Ltd., Hollyhill Industrial Estate, Hollyhill, Cork, Ireland — iCloud Mail | Sender/recipient details, messages and attachments for legal and support correspondence.                                            | Mail hosting under Apple's applicable iCloud terms. Apple's privacy policy describes international processing, including in the United States, and Standard Contractual Clauses for transfers from the EEA. Copies of those safeguards can be requested through [Apple's privacy contact](https://www.apple.com/legal/privacy/contact/).                                         |
+| Polar Software, Inc.                                                                                       | Checkout, customer and order information, seat assignments, license validation, payments, refunds and recovery.                     | Merchant processing under its [Privacy Policy](https://polar.sh/legal/privacy-policy); processing on our behalf where covered by its [Data Processing Addendum](https://polar.sh/legal/data-processing-addendum). Its DPA includes EU Standard Contractual Clauses for covered transfers. Processing can occur in the United States and other countries used by its providers.   |
+| Cloudflare                                                                                                 | Website and media requests, connection/security metadata, download counts and regionally enabled audience/performance measurements. | Hosting and delivery under its [Customer DPA](https://www.cloudflare.com/cloudflare-customer-dpa/), which includes EU Standard Contractual Clauses for restricted transfers; its [Privacy Policy](https://www.cloudflare.com/privacypolicy/) describes processing for its own purposes. Its global network can process requests outside the EEA, including in the United States. |
 
 Information about applicable safeguards can be requested at legal@isoboard.app. External inference services that you
 configure apply their own account-specific terms; they are not automatically
@@ -169,6 +180,8 @@ our processors. No promise of exclusively Spanish or EU storage is made.
 - Website analytics: Cloudflare Web Analytics makes the previous six months of
   analytics history available to us, subject to the regional exclusion described
   above.
+- Download counts: Cloudflare Workers Analytics Engine keeps each count for
+  three months.
 - Website security analytics: Cloudflare documents 31 days of history for its
   Security Events and Security Analytics datasets on our Free plan. We have not
   enabled separate log storage or exports. These history periods describe the

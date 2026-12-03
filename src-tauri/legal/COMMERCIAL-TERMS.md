@@ -103,7 +103,7 @@ Supplier identity and contact details are in the [legal notice](LEGAL-NOTICE.md)
 
 ## 6. Commercial evaluation
 
-A new user may evaluate commercial use for seven consecutive 24-hour periods,
+A new user may evaluate commercial use for 14 consecutive 24-hour periods,
 starting when they first choose “Continue without a license key.” Ordinary updates,
 reinstallation or restarting setup do not grant another evaluation. After expiry,
 further productive commercial use requires a commercial license. Continued

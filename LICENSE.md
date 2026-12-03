@@ -12,7 +12,7 @@ or change the full license below or the applicable commercial terms.
 
 - **Personal use is free.**
 - **Developing and testing modifications is free**, including paid development. This does not cover ordinary productive commercial use of the app.
-- **Commercial work requires a paid license after the seven-day evaluation**, including work for nonprofits and public institutions.
+- **Commercial work requires a paid license after the 14-day evaluation**, including work for nonprofits and public institutions.
 - **You may share copies and modified builds for free, but recipients remain subject to this license—including the paid-license requirement for commercial work.** Preserve the required terms and notices, and clearly identify modified builds as unofficial. A different name and icon are optional.
 - **Selling copies, bundling the app into a paid product, or offering its functionality as a hosted service requires a separate written agreement**, even if the hosted service is free.
 
@@ -52,7 +52,7 @@ Submitting work for inclusion in official releases requires the separate
 contributor agreement. Merely developing or distributing a fork does not grant
 the maintainer rights to relicense your additions.
 
-A new user may evaluate commercial use for seven consecutive days under the
+A new user may evaluate commercial use for 14 consecutive days under the
 [evaluation provisions of the commercial terms](src-tauri/legal/COMMERCIAL-TERMS.md).
 After expiry, further productive commercial use requires a commercial license;
 personal use and the development/testing permissions above continue.

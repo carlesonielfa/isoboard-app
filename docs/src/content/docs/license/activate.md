@@ -41,7 +41,7 @@ Before activation, the section shows one of these:
 
 | Message | Meaning |
 |---|---|
-| Commercial trial ends (date). Personal use is free. | The seven-day evaluation is running. |
+| Commercial trial ends (date). Personal use is free. | The 14-day evaluation is running. |
 | Free for personal use. License required for commercial use. | The evaluation ended or you have not started one. |
 
 See [pricing and licensing](../pricing-and-licensing/) for what counts as personal and commercial use.
@@ -61,7 +61,7 @@ This removes the license from this Mac and deletes the stored key.
 <!-- os:macos: Windows uses Credential Manager -->
 On a Mac, the key is deleted from the macOS Keychain.
 
-Removing it does not cancel your purchase, contact Polar, refund anything or restart the seven-day evaluation. Your captures and History stay.
+Removing it does not cancel your purchase, contact Polar, refund anything or restart the evaluation. Your captures and History stay.
 
 ## How do I move my license to another Mac?
 

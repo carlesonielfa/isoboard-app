@@ -6,7 +6,7 @@ sidebar:
   order: 3
 ---
 
-isoboard is source-available, not open source. You can read, modify and test the code, and personal use is free. Work use needs a €50 commercial license after a seven-day evaluation. These answers summarize the license. The linked legal terms govern if anything here differs.
+isoboard is source-available, not open source. You can read, modify and test the code, and personal use is free. Work use needs a €50 commercial license after a 14-day evaluation. These answers summarize the license. The linked legal terms govern if anything here differs.
 
 **Is isoboard open source?**
 

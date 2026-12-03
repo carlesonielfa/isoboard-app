@@ -6,7 +6,7 @@
   "docsUrl": "https://docs.isoboard.app",
   "licensing": {
     // Starts once, when the user continues without a key.
-    "trialDays": 7,
+    "trialDays": 14,
     // Calendar months from license creation; independent of commercial validity.
     "supportMonths": 12,
     // Commercial entitlement covers this major release series.

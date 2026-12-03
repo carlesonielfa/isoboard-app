@@ -57,7 +57,7 @@ On macOS, the app keeps its files in `~/Library/Application Support/app.isoboard
 | History | `history.sqlite3` in the same folder | Extracted content, results, a small source thumbnail, and processing information |
 | Original screenshots | `history-originals/` in the same folder | The full-resolution image of your 50 most recent captures, unless you turn off **Keep original screenshots** |
 | Downloaded models | `models/` in the same folder | isOCR and other local model files |
-| Evaluation dates | `licensing.json` in the same folder | When your seven-day evaluation started |
+| Evaluation dates | `licensing.json` in the same folder | When your 14-day evaluation started |
 | License status | `commercial-license.json` in the same folder | License status. Not the full key or billing data |
 | Model catalog cache | `models.dev.catalog.json` in the macOS cache folder `~/Library/Caches/app.isoboard/` | Public model metadata that isoboard can re-download |
 

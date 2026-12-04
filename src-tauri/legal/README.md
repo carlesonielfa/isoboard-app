@@ -7,7 +7,10 @@ These files, together with the English source license in the repository root
 first-party terms and privacy information. The website renders them from an app
 submodule pinned to a release, and customer PDFs are generated from them; make
 wording changes here.
-English and Spanish have the same package version. Privacy notices are
+English and Spanish have the same package version. Each document states its
+own effective date: a notice updated on its own, such as the privacy and
+website storage notices on 2026-12-03, gets a new date while the other
+documents keep the package date. The website shows each document's own date. Privacy notices are
 informational; they are not blanket consent or additional license restrictions.
 
 | Document            | English                           | Español                              |

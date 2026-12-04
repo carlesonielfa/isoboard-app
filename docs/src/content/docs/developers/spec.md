@@ -249,8 +249,8 @@ and shown as unavailable. Clock rollback never starts a fresh evaluation. Once
 expiry has been recorded it remains expired. This is not tamper-resistant storage.
 
 Setup and Settings retain links for offline license terms, commercial terms and
-the privacy notice. The finalized `isoboard-terms-v2` package (effective 2026-11-13) is bundled at
-those resource paths, with the supporting terms and Spanish copies alongside it.
+the privacy notice. The finalized `isoboard-terms-v2` package (effective 2026-11-13;
+privacy and website storage notices updated 2026-12-03) is bundled at those resource paths, with the supporting terms and Spanish copies alongside it.
 The repository LICENSE.md and package metadata identify the custom source-available
 license. Third-party licenses remain independent. Native packaged opening of the
 new files remains a release verification step.

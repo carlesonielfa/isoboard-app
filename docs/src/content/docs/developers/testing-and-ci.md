@@ -93,7 +93,7 @@ The licensing production test calls Polar's production validation endpoint once 
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`. It has one job, `check`, on `macos-15` with a 60-minute timeout. Superseded runs for the same ref are cancelled. The workflow has read-only repository permissions, and third-party actions are pinned to commit hashes. It sets `CARGO_PROFILE_DEV_DEBUG=line-tables-only` to keep caches small and links fast while keeping readable panic backtraces.
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`. It has one job, `check`, on `macos-26` with a 60-minute timeout. Superseded runs for the same ref are cancelled. The workflow has read-only repository permissions, and third-party actions are pinned to commit hashes. It sets `CARGO_PROFILE_DEV_DEBUG=line-tables-only` to keep caches small and links fast while keeping readable panic backtraces.
 
 Steps in order:
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Place the window buttons and the isoboard wordmark correctly on macOS 26, and stop the wordmark jumping while you resize the window.
+
 ## 1.2.0
 
 - Keep your comments and layout in `config.toml` when you change settings in the app.

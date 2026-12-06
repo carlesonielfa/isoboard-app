@@ -9,7 +9,7 @@
     class?: string;
   } = $props();
 
-  let frame: HTMLIFrameElement;
+  let frame = $state<HTMLIFrameElement>();
   let scheduledFrame: number | null = null;
 
   function numericStyle(value: string): number {
@@ -38,6 +38,7 @@
   }
 
   function fitContent(): void {
+    if (!frame) return;
     const document = frame.contentDocument;
     const body = document?.body;
     const root = document?.documentElement;
@@ -123,10 +124,11 @@
 
   function handleLoad(): void {
     scheduleFit();
-    void frame.contentDocument?.fonts?.ready.then(scheduleFit);
+    void frame?.contentDocument?.fonts?.ready.then(scheduleFit);
   }
 
   $effect(() => {
+    if (!frame) return;
     const observer = new ResizeObserver(scheduleFit);
     observer.observe(frame);
     return () => {
@@ -137,12 +139,16 @@
   });
 </script>
 
-<iframe
-  bind:this={frame}
-  class={`h-full min-h-0 w-full overflow-hidden bg-surface-preview ${className}`}
-  {title}
-  srcdoc={html}
-  sandbox="allow-same-origin"
-  scrolling="no"
-  onload={handleLoad}
-></iframe>
+<!-- Each document gets a fresh iframe: WebKit can drop a srcdoc navigation that a quick
+     second change supersedes, leaving a reused frame blank until it is remounted. -->
+{#key html}
+  <iframe
+    bind:this={frame}
+    class={`h-full min-h-0 w-full overflow-hidden bg-surface-preview ${className}`}
+    {title}
+    srcdoc={html}
+    sandbox="allow-same-origin"
+    scrolling="no"
+    onload={handleLoad}
+  ></iframe>
+{/key}

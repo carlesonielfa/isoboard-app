@@ -825,7 +825,9 @@ Diagnostics should exclude credentials, captures, and extracted content by defau
 model configuration model selection uses the public models.dev catalog as advisory
 metadata. The picker searches friendly names and model IDs, accepts arbitrary
 model IDs entered directly, and sorts catalog entries by newest release date
-first. The two app-defined choices for each built-in provider appear above
+first. Opening the picker shows the saved ID selected and the full list; typing
+filters it. Text that names no listed model appears first as a
+**Use “…”** choice that saves it as a manual ID. The two app-defined choices for each built-in provider appear above
 catalog entries with lightning and bulb icons. Hovering each icon explains the
 speed and capability tradeoff. The product UI uses a text-output filter that
 includes vision LLMs even when image-input metadata is absent. Capability

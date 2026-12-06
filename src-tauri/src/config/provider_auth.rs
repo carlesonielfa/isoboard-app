@@ -136,7 +136,7 @@ impl ConfigController {
             })?;
         }
         if backend.credential_optional() && secret_is_blank(secret) {
-            return self.save_keyless_provider(backend, endpoint);
+            return self.save_provider_endpoint(backend, endpoint);
         }
         let staged = match credentials.stage(ManagedSecretKind::ApiKey, secret) {
             Ok(staged) => staged,
@@ -179,20 +179,25 @@ impl ConfigController {
         }
     }
 
-    /// Save a provider whose API key is optional without writing an empty
-    /// secret. Like a key replacement, the previous key stays stored so a
-    /// capture that already froze its reference can finish.
-    fn save_keyless_provider(
+    /// Save the endpoint of a provider whose API key is optional when the key
+    /// field is blank. A stored key stays attached, so changing the endpoint
+    /// does not require entering the key again; removing a key is the separate
+    /// `clear_provider_credential` action. Without a stored key the provider
+    /// connects keyless.
+    fn save_provider_endpoint(
         &mut self,
         backend: InferenceBackend,
         endpoint: Option<String>,
     ) -> Result<ConfigSnapshot, ConfigError> {
+        let credential_ref = self
+            .current_provider(backend)
+            .and_then(|config| config.credential_ref.clone());
         let mut candidate = self.current.clone();
         candidate.inference.providers.insert(
             backend.id().into(),
             ProviderConfig {
                 endpoint,
-                credential_ref: None,
+                credential_ref,
             },
         );
         self.apply_candidate(candidate, true)

@@ -1,7 +1,11 @@
 <script lang="ts">
   import { tick, type Snippet } from 'svelte';
   import * as Combobox from '$lib/components/ui/combobox';
-  import { modelPickerDisplayValue, resolveModelPickerModel } from '$lib/model-picker-state';
+  import {
+    manualModelEntry,
+    modelPickerDisplayValue,
+    resolveModelPickerModel,
+  } from '$lib/model-picker-state';
   import ModelTierIcon from '$lib/components/ModelTierIcon.svelte';
   import type { BuiltinProfileMetadata } from '$lib/generated/bindings';
   import {
@@ -60,6 +64,9 @@
   let searchQuery = $state('');
   let inputDirty = $state(false);
   let pendingBlurSave: Promise<void> | null = null;
+  // A mouse press that focuses the field would collapse the selected ID on
+  // release in WebKit, so the release is suppressed once.
+  let keepSelectionOnMouseUp = false;
   let inputElement = $state<HTMLInputElement | null>(null);
   const fieldId = $derived(id);
   const status = $derived(catalogStatus ?? modelCatalogStatus(catalog, catalogLoading));
@@ -69,7 +76,8 @@
       (provider === 'openai_compatible' ||
         (!providerHasCatalog(catalog, provider) && builtInModels.length === 0)),
   );
-  const normalizedSearch = $derived(searchQuery.trim().toLocaleLowerCase());
+  // The field opens on the current ID; suggestions narrow only once it is edited.
+  const normalizedSearch = $derived(inputDirty ? searchQuery.trim().toLocaleLowerCase() : '');
   // Trailing actions describe the committed model, so they would overlap the
   // placeholder or the query while nothing is selected or the user searches.
   const showActions = $derived(Boolean(actions) && Boolean(value.trim()) && !editing && !open);
@@ -117,13 +125,16 @@
           model.id.toLocaleLowerCase().includes(normalizedSearch)),
     ),
   );
+  const manualEntry = $derived(editing || open ? manualModelEntry(searchQuery, options) : null);
 
-  function beginEditing(): void {
+  async function beginEditing(): Promise<void> {
     if (disabled) return;
     editing = true;
     open = true;
-    searchQuery = '';
+    searchQuery = value;
     inputDirty = false;
+    await tick();
+    inputElement?.select();
   }
 
   async function choose(modelId: string): Promise<void> {
@@ -217,9 +228,16 @@
         autocomplete="off"
         spellcheck="false"
         placeholder="Search model name or input manual model ID"
-        onfocus={beginEditing}
+        onmousedown={() => {
+          keepSelectionOnMouseUp = document.activeElement !== inputElement;
+        }}
+        onmouseup={(event) => {
+          if (keepSelectionOnMouseUp) event.preventDefault();
+          keepSelectionOnMouseUp = false;
+        }}
+        onfocus={() => void beginEditing()}
         onclick={() => {
-          if (!open) beginEditing();
+          if (!open) void beginEditing();
         }}
         oninput={(event) => {
           if (!editing || !open) {
@@ -263,6 +281,18 @@
       collisionPadding={8}
       strategy="fixed"
     >
+      {#if manualEntry}
+        <Combobox.Item value={manualEntry} label={manualEntry} class="items-stretch gap-2">
+          <span class="grid min-w-0 flex-1 gap-0.5">
+            <span class="block w-full min-w-0 truncate text-sm font-semibold text-foreground"
+              >Use “{manualEntry}”</span
+            >
+            <span class="block w-full min-w-0 truncate text-xs font-normal text-foreground/70"
+              >Manual model ID</span
+            >
+          </span>
+        </Combobox.Item>
+      {/if}
       {#if matchingOptions.length > 0}
         {#each matchingOptions as model (model.id)}
           {@const builtIn = builtInModels.find((item) => item.model === model.id)}
@@ -295,7 +325,7 @@
             {/if}
           </Combobox.Item>
         {/each}
-      {:else}
+      {:else if !manualEntry}
         <div class="px-2 py-2 text-sm font-normal text-foreground" role="status">
           {#if status === 'loading'}Loading model catalog…{:else if manualOnly}Manual model ID for
             this provider.{:else}No matching catalog models. Enter an ID directly.{/if}

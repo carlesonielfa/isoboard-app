@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import type {
     DesktopAvailability,
     InferenceProfilesViewState,
@@ -20,6 +21,8 @@
     onSaveProvider,
     onClearCredential,
     onRefreshReadiness,
+    focus = null,
+    onFocusHandled,
   }: {
     state: InferenceProfilesViewState;
     configLoaded: boolean;
@@ -32,6 +35,9 @@
     ) => Promise<boolean>;
     onClearCredential: (provider: InferenceBackend, label: string) => Promise<boolean>;
     onRefreshReadiness: (provider: string) => Promise<void>;
+    /** A provider to expand and scroll to, such as one chosen to configure from a model picker. */
+    focus?: InferenceBackend | null;
+    onFocusHandled?: () => void;
   } = $props();
 
   let expandedProvider = $state<InferenceBackend | null>(null);
@@ -51,6 +57,19 @@
     }
   }
 
+  $effect(() => {
+    const backend = focus;
+    if (!backend || !viewState.metadataLoaded) return;
+    expandedProvider = backend;
+    if (backend !== 'local') void onRefreshReadiness(backend);
+    onFocusHandled?.();
+    void tick().then(() => {
+      const row = document.getElementById(`provider-row-${backend}`);
+      row?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      row?.querySelector<HTMLElement>('input, textarea, select')?.focus({ preventScroll: true });
+    });
+  });
+
   function providerDraft(backend: InferenceBackend): InferenceProviderDraft {
     const configured = providers.find((provider) => provider.backend === backend);
     return configured ?? { backend, endpoint: null, credentialRef: null };
@@ -64,7 +83,7 @@
       {@const providerLabel = INFERENCE_BACKEND_LABELS[item.id as InferenceBackend]}
       {@const configured =
         item.id === 'local' || (provider !== undefined && providerConnected(provider))}
-      <li class="flex min-w-0 flex-col gap-2">
+      <li id={`provider-row-${item.id}`} class="flex min-w-0 flex-col gap-2">
         <ExpandableSettingsRow
           title={providerLabel}
           expanded={expandedProvider === item.id}

@@ -8,6 +8,7 @@
   } from '$lib/page-types';
   import type {
     ConfigSnapshot,
+    InferenceBackend,
     InferenceBackendMetadata,
     ProviderSnapshot,
   } from '$lib/generated/bindings';
@@ -64,7 +65,7 @@
     inferenceProviders?: ProviderSnapshot[];
     inferenceReady?: boolean;
     credentials?: CredentialReadiness;
-    onOpenProviders?: () => void;
+    onOpenProviders?: (provider?: InferenceBackend) => void;
     modelCatalog: ModelCatalogState;
     advanced?: boolean;
     promptTemplateDefaults?: ProcessingPromptTemplateDefaults;

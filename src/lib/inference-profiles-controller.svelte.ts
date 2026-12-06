@@ -123,8 +123,8 @@ export function createInferenceProfilesController({
     if (!metadata || (metadata.supportsCustomEndpoint && !endpoint?.trim()))
       return Promise.resolve(false);
     if (!credential.trim()) {
-      // A blank key field saves a keyless connection only when the endpoint
-      // changes; an unchanged endpoint keeps any stored key.
+      // A blank key field saves only an endpoint change. Native code keeps any
+      // stored key, or connects keyless when there is none.
       const current = currentProviders().find((candidate) => candidate.backend === provider);
       if (!metadata.credentialOptional || current?.endpoint === endpoint?.trim())
         return Promise.resolve(false);

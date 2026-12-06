@@ -17,6 +17,16 @@ export function resolveModelPickerModel(
   return nameMatches.length === 1 ? nameMatches[0].id : null;
 }
 
+/**
+ * The manual ID a picker query offers to save, or null when the query is empty
+ * or already names a listed model.
+ */
+export function manualModelEntry(query: string, models: readonly InferenceModel[]): string | null {
+  const id = query.trim();
+  if (!id || resolveModelPickerModel(id, models)) return null;
+  return id;
+}
+
 export function modelPickerDisplayValue(
   model: InferenceModel | undefined,
   fallbackId: string,

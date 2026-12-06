@@ -2,6 +2,7 @@
 
 import { describe, expect, test } from 'bun:test';
 import {
+  manualModelEntry,
   modelPickerDisplayValue,
   resolveModelPickerModel,
   modelVisibleInMode,
@@ -36,6 +37,14 @@ describe('model picker state', () => {
     expect(resolveModelPickerModel('same', models)).toBeNull();
     expect(modelPickerDisplayValue(model('id-1', 'Friendly'), 'id-1')).toBe('Friendly — id-1');
     expect(modelPickerDisplayValue(model('same', 'same'), 'same')).toBe('same');
+  });
+
+  test('offers a manual ID only for text that names no listed model', () => {
+    const models = [model('llama3.1', 'Llama 3.1')];
+    expect(manualModelEntry(' llama3 ', models)).toBe('llama3');
+    expect(manualModelEntry('llama3.1', models)).toBeNull();
+    expect(manualModelEntry('llama 3.1', models)).toBeNull();
+    expect(manualModelEntry('  ', models)).toBeNull();
   });
 });
 

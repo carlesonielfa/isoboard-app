@@ -6,6 +6,7 @@
     ProcessingPromptTemplateDefaults,
   } from '$lib/page-types';
   import type {
+    InferenceBackend,
     InferenceBackendMetadata,
     ProcessingProfileSnapshot,
     ProviderSnapshot,
@@ -53,7 +54,7 @@
     inferenceProviders?: ProviderSnapshot[];
     inferenceReady?: boolean;
     credentials?: CredentialReadiness;
-    onOpenProviders?: () => void;
+    onOpenProviders?: (provider?: InferenceBackend) => void;
     disabled?: boolean;
     onSaveProfile: (id: string, draft: ProcessingProfileDraft) => Promise<boolean>;
     embedded?: boolean;
@@ -247,6 +248,7 @@
       modelCatalogLoading={modelCatalog.loading}
       modelCatalogStatus={modelCatalog.status}
       onSave={(value) => saveModel('modelSettings', value)}
+      {onOpenProviders}
       update={profile.modelSettings?.update ?? null}
       onUpdate={onUpdateModel ? () => onUpdateModel(profile.id) : undefined}
     />
@@ -323,6 +325,7 @@
             modelCatalogLoading={modelCatalog.loading}
             modelCatalogStatus={modelCatalog.status}
             onSave={(value) => saveModel('rulesModelSettings', value)}
+            {onOpenProviders}
             update={profile.rulesModelSettings?.update ?? null}
             onUpdate={onUpdateModel ? () => onUpdateModel(profile.id) : undefined}
           />

@@ -51,6 +51,7 @@
     advanced = false,
     update = null,
     onUpdate,
+    onOpenProviders,
   }: {
     draft: ModelSettingsDraft;
     providers: ProviderSnapshot[];
@@ -70,6 +71,8 @@
     /** The model this one can be updated to. */
     update?: string | null;
     onUpdate?: () => void;
+    /** Opens the Providers tab at a provider that still needs setting up. */
+    onOpenProviders?: (provider: InferenceBackend) => void;
   } = $props();
 
   let draft = $state<ModelSettingsDraft>({
@@ -277,21 +280,26 @@
       placeholder={configuredProviders.length === 0
         ? 'Set up a provider on the Providers tab'
         : 'Select a configured provider'}
-      disabled={disabled || !metadataLoaded || configuredProviders.length === 0}
+      disabled={disabled || !metadataLoaded}
       options={[
         ...configuredProviders.map((item) => ({
           value: item.backend,
           label: INFERENCE_BACKEND_LABELS[item.backend],
         })),
-        ...(configuredProviders.length > 0
-          ? [
-              {
-                value: 'provider-access-instruction',
-                label: 'Set up more providers in the Providers tab',
-                disabled: true,
-              },
-            ]
-          : []),
+        ...providers
+          .filter((item) => !providerConnected(item))
+          .map((item) => ({
+            value: item.backend,
+            label: INFERENCE_BACKEND_LABELS[item.backend],
+            ...(onOpenProviders
+              ? {
+                  action: {
+                    label: 'Configure',
+                    onSelect: () => onOpenProviders(item.backend),
+                  },
+                }
+              : { disabled: true }),
+          })),
       ]}
       onValueChange={async (value) => {
         if (!configuredProviders.some((provider) => provider.backend === value)) return;

@@ -1,6 +1,6 @@
 ---
 title: Install isoboard on your Mac
-description: Check the system requirements, download isoboard, open it for the first time and update it. isoboard needs macOS 14 Sonoma or later and runs from the menu bar.
+description: Check the system requirements, download isoboard or install it with Homebrew, open it for the first time and update it. isoboard needs macOS 14 Sonoma or later and runs from the menu bar.
 sidebar:
   label: Install
   order: 2
@@ -33,6 +33,19 @@ Download the DMG from [isoboard.app](https://isoboard.app) or from [GitHub Relea
 <DownloadButtons />
 
 Download only from these two sources. Keep the DMG until setup is finished.
+
+## Can I install isoboard with Homebrew?
+
+{/* os:macos */}
+Yes. If you use [Homebrew](https://brew.sh), run:
+
+```bash
+brew install --cask carlesonielfa/tap/isoboard
+```
+
+Homebrew installs the same notarized build from GitHub Releases into **Applications**. Then open isoboard from **Applications** and continue with [the first launch](#what-happens-the-first-time-i-open-isoboard).
+
+isoboard updates itself, so `brew upgrade` skips it unless you add `--greedy`. To uninstall with Homebrew, see [uninstall isoboard](../../troubleshooting/uninstall/#uninstall-with-homebrew).
 
 ## How do I install isoboard on macOS?
 

@@ -6,6 +6,8 @@
 - Keep a manual model ID in the Model field when you click it, so you can edit it instead of typing it again. Choose **Use “…”** in the list to save any ID you type.
 - Show the History preview reliably when you click through entries quickly, instead of sometimes leaving it blank.
 - Keep the saved API key of an OpenAI-compatible provider when you change its endpoint, instead of removing it.
+- Rename the **Results** History filter to **Succeeded**.
+- Show a search icon in the History search field.
 
 ## 1.2.1
 

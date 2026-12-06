@@ -12,6 +12,7 @@
     onblur,
     oninput,
     onsubmit,
+    leading,
     trailing,
     variant = 'default',
   }: {
@@ -25,6 +26,8 @@
     onblur?: () => void;
     oninput: (value: string) => void;
     onsubmit: () => void;
+    /** Decorative content before the field, such as an icon. */
+    leading?: Snippet;
     trailing: Snippet;
     /**
      * `flush` is a compact, square field that spans its container with only a
@@ -54,6 +57,9 @@
     if (!disabled) onsubmit();
   }}
 >
+  {#if leading}
+    <span class="flex shrink-0 items-center pl-1.5" aria-hidden="true">{@render leading()}</span>
+  {/if}
   <input
     class="min-w-0 flex-1 bg-transparent px-2 py-1 text-sm text-ink placeholder:text-ink outline-none disabled:cursor-not-allowed disabled:opacity-45"
     aria-label={label}

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SlidersHorizontal, X } from '@lucide/svelte';
+  import { Search, SlidersHorizontal, X } from '@lucide/svelte';
   import { parseDate } from '@internationalized/date';
   import ActionInput from '$lib/components/ActionInput.svelte';
   import Button from '$lib/components/Button.svelte';
@@ -50,7 +50,7 @@
   ]);
   const outcomeOptions = [
     { value: 'all', label: 'All' },
-    { value: 'success', label: 'Results' },
+    { value: 'success', label: 'Succeeded' },
     { value: 'failure', label: 'Failed' },
   ];
   const contentOptions = Object.entries(CONTENT_TAG_LABELS).map(([value, label]) => ({
@@ -79,6 +79,9 @@
   oninput={(query) => onChange({ query })}
   onsubmit={() => onChange({ query: filter.query }, true)}
 >
+  {#snippet leading()}
+    <Search class="size-4 shrink-0" strokeWidth={2} />
+  {/snippet}
   {#snippet trailing()}
     {#if isFiltered(filter)}
       <Button

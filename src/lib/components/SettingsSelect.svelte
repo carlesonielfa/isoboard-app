@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { KeyRound } from '@lucide/svelte';
   import * as Select from '$lib/components/ui/select/index.js';
   import InfoLink, { type InfoLinkTarget } from '$lib/components/InfoLink.svelte';
   import {
@@ -10,6 +11,11 @@
     value: string;
     label: string;
     disabled?: boolean;
+    /**
+     * Shows the option as unavailable with an action chip. Choosing it runs
+     * the action and keeps the current value.
+     */
+    action?: { label: string; onSelect: () => void };
   };
 
   type Props = {
@@ -63,7 +69,12 @@
 
   const handleValueChange = createSettingsSelectValueChangeHandler(
     () => disabled,
-    (value) => changeController.select(value, onValueChange),
+    (nextValue) => {
+      const action = options.find((option) => option.value === nextValue)?.action;
+      if (!action) return changeController.select(nextValue, onValueChange);
+      changeController.sync(value);
+      action.onSelect();
+    },
   );
 </script>
 
@@ -99,8 +110,21 @@
     <Select.Content class="max-h-72">
       <Select.Group>
         {#each options as option (option.value)}
-          <Select.Item value={option.value} label={option.label} disabled={option.disabled}>
-            {option.label}
+          <Select.Item
+            value={option.value}
+            label={option.label}
+            disabled={option.disabled}
+            class={option.action ? 'pr-2' : undefined}
+          >
+            {#if option.action}
+              <span class="min-w-0 flex-1 truncate opacity-45">{option.label}</span>
+              <span class="flex shrink-0 items-center gap-1 text-xs font-semibold text-ink">
+                <KeyRound class="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                {option.action.label}
+              </span>
+            {:else}
+              {option.label}
+            {/if}
           </Select.Item>
         {/each}
       </Select.Group>

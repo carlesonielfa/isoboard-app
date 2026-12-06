@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- List providers you haven't set up yet in a Profile's provider menu. Choose **Configure** next to one to open it on the Providers tab.
+- Keep a manual model ID in the Model field when you click it, so you can edit it instead of typing it again. Choose **Use “…”** in the list to save any ID you type.
+- Show the History preview reliably when you click through entries quickly, instead of sometimes leaving it blank.
+- Keep the saved API key of an OpenAI-compatible provider when you change its endpoint, instead of removing it.
+
 ## 1.2.1
 
 - Place the window buttons and the isoboard wordmark correctly on macOS 26, and stop the wordmark jumping while you resize the window.

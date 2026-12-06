@@ -54,7 +54,7 @@
   import { createLoginStartupController } from '$lib/login-startup.svelte';
   import { createUpdatesController } from '$lib/updates-controller.svelte';
   import { createNotificationPermissionController } from '$lib/notification-permission.svelte';
-  import type { UiMode } from '$lib/generated/bindings';
+  import type { InferenceBackend, UiMode } from '$lib/generated/bindings';
 
   const availability = $state({ desktopAvailable: true });
   const errors = createAppErrorStore();
@@ -92,6 +92,8 @@
     synthesizeInferenceProviders(inference.state.metadata, config.current.inference.providers),
   );
   let activeSection = $state<SettingsSection>('history');
+  /** The provider the Providers tab expands and scrolls to when it next shows. */
+  let providerFocus = $state<InferenceBackend | null>(null);
   // Where a clicked `!` badge leads, revealed once its section and Profile show.
   let attentionTarget = $state<AttentionTarget | null>(null);
   let setupStep = $state<SetupGuideStep | 'permissions' | 'local' | 'license'>('permissions');
@@ -663,7 +665,10 @@
         backendMetadata={inference.state.metadata}
         {inferenceProviders}
         credentials={inference.state.readiness}
-        onOpenProviders={() => (activeSection = 'provider-access')}
+        onOpenProviders={(provider) => {
+          providerFocus = provider ?? null;
+          activeSection = 'provider-access';
+        }}
         inferenceReady={config.state.loaded && inference.state.metadataLoaded}
         modelCatalog={modelCatalog.state}
         {advanced}
@@ -683,6 +688,8 @@
         }}
         onClearCredential={inference.clearProviderCredential}
         onRefreshReadiness={inference.refreshReadiness}
+        focus={providerFocus}
+        onFocusHandled={() => (providerFocus = null)}
       />
     {/snippet}
     {#snippet settingsContent()}

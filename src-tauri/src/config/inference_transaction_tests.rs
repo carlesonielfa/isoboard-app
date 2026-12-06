@@ -254,6 +254,29 @@ fn blank_key_connects_only_openai_compatible_without_storing_a_secret() {
         .unwrap_err();
     assert_eq!(error.kind, super::types::ConfigErrorKind::Validation);
 
+    let keyless = controller
+        .save_provider_with_secret(
+            "openai_compatible".into(),
+            Some("http://localhost:11434/v1".into()),
+            b"  ",
+            &credentials,
+            controller.snapshot().revision,
+        )
+        .unwrap();
+    let provider = &keyless.inference.providers[0];
+    assert_eq!(
+        provider.endpoint.as_deref(),
+        Some("http://localhost:11434/v1")
+    );
+    assert!(provider.credential_ref.is_none());
+    assert!(state.lock().unwrap().values.is_empty());
+}
+
+#[test]
+fn blank_key_endpoint_change_keeps_the_stored_key() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut controller = controller(&dir.path().join("config.toml"));
+    let (credentials, state) = credentials();
     let keyed = controller
         .save_provider_with_secret(
             "openai_compatible".into(),
@@ -263,25 +286,25 @@ fn blank_key_connects_only_openai_compatible_without_storing_a_secret() {
             controller.snapshot().revision,
         )
         .unwrap();
-    let old = keyed.inference.providers[0].credential_ref.clone().unwrap();
-    let keyless = controller
+    let reference = keyed.inference.providers[0].credential_ref.clone().unwrap();
+    let moved = controller
         .save_provider_with_secret(
             "openai_compatible".into(),
-            Some("http://localhost:11434/v1".into()),
-            b"  ",
+            Some("http://localhost:8000/v1".into()),
+            b"",
             &credentials,
             keyed.revision,
         )
         .unwrap();
-    let provider = &keyless.inference.providers[0];
+    let provider = &moved.inference.providers[0];
     assert_eq!(
         provider.endpoint.as_deref(),
-        Some("http://localhost:11434/v1")
+        Some("http://localhost:8000/v1")
     );
-    assert!(provider.credential_ref.is_none());
+    assert_eq!(provider.credential_ref.as_deref(), Some(reference.as_str()));
     let state = state.lock().unwrap();
     assert_eq!(state.values.len(), 1);
-    assert!(state.values.contains_key(&old));
+    assert!(state.values.contains_key(&reference));
 }
 
 #[test]

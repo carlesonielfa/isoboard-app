@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2
+
+- Rename the **Results** History filter to **Succeeded**.
+- Show a search icon in the History search field.
+
 ## 1.2.1
 
 - Place the window buttons and the isoboard wordmark correctly on macOS 26, and stop the wordmark jumping while you resize the window.

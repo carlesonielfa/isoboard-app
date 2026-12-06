@@ -117,8 +117,9 @@ The settings window is decorated, transparent, and uses the native Popover backd
 5. Commit, then push a tag `v<version>` on that commit. The release workflow builds, notarizes and drafts the GitHub release. To build locally instead, run `make release`.
 6. Install the DMG from the draft release. Verify that it opens without a Gatekeeper warning, and check the packaged legal files and both **Settings** → **About** actions (below).
 7. Publish the draft release, and update the download on [isoboard.app](https://isoboard.app). Installed apps then find the update.
-8. With the previous release installed, choose **Check for updates**, then **Update & relaunch**, and confirm the new version in **About**.
-9. Retain the exact MPL source archives with every distributed release.
+8. Run the **Bump cask** workflow in [carlesonielfa/homebrew-tap](https://github.com/carlesonielfa/homebrew-tap) from its Actions tab, or with `gh workflow run bump.yml -R carlesonielfa/homebrew-tap`, so new Homebrew installs get the release. It also runs once a day.
+9. With the previous release installed, choose **Check for updates**, then **Update & relaunch**, and confirm the new version in **About**.
+10. Retain the exact MPL source archives with every distributed release.
 
 ## Changelog
 

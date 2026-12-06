@@ -28,6 +28,22 @@ Dragging isoboard to the Trash removes the app but leaves its data. To remove ev
 
 Do these steps in this order. Turning off **Launch at login** while the app still exists removes the login item cleanly.
 
+## Uninstall with Homebrew
+
+If you installed isoboard with Homebrew, quit it and run:
+
+```bash
+brew uninstall --cask isoboard
+```
+
+This deletes the app and removes the login item. To also delete the data folder, the cache and the app's web storage, run this instead:
+
+```bash
+brew uninstall --zap --cask isoboard
+```
+
+Homebrew does not touch the Keychain items or the permissions. Remove them as described in [the Keychain section](#remove-api-keys-and-the-license-key-from-the-keychain) and [the permissions section](#remove-the-screen-recording-and-notification-permissions).
+
 ## Delete the isoboard data folder
 
 Quit isoboard first.

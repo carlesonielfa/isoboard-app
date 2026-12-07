@@ -38,7 +38,7 @@ Every public build must use the same Developer ID Application certificate. macOS
 3. Builds the app, DMG and update archive. Tauri signs the app with the hardened runtime, notarizes and staples it, and signs the update archive with the updater key.
 4. Signs, notarizes and staples the DMG.
 5. Verifies both signatures, both stapled tickets and the Gatekeeper assessment.
-6. Writes the release assets to `src-tauri/target/release/bundle/release/`: the DMG, `isoboard_<version>_aarch64.app.tar.gz`, and `latest.json`, the update manifest with the archive URL, its signature and the changelog notes.
+6. Writes the release assets to `src-tauri/target/release/bundle/release/`: the DMG as `isoboard_aarch64.dmg`, `isoboard_<version>_aarch64.app.tar.gz`, and `latest.json`, the update manifest with the archive URL, its signature and the changelog notes.
 
 Notarization uses an App Store Connect API key or an Apple ID. Set one group:
 
@@ -51,7 +51,7 @@ Notarization uses an App Store Connect API key or an Apple ID. Set one group:
 make release APPLE_SIGNING_IDENTITY="Developer ID Application: <name> (<team ID>)"
 ```
 
-The DMG is `src-tauri/target/release/bundle/dmg/isoboard_<version>_aarch64.dmg`. The app is in `src-tauri/target/release/bundle/macos/`.
+The DMG is `src-tauri/target/release/bundle/dmg/isoboard_<version>_aarch64.dmg`. Its release asset drops the version, so `releases/latest/download/isoboard_aarch64.dmg` always serves the newest published installer; isoboard.app/download redirects there. The app is in `src-tauri/target/release/bundle/macos/`.
 
 ### Updater signing key
 

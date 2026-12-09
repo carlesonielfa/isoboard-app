@@ -75,12 +75,14 @@ spctl --assess --type execute --verbose=2 "$app"
 xcrun stapler validate "$dmg"
 spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg"
 
-# The archive is published as a release asset named after the version.
+# The archive is published as a release asset named after the version. The DMG
+# keeps the same name in every release, so the website's download link can point
+# at releases/latest/download/isoboard_aarch64.dmg without a lookup.
 release_dir="$bundle_dir/release"
 rm -rf "$release_dir"
 mkdir -p "$release_dir"
 asset="isoboard_${version}_aarch64.app.tar.gz"
-cp "$dmg" "$release_dir/"
+cp "$dmg" "$release_dir/isoboard_aarch64.dmg"
 cp "$archive" "$release_dir/$asset"
 # Installed apps read the manifest URL from services.jsonc; the archive is
 # published next to it in the same repository's release.

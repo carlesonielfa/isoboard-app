@@ -83,6 +83,6 @@ Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Contri
 
 ## License
 
-isoboard uses a custom [source-available license](LICENSE.md). Personal use and development are free, work use needs a commercial license after the evaluation, and selling copies or offering the app as a hosted service needs a separate written agreement. It is not an OSI-approved open source license. The [commercial terms](src-tauri/legal/COMMERCIAL-TERMS.md) apply to paid licenses.
+isoboard uses a custom [source-available license](LICENSE.md). Personal use and development are free, work use needs a commercial license after the evaluation, and selling copies or offering the app as a hosted service needs a separate written agreement. The [commercial terms](src-tauri/legal/COMMERCIAL-TERMS.md) apply to paid licenses.
 
 Third-party software and model weights keep their own licenses. See [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) and the [releases and notices guide](https://docs.isoboard.app/developers/releases-and-notices/).

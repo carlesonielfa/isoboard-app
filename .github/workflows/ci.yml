@@ -1,7 +1,7 @@
 # Formatting, lint, type checks, binding drift and tests on pull requests and
 # pushes to main that touch the app's source, tooling or build inputs. Changes
-# limited to docs/, Markdown and other repository files skip it. Runs on Apple
-# Silicon macOS, the only supported target.
+# limited to docs/, Markdown and other repository files skip it. Runs the same
+# steps on Apple Silicon macOS and on x64 Windows.
 name: CI
 
 on:
@@ -13,6 +13,7 @@ on:
       - 'tests/**'
       - 'config/**'
       - 'scripts/**'
+      - '.cargo/**'
       - 'package.json'
       - 'bun.lock'
       - 'Makefile'
@@ -41,10 +42,46 @@ concurrency:
 
 jobs:
   check:
-    runs-on: macos-26
-    timeout-minutes: 60
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      # A failure on one platform still reports the other.
+      fail-fast: false
+      matrix:
+        include:
+          - name: check
+            os: macos-26
+            timeout: 60
+          # A cold cache also builds llama.cpp and its Vulkan shaders.
+          - name: check-windows
+            os: windows-2025
+            timeout: 90
+    # Git Bash on Windows, so every step runs the same script on both platforms.
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Keep the SDK version in step with the Vulkan-Headers entry in
+      # THIRD_PARTY_NOTICES.txt: the Vulkan backend is built from its headers.
+      - name: Install the Vulkan SDK, Ninja and Make
+        if: runner.os == 'Windows'
+        env:
+          VULKAN_VERSION: 1.4.363.0
+        run: |
+          installer="$RUNNER_TEMP/vulkan-sdk.exe"
+          curl -fsSL -o "$installer" \
+            "https://sdk.lunarg.com/sdk/download/$VULKAN_VERSION/windows/vulkansdk-windows-X64-$VULKAN_VERSION.exe"
+          sdk="C:\\VulkanSDK\\$VULKAN_VERSION"
+          "$installer" --root "$sdk" --accept-licenses --default-answer --confirm-command install
+          rm "$installer"
+          echo "VULKAN_SDK=$sdk" >> "$GITHUB_ENV"
+          echo "$sdk\\Bin" >> "$GITHUB_PATH"
+          for tool in ninja make; do
+            command -v "$tool" > /dev/null || choco install "$tool" --no-progress -y
+          done
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
@@ -64,7 +101,7 @@ jobs:
       # Tauri embeds the frontend at compile time, so the build output must
       # exist before any Cargo step. Committed bindings are enough for Vite.
       - name: Build frontend
-        run: bunx vite build
+        run: bun x vite build
 
       - name: Check formatting
         run: make format-check
@@ -79,8 +116,8 @@ jobs:
 
       - name: Type-check
         run: |
-          bunx svelte-kit sync
-          bunx svelte-check --tsconfig ./tsconfig.json
+          bun x svelte-kit sync
+          bun x svelte-check --tsconfig ./tsconfig.json
           make desktop-check
 
       - name: Test

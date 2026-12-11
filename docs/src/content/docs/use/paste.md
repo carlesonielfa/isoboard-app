@@ -10,7 +10,7 @@ isoboard copies each result to your clipboard as rich content, the same kind of 
 
 ## What is rich clipboard content?
 
-When you copy something formatted, your Mac keeps more than one version of it on the clipboard: a rich version with styling, tables and images, and a plain-text version. The app you paste into picks the richest version it understands.
+When you copy something formatted, your device keeps more than one version of it on the clipboard: a rich version with styling, tables and images, and a plain-text version. The app you paste into picks the richest version it understands.
 
 isoboard puts both versions on the clipboard:
 
@@ -24,6 +24,13 @@ Not every app supports rich content, and the ones that do support it to differen
 ## Which apps support isoboard results?
 
 These are the apps tested so far. This table is a work in progress and will grow as more apps are tested.
+
+<!-- os:macos -->
+The results below were tested on macOS. TextEdit and the Apple apps are available only on macOS.
+
+<!-- os:windows -->
+<!-- TODO(windows): the apps in this table have not been tested on Windows yet. Test the cross-platform apps there and note any differences. -->
+On Windows, the same app can paste differently than it does on macOS.
 
 | App | Text styling | Tables | Images | Notes |
 |---|:---:|:---:|:---:|---|
@@ -89,7 +96,7 @@ You can also use your destination app's own paste-as-plain-text option, if it ha
 
 ## How do I paste a result again?
 
-Open [History](../history/) and select **Copy result** on the entry, or choose it from the **History** submenu of the menu bar menu. isoboard does not run the model again. You can also change **Tables**, **Colors** and **Images** on the entry before you copy it.
+Open [History](../history/) and select **Copy result** on the entry, or choose it from the **History** submenu of the menu bar or system tray menu. isoboard does not run the model again. You can also change **Tables**, **Colors** and **Images** on the entry before you copy it.
 
 ## Why did my table paste as text?
 

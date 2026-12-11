@@ -1,6 +1,6 @@
 ---
 title: Buy and activate an isoboard license
-description: Buy an isoboard commercial license through Polar checkout, enter the key in Settings, and learn how offline use, removal, moving Macs and refunds work.
+description: Buy an isoboard commercial license through Polar checkout, enter the key in Settings, and learn how offline use, removal, moving to a new device and refunds work.
 sidebar:
   label: Buy and activate
   order: 2
@@ -28,10 +28,10 @@ You can buy several seats in one checkout. Each seat is one named user. Polar's 
 During first setup, the same key field appears on the license screen next to **Continue without a license key**.
 
 Activation needs an internet connection. isoboard checks the key with Polar and stores it securely.
-<!-- os:macos: Windows will use Credential Manager -->
-On a Mac the key is stored in the macOS Keychain.
 
-The check sends your key, product identifiers and app version to Polar. It sends no captures, device fingerprints or computer names. See [what leaves your Mac](../../privacy/data/).
+On macOS, the key is stored in the Keychain. On Windows, it is stored in Windows Credential Manager.
+
+The check sends your key, product identifiers and app version to Polar. It sends no captures, device fingerprints or computer names. See [what leaves your device](../../privacy/data/).
 
 ## What does "Licensed for personal and commercial use" mean?
 
@@ -57,17 +57,17 @@ A network failure or a Polar service error does not remove your license. Only a 
 1. Open the **Settings** tab and find the **License** section.
 2. Select **Remove license**.
 
-This removes the license from this Mac and deletes the stored key.
-<!-- os:macos: Windows uses Credential Manager -->
-On a Mac, the key is deleted from the macOS Keychain.
+This removes the license from this device and deletes the stored key.
+
+On macOS, the key is deleted from the Keychain. On Windows, it is deleted from Windows Credential Manager.
 
 Removing it does not cancel your purchase, contact Polar, refund anything or restart the evaluation. Your captures and History stay.
 
-## How do I move my license to another Mac?
+## How do I move my license to another device?
 
-The license is tied to a named user and has no hard device limit. It is not tied to one computer. Install isoboard on the other Mac, open the **Settings** tab → **License** and enter the same key. There is no device activation to release first. Use it only for the named user, on computers they are authorized to use.
+The license is tied to a named user and has no hard device limit. It is not tied to one device. Install isoboard on the other device, open the **Settings** tab → **License** and enter the same key. There is no device activation to release first. Use it only for the named user, on computers they are authorized to use.
 
-Use **Remove license** on the old Mac if you want it off that Mac. This is optional.
+Use **Remove license** on the old device if you want it off that device. This is optional.
 
 ## What if I lost my license key?
 
@@ -92,5 +92,5 @@ The [purchase and refund terms](https://isoboard.app/legal/purchase-refunds/) se
 
 - [Pricing and licensing](../pricing-and-licensing/)
 - [Licensing FAQ](../faq/)
-- [What leaves your Mac](../../privacy/data/)
+- [What leaves your device](../../privacy/data/)
 - [Support policy](https://isoboard.app/legal/support/)

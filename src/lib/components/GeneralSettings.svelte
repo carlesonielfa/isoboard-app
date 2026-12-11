@@ -100,7 +100,7 @@
       variant="row"
       label="Keep original screenshots"
       collapsible
-      description={`Keeps the full-resolution image of your ${applicationConfig.history.maxOriginals} most recent captures on this computer. Turning this off deletes the ones already kept.`}
+      description={`Keeps the full-resolution image of your ${applicationConfig.history.maxOriginals} most recent captures on this device. Turning this off deletes the ones already kept.`}
       checked={keepHistoryOriginals}
       disabled={keepHistoryOriginalsDisabled}
       onCheckedChange={onKeepHistoryOriginalsChange}

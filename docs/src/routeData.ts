@@ -23,9 +23,9 @@ const softwareApplication = {
   '@id': APP_ID,
   name: 'isoboard',
   description:
-    'A macOS menu bar app that converts screenshots into rich text, tables and images you can paste into other apps, using a local isOCR model or your own AI provider.',
+    'A macOS and Windows desktop app that converts screenshots into rich text, tables and images you can paste into other apps, using a local isOCR model or your own AI provider.',
   url: 'https://isoboard.app/',
-  operatingSystem: 'macOS 14 or later',
+  operatingSystem: 'macOS 14 or later, Windows 10 or later',
   applicationCategory: 'UtilitiesApplication',
   publisher: { '@id': ORG_ID },
   offers: [

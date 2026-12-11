@@ -17,7 +17,11 @@ use std::{
 use crate::product_config::PRODUCT;
 const STORAGE_ERROR: &str =
     "Could not save license state. Check access to the app data folder and try again.";
+#[cfg(target_os = "macos")]
 const KEYCHAIN_ERROR: &str = "Could not access the saved license key. Unlock Keychain and try again, or enter your key again.";
+#[cfg(not(target_os = "macos"))]
+const KEYCHAIN_ERROR: &str =
+    "Could not access the saved license key. Try again, or enter your key again.";
 const KIND: ManagedSecretKind = ManagedSecretKind::LicenseKey;
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -289,7 +293,7 @@ impl CommercialService {
         if let Err(error) = self.save(&mut state, record) {
             drop(state);
             if self.credentials()?.delete(KIND, &staged.reference).is_err() {
-                return Err("Could not save the license or clean up its staged Keychain entry. Your previous license is unchanged.".into());
+                return Err("Could not save the license or remove its temporary saved key. Your previous license is unchanged.".into());
             }
             return Err(error);
         }

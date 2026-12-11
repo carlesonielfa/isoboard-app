@@ -1,6 +1,6 @@
 ---
 title: What is isoboard?
-description: isoboard is a macOS menu bar app that turns screenshots into editable text, tables and images you can paste, using a local model or your own AI provider.
+description: isoboard is a menu bar and system tray app for macOS and Windows that turns screenshots into editable text, tables and images you can paste, using a local model or your own AI provider.
 sidebar:
   label: What is isoboard
   order: 1
@@ -10,10 +10,9 @@ import BeforeAfter from '../../../components/BeforeAfter.astro';
 import tableSource from '../../../assets/examples/table-source.png';
 import tableResult from '../../../assets/examples/table-result.png';
 
-isoboard is a menu bar app for macOS that turns a screenshot into content you can edit. When you paste, you get real text you can select, change and search, tables with rows and cells, and images as separate pictures. You do not get a picture of your screen. isoboard keeps the text styling, tables and images of what you captured. It reads each capture with isOCR™, a local model that runs on your Mac, or with an AI provider you connect using your own API key.
+isoboard is an app for macOS and Windows that turns a screenshot into content you can edit. It runs from the menu bar on macOS and from the system tray on Windows. When you paste, you get real text you can select, change and search, tables with rows and cells, and images as separate pictures. You do not get a picture of your screen. isoboard keeps the text styling, tables and images of what you captured. It reads each capture with isOCR™, a local model that runs on your device, or with an AI provider you connect using your own API key.
 
-{/* os:macos */}
-isoboard runs on macOS 14 Sonoma or later. Windows and Linux are coming, prioritized by demand. [Vote for your platform](../../community/feedback/) on GitHub.
+isoboard runs on macOS 14 Sonoma or later on Apple silicon, and on Windows 10 and 11. Linux is not supported yet. [Vote for it](../../community/feedback/) on GitHub.
 
 <BeforeAfter
   before={tableSource}
@@ -38,7 +37,7 @@ You can use it for free for personal, non-commercial use. Commercial use needs a
 ## How does isoboard work?
 
 1. You press a shortcut and drag over part of your screen.
-2. A model reads the image. With a [local model](../../models/local-models/), this happens on your Mac. With an [AI provider](../../models/choose-a-model/), isoboard sends the image to that provider.
+2. A model reads the image. With a [local model](../../models/local-models/), this happens on your device. With an [AI provider](../../models/choose-a-model/), isoboard sends the image to that provider.
 3. isoboard turns the model's output into formatted content, adds a plain-text version and puts both on your clipboard.
 4. You paste. Apps that support formatting get the text, tables and images. Plain-text fields get the text only.
 
@@ -46,6 +45,7 @@ A small overlay shows progress and tells you when the result is on the clipboard
 
 ## How is isoboard different from macOS Live Text?
 
+{/* os:macos */}
 Live Text is built into macOS. It recognizes text in images and screenshots, and you can copy that text. isoboard covers a different job: it keeps the structure of what you capture and can change it before you paste.
 
 | | macOS Live Text | isoboard |
@@ -55,14 +55,14 @@ Live Text is built into macOS. It recognizes text in images and screenshots, and
 | Text styling and colors | Plain text has none | Kept where the destination app supports them |
 | Images inside the capture | Plain text has none | Cropped and embedded in the result |
 | Transform content | No | Yes, with Additional Rules (for example translation) |
-| Needs an AI model | Built into macOS | isOCR on your Mac, or your own AI provider |
+| Needs an AI model | Built into macOS | isOCR on your device, or your own AI provider |
 | Cost | Included with macOS | Free for personal use, license for commercial use |
 
 Live Text is a good fit for copying a line or a paragraph. Use isoboard when the layout matters, or when you want to translate or restructure what you capture. The two do not conflict, and you can use both.
 
 ## Does isoboard send my screenshots to the cloud?
 
-Only if you choose a cloud model. With isOCR, the image stays on your Mac and conversion works offline after a one-time download. With an AI provider, isoboard sends the image to that provider under your own account. See [what leaves your Mac](../../privacy/data/).
+Only if you choose a cloud model. With isOCR, the image stays on your device and conversion works offline after a one-time download. With an AI provider, isoboard sends the image to that provider under your own account. See [what leaves your device](../../privacy/data/).
 
 ## Frequently asked questions
 
@@ -76,7 +76,7 @@ Yes, with isOCR once the model is downloaded. The download is about 1 GB and nee
 
 **Which operating systems does isoboard support?**
 
-macOS 14 Sonoma or later today. Windows and Linux are coming, prioritized by demand. Vote for your platform on [GitHub](../../community/feedback/).
+macOS 14 Sonoma or later on Apple silicon, and Windows 10 and 11 on x64. Linux is not supported yet. Vote for it on [GitHub](../../community/feedback/).
 
 **Does isoboard replace macOS Live Text?**
 

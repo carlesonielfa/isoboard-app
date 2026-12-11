@@ -1,6 +1,6 @@
 [package]
 name = "isoboard"
-version = "1.3.0"
+version = "1.4.0"
 description = "Turn screenshots and images into content you can paste into other apps"
 authors = ["Carles Onielfa Pérez"]
 homepage = "https://isoboard.app"
@@ -60,7 +60,7 @@ url = "2"
 uuid = { version = "1", features = ["v4"] }
 genai = "=0.6.5"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
-keyring = { version = "3", features = ["apple-native"] }
+keyring = { version = "3", features = ["apple-native", "windows-native"] }
 reqwest = { version = "0.13", default-features = true, features = ["json"] }
 rpassword = { version = "7", optional = true }
 llama-cpp-2 = { version = "=0.1.158", default-features = false, features = ["mtmd"], optional = true }
@@ -79,6 +79,14 @@ objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["NSAccessibility", "NSAnimation", "NSAnimationContext", "NSImage", "NSMenu", "NSMenuItem", "NSResponder", "NSStatusItem", "NSView", "NSWindow", "NSWorkspace", "objc2-core-foundation"] }
 objc2-foundation = { version = "0.3", default-features = false, features = ["block2", "NSData", "NSGeometry", "NSBundle", "NSError", "NSNotification", "NSOperation", "NSString"] }
 objc2-user-notifications = { version = "0.3", default-features = false, features = ["std", "UNUserNotificationCenter", "UNNotificationSettings", "UNNotificationRequest", "UNNotificationContent", "UNNotification", "UNNotificationTrigger", "block2"] }
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+# macOS already keeps one app instance; elsewhere a second launch must reach the first.
+tauri-plugin-single-instance = "2"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+arboard = { version = "3.6.1", default-features = false, features = ["image-data"] }
+windows = { version = "0.62", features = ["Data_Xml_Dom", "UI_Notifications", "Win32_Foundation", "Win32_System_DataExchange", "Win32_System_Registry", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 [[example]]
 name = "api_probe"

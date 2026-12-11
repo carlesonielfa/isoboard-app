@@ -6,8 +6,7 @@ sidebar:
   order: 5
 ---
 
-<!-- os:macos -->
-To reset isoboard, quit the app, move `config.toml` out of its folder and open the app again. isoboard creates a fresh file with the defaults and runs setup again. The reset keeps your History, downloaded models and saved Keychain items. This page is written for macOS.
+To reset isoboard, quit the app, move `config.toml` out of its folder and open the app again. isoboard creates a fresh file with the defaults and runs setup again. The reset keeps your History, downloaded models and saved API keys.
 
 ## When should I reset settings?
 
@@ -27,8 +26,10 @@ Settings from early pre-release builds can also stop loading. isoboard does not 
 
 ## Reset all settings
 
-1. Quit isoboard. Choose **Quit isoboard** in the [menu bar](../../use/menu-bar/).
-2. In Finder, open the **Go** menu, choose **Go to Folder** and paste `~/Library/Application Support/app.isoboard/`.
+1. Quit isoboard. Choose **Quit isoboard** in the [menu bar or system tray menu](../../use/menu-bar/).
+2. Open the isoboard data folder:
+   - On macOS, in Finder, open the **Go** menu, choose **Go to Folder** and paste `~/Library/Application Support/app.isoboard/`.
+   - On Windows, in File Explorer, paste `%APPDATA%\app.isoboard\` into the address bar and press **Enter**.
 3. Move `config.toml` to your Desktop as a backup. Move only this one file.
 4. Open isoboard again. It creates a new `config.toml` and opens the setup guide.
 5. Finish setup. See [your first capture](../../getting-started/first-capture/).
@@ -42,9 +43,9 @@ An empty `config.toml` is also a valid reset.
 | Profiles, including Additional Rules and model choices | History |
 | Capture and open shortcuts | Downloaded local models |
 | Display mode (Basic, Advanced, Debug), **Play sounds** and overlay position | Your license and evaluation records |
-| Provider connections | API keys in the Keychain, which are no longer connected |
+| Provider connections | API keys in the macOS Keychain or Windows Credential Manager, which are no longer connected |
 
-The provider connections live in `config.toml`, so after a reset you enter your API keys again on the **Providers** tab. Connecting a provider creates its starting Profiles again. The old Keychain items stay until you delete them. See [uninstall isoboard](../uninstall/#remove-api-keys-and-the-license-key-from-the-keychain).
+The provider connections live in `config.toml`, so after a reset you enter your API keys again on the **Providers** tab. Connecting a provider creates its starting Profiles again. The old saved keys stay until you delete them. See how to remove them on [macOS](../uninstall/#remove-api-keys-and-the-license-key-from-the-keychain) or [Windows](../uninstall/#remove-api-keys-and-the-license-key-from-credential-manager).
 
 Do not delete the other files in the folder to reset settings. They hold History, models and license data. Moving only `config.toml` leaves them untouched.
 
@@ -55,7 +56,7 @@ Do not delete the other files in the folder to reset settings. They hold History
 3. Delete the `[capture]` and `[shortcuts]` sections, including any `[[capture.bindings]]` entries.
 4. Save the file and open isoboard. It loads the default shortcuts.
 
-The defaults are `⌘ Cmd` + `⇧ Shift` + `2` for capture and `⌘ Cmd` + `⌥ Option` + `Z` for **Open isoboard window**. See [keyboard shortcuts](../../reference/keyboard-shortcuts/).
+On macOS, the defaults are `⌘ Cmd` + `⇧ Shift` + `2` for capture and `⌘ Cmd` + `⌥ Option` + `Z` for **Open isoboard window**. On Windows, they are `Ctrl` + `Shift` + `2` and `Ctrl` + `Alt` + `Z`. See [keyboard shortcuts](../../reference/keyboard-shortcuts/).
 
 ## Restart the setup guide without resetting
 
@@ -63,7 +64,8 @@ If setup is complete and you only want to see it again, open the **Settings** ta
 
 ## Reset the Screen Recording permission
 
-A settings reset does not touch macOS permissions. See [fix capture and permission problems](../capture-and-permissions/#grant-screen-recording-permission-on-macos).
+<!-- os:macos -->
+A settings reset does not touch macOS permissions. Windows has no Screen Recording permission. See [fix capture and permission problems](../capture-and-permissions/#grant-screen-recording-permission-on-macos).
 
 ## Frequently asked questions
 

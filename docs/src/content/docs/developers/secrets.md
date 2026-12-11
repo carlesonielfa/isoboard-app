@@ -1,11 +1,11 @@
 ---
 title: Secrets and Keychain
-description: How isoboard stores API keys and license keys in the macOS Keychain, how items are named and scoped per installation, and when the app reads them.
+description: How isoboard stores API keys and license keys in the macOS Keychain and Windows Credential Manager, how items are named and scoped per installation, and when the app reads them.
 sidebar:
   order: 10
 ---
 
-isoboard keeps every credential in the system keychain behind a small `SecretStore` trait. TOML and the frontend only ever see an opaque reference. On macOS the adapter is the Keychain, release and development builds use separate namespaces, and each installation has its own generated identity. There is no plaintext fallback.
+isoboard keeps every credential in the system keychain behind a small `SecretStore` trait. TOML and the frontend only ever see an opaque reference. On macOS the adapter is the Keychain and on Windows it is Windows Credential Manager, both through the `keyring` crate. Release and development builds use separate namespaces, and each installation has its own generated identity. There is no plaintext fallback.
 
 Credentials covered here are provider API keys and the commercial license key. For how the license key is used, see [Licensing](../licensing/). For how provider records reference credentials, see [Inference and prompts](../inference/) and [Configuration](../configuration/).
 
@@ -22,11 +22,11 @@ Credentials covered here are provider API keys and the commercial license key. F
 | File | Responsibility |
 |---|---|
 | [`src-tauri/src/secret_store.rs`](https://github.com/carlesonielfa/isoboard-app/blob/main/src-tauri/src/secret_store.rs) | Platform-neutral `SecretStore` trait, closed slot and kind enums, `ManagedSecretRef`, namespace and scope types |
-| [`src-tauri/src/secret_store/macos.rs`](https://github.com/carlesonielfa/isoboard-app/blob/main/src-tauri/src/secret_store/macos.rs) | macOS Keychain adapter (via the `keyring` crate) and the service and account names |
+| [`src-tauri/src/secret_store/keyring_store.rs`](https://github.com/carlesonielfa/isoboard-app/blob/main/src-tauri/src/secret_store/keyring_store.rs) | macOS Keychain and Windows Credential Manager adapter (via the `keyring` crate) and the service and account names |
 | [`src-tauri/src/managed_credentials.rs`](https://github.com/carlesonielfa/isoboard-app/blob/main/src-tauri/src/managed_credentials.rs) | Installation identity, staging, validation, session cache, readiness, deletion |
 | [`src-tauri/src/api_credentials.rs`](https://github.com/carlesonielfa/isoboard-app/blob/main/src-tauri/src/api_credentials.rs) | Development-only API-key slots used by the API probe |
 
-Non-macOS builds return `UnsupportedPlatform` from the store constructors until an adapter exists.
+Builds for other platforms, such as Linux, return `UnsupportedPlatform` from the store constructors until an adapter exists.
 
 <!-- os:macos -->
 ## Keychain layout on macOS
@@ -41,6 +41,11 @@ Two families of items exist.
 `<provider>` is one of `openai`, `anthropic`, `gemini`, or `openai-compatible`. An experimental provider has its own probe slot, which is not covered here.
 
 `<kind>` is `api-key` or `license-key`. The namespace is `dev` when the binary is built with debug assertions and `release` otherwise (`ManagedSecretNamespace::current()`), so a debug build never reads or overwrites packaged-app items.
+
+<!-- os:windows -->
+## Credential Manager layout on Windows
+
+Windows uses the same service and account names. The `keyring` crate stores each item as a generic credential under **Windows Credentials**, with the target name `<account>.<service>`. Every isoboard target name therefore contains `app.isoboard`. Windows shows no access prompt when the app reads an item.
 
 ## Installation identity and scope
 

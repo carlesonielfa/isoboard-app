@@ -10,7 +10,7 @@ mod changelog;
 fn main() {
     validate_changelog();
     stage_legal();
-    tauri_build::build();
+    build_tauri();
 
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos")
         && std::env::var_os("CARGO_FEATURE_LOCAL_INFERENCE").is_some()
@@ -136,4 +136,28 @@ fn check_links(directory: &Path) {
             );
         }
     }
+}
+
+/// Tauri embeds its Windows manifest only into the app binary. Test and
+/// example executables then load Common Controls 5, which lacks the dialog
+/// entry points that the dialog plugin links, and fail to start. Embedding
+/// the manifest for every linked target keeps them all on Common Controls 6.
+fn build_tauri() {
+    let windows_msvc = env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows")
+        && env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc");
+    if !windows_msvc {
+        tauri_build::build();
+        return;
+    }
+    let manifest =
+        PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("Cargo sets the manifest dir"))
+            .join("windows-app-manifest.xml");
+    println!("cargo:rerun-if-changed={}", manifest.display());
+    println!("cargo:rustc-link-arg=/MANIFEST:EMBED");
+    println!("cargo:rustc-link-arg=/MANIFESTINPUT:{}", manifest.display());
+    tauri_build::try_build(
+        tauri_build::Attributes::new()
+            .windows_attributes(tauri_build::WindowsAttributes::new_without_app_manifest()),
+    )
+    .expect("failed to run the Tauri build script");
 }

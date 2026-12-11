@@ -12,7 +12,7 @@ This page covers the runtime, the catalog format, the download pipeline, lifecyc
 
 ## Runtime
 
-<!-- os:macos: the Metal row applies to macOS only -->
+<!-- os:macos: the Metal part of the Acceleration row applies to macOS only -->
 | Item | Value |
 |---|---|
 | Rust binding | `llama-cpp-2` and `llama-cpp-sys-2` `=0.1.158`, features `mtmd`, default features off |
@@ -20,7 +20,7 @@ This page covers the runtime, the catalog format, the download pipeline, lifecyc
 | Binding source revision | `3b17d1f160f0e9cfcf95948954cefc967f8f92f2` |
 | Cargo feature | `local-inference`, on by default |
 | Multimodal | `libmtmd` owns image preprocessing. The app never resizes images |
-| Acceleration | Metal on macOS (all layers offloaded). CPU and Vulkan on other platforms are unverified |
+| Acceleration | Metal on macOS (all layers offloaded). CPU on Windows. Vulkan and other GPU backends are not built |
 
 `local_models::supported()` is true when the feature is compiled in and the target is 64-bit. Building with the feature needs CMake and a C/C++ toolchain.
 
@@ -76,7 +76,12 @@ Current entries are isOCR1 0.8B and Qwen3.5-2B. isOCR1 is the setup default, `is
 Bundles live under `models/<id>/<revision>/` beside `config.toml`.
 
 <!-- os:macos -->
-On macOS the packaged app uses `~/Library/Application Support/app.isoboard/models/`, and a development run uses `.dev/models/`.
+On macOS the packaged app uses `~/Library/Application Support/app.isoboard/models/`.
+
+<!-- os:windows -->
+On Windows the packaged app uses `%APPDATA%\app.isoboard\models\`.
+
+A development run uses `.dev/models/`.
 
 Model paths are never written to TOML, and loose files placed there by hand are not recognized. `ModelStore::resolve` reports a bundle as present only when both files exist with the exact pinned sizes.
 
@@ -209,7 +214,7 @@ llama-server -m <model>.gguf --mmproj <projector>.gguf \
 
 Send the same single user message to `/apply-template` and `/v1/chat/completions` with `chat_template_kwargs.enable_thinking=false`, `temperature=0`, and `max_tokens=2048`. For images, put the image part before the text part, with a leading newline in the text part. The server substitutes a random media marker, so normalize it before comparing formatted prompts. Compare input token counts, output text, and stop reasons. The server's completion token count includes the final end token, and the Rust report counts content tokens.
 
-A 2026-10-05 comparison on an Apple M1 Max with Qwen3.5-2B produced identical output and token counts. Packaged macOS inference and Windows or Linux inference are not verified.
+A 2026-10-05 comparison on an Apple M1 Max with Qwen3.5-2B produced identical output and token counts. Packaged macOS inference and Windows or Linux inference are not verified against `llama-server`.
 
 ## Related
 

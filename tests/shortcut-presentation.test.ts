@@ -39,11 +39,18 @@ describe('shortcut presentation', () => {
     });
   });
 
+  test('shows CommandOrControl as Control on Windows', () => {
+    expect(presentShortcut('CommandOrControl+Alt+KeyZ', 'windows')).toEqual({
+      display: 'Ctrl+Alt+Z',
+      spoken: 'Control Alt Z',
+    });
+  });
+
   test('exposes a strategy boundary for future platform presenters', () => {
     const strategy = createShortcutPresentationStrategy('linux');
     expect(strategy.present('CommandOrControl+Shift+Digit2')).toEqual({
-      display: 'Cmd/Ctrl+Shift+2',
-      spoken: 'Command or Control Shift 2',
+      display: 'Ctrl+Shift+2',
+      spoken: 'Control Shift 2',
     });
   });
 });

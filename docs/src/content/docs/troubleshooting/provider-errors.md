@@ -1,12 +1,12 @@
 ---
 title: isoboard shows an AI provider error
-description: Fix isoboard errors from OpenAI, Anthropic, Gemini and compatible servers. Covers invalid keys, denied access, rate limits, timeouts and Keychain prompts.
+description: Fix isoboard errors from OpenAI, Anthropic, Gemini and compatible servers. Covers invalid keys, denied access, rate limits, timeouts and saved-key problems.
 sidebar:
   label: Provider errors
   order: 4
 ---
 
-When a capture that uses an AI provider fails, the menu bar status reads **Provider failed** and History keeps the failed attempt with its error message. Find the message below for its cause and fix. Select **Copy error details** on the failed History entry to share the full error with support.
+When a capture that uses an AI provider fails, the menu bar or system tray status reads **Provider failed** and History keeps the failed attempt with its error message. Find the message below for its cause and fix. Select **Copy error details** on the failed History entry to share the full error with support.
 
 ## Check provider access or Connect provider
 
@@ -32,7 +32,7 @@ For rules steps, the same messages say "Rules model" instead of "Capture model".
 
 You can see "the API key is invalid" or "provider authentication is required".
 
-**Cause.** The provider rejected the key, the key was revoked or belongs to another account, or isoboard could not read the saved key from the Keychain.
+**Cause.** The provider rejected the key, the key was revoked or belongs to another account, or isoboard could not read the saved key from the macOS Keychain or Windows Credential Manager.
 
 **Fix.**
 
@@ -42,6 +42,10 @@ You can see "the API key is invalid" or "provider authentication is required".
 
 <!-- os:macos -->
 If the status under the key says **Locked** or **Unavailable**, the problem is the macOS Keychain. See [the Keychain prompt](#a-keychain-prompt-appears-or-the-key-shows-locked) below.
+
+<!-- os:windows -->
+On Windows, see [the key shows Unavailable on Windows](#the-key-shows-unavailable-on-windows) below.
+
 For an [OpenAI-compatible server](../../models/openai-compatible/) that needs no key, leave **API key (optional)** empty. isoboard then sends requests without a key.
 
 ## provider access was denied
@@ -118,7 +122,15 @@ isoboard stores API keys in the macOS Keychain. macOS asks for your permission t
 3. If the status under the key says **Locked**, unlock your login Keychain in **Keychain Access** and try again.
 4. If it says **Unavailable**, enter the key again to replace it.
 
-Enter your password only in the macOS dialog. isoboard never asks for it. See [what leaves your Mac](../../privacy/data/).
+Enter your password only in the macOS dialog. isoboard never asks for it. See [what leaves your device](../../privacy/data/).
+
+## The key shows Unavailable on Windows
+
+<!-- os:windows -->
+isoboard stores API keys in Windows Credential Manager. Windows shows no prompt when isoboard reads a saved key.
+
+1. If the status under the key says **Unavailable**, enter the key again to replace it.
+2. Capture again.
 
 ## Related
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+- isoboard is now available on Windows 10 and 11! With an adapted layout and behavior to better suit your Windows system.
+
 ## 1.3.0
 
 - List providers you haven't set up yet in a Profile's provider menu. Choose **Configure** next to one to open it on the Providers tab.

@@ -20,6 +20,7 @@
     onUse,
     onCancel,
     onExternal,
+    showPermissionsStep = true,
     onBack,
   }: {
     model?: LocalModelSnapshot;
@@ -32,7 +33,10 @@
     onUse: () => void | Promise<void>;
     onCancel: () => void | Promise<void>;
     onExternal: () => void;
-    onBack: () => void;
+    /** Whether setup showed the Permissions step. */
+    showPermissionsStep?: boolean;
+    /** Returns to the previous step; omitted when there is none. */
+    onBack?: () => void;
   } = $props();
 
   const active = $derived(
@@ -55,7 +59,7 @@
 
 <section class="min-h-0 flex-1 overflow-y-auto px-6 py-6" aria-label="Initial setup: isOCR™">
   <div class="mx-auto flex w-full max-w-[44rem] flex-col gap-4">
-    <SetupProgress step="local" complete={['permissions']} />
+    <SetupProgress step="local" {showPermissionsStep} complete={['permissions']} />
 
     <div class="grid gap-3">
       <section
@@ -200,14 +204,16 @@
       </Button>
     </div>
 
-    <div class="flex justify-start">
-      <Button
-        class="min-h-9 px-2 py-1.5"
-        variant="ghost"
-        type="button"
-        disabled={busy}
-        onclick={onBack}>Back</Button
-      >
-    </div>
+    {#if onBack}
+      <div class="flex justify-start">
+        <Button
+          class="min-h-9 px-2 py-1.5"
+          variant="ghost"
+          type="button"
+          disabled={busy}
+          onclick={onBack}>Back</Button
+        >
+      </div>
+    {/if}
   </div>
 </section>

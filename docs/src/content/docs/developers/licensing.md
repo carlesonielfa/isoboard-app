@@ -6,7 +6,7 @@ sidebar:
   order: 9
 ---
 
-isoboard licensing is two independent local records. A 14-day evaluation lives in `licensing.json`, and a verified commercial license lives in `commercial-license.json` with its key in the Keychain. Rust owns both. Validation calls Polar's public customer-portal endpoint with no administrative token, and cached rights keep working offline.
+isoboard licensing is two independent local records. A 14-day evaluation lives in `licensing.json`, and a verified commercial license lives in `commercial-license.json` with its key in the macOS Keychain or Windows Credential Manager. Rust owns both. Validation calls Polar's public customer-portal endpoint with no administrative token, and cached rights keep working offline.
 
 The terms themselves are in the bundled legal documents and `LICENSE.md`. This page covers only the implementation. For how users see it, see the [user docs](https://docs.isoboard.app/license/pricing-and-licensing/). For the intended behavior, see [Product specification](../spec/#licensing-setup-and-evaluation).
 

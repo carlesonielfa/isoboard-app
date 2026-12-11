@@ -8,10 +8,10 @@ use std::{fmt, sync::Arc};
 
 use serde::{Deserialize, Serialize};
 
-#[cfg(target_os = "macos")]
-mod macos;
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+mod keyring_store;
 
-/// The application-owned Keychain items.
+/// The application-owned items in the system credential store.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SecretSlot {
     ApiOpenAi,
@@ -190,12 +190,12 @@ pub trait SecretStore: Send + Sync + 'static {
 
 /// Construct the platform implementation for a known application slot.
 pub fn secret_store(slot: SecretSlot) -> Result<Arc<dyn SecretStore>, SecretStoreError> {
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "windows"))]
     {
-        macos::store(slot)
+        keyring_store::store(slot)
     }
 
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     {
         let _ = slot;
         Err(SecretStoreError::UnsupportedPlatform)
@@ -212,12 +212,12 @@ pub(crate) fn managed_secret_store(
     kind: ManagedSecretKind,
     reference: ManagedSecretRef,
 ) -> Result<Arc<dyn SecretStore>, SecretStoreError> {
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "windows"))]
     {
-        macos::managed_store(scope, kind, reference)
+        keyring_store::managed_store(scope, kind, reference)
     }
 
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     {
         let _ = scope;
         let _ = kind;

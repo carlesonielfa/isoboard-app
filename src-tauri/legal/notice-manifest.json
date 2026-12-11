@@ -1,7 +1,7 @@
 {
-  "scope": "aarch64-apple-darwin default features; conservative normal/build dependency graph and observed frontend plus CSS inputs",
-  "cargo_lock_sha256": "157340d50760ac00fa0bab5ae6924103ccff4405c420f576f637e186ead589c2",
-  "bun_lock_sha256": "453a24d2778e7623402507bf4d3b1490a0477f3b88d8861a2192c183a59e2ea8",
+  "scope": "aarch64-apple-darwin and x86_64-pc-windows-msvc default features; conservative normal/build dependency graph and observed frontend plus CSS inputs",
+  "cargo_lock_sha256": "81c8133785f735af25f2474f495ad7ad8462be13e31dd0607b78ac0a66e5f4c8",
+  "bun_lock_sha256": "23946db77ca900dcc4caad3d131050ac941ae40e0ad9625219a8b81ecb16332a",
   "notices": [
     {
       "component": "Rust: Inflector 0.11.4",
@@ -24,12 +24,12 @@
       "text_sha256": "4f5137edb7392f1f9c69d9118dd8f84c099cb5baa38ac9df125983f05c1ebeb3"
     },
     {
-      "component": "Rust: alloc-no-stdlib 2.0.4",
+      "component": "Rust: alloc-no-stdlib 3.0.0",
       "source": "https://github.com/dropbox/rust-alloc-no-stdlib",
       "text_sha256": "b19a6068ca2eb6bf67443f7e6a3ec61f7e46899967d95ce52b12d67efb3c1cea"
     },
     {
-      "component": "Rust: alloc-stdlib 0.2.4",
+      "component": "Rust: alloc-stdlib 0.3.0",
       "source": "https://github.com/dropbox/rust-alloc-no-stdlib",
       "text_sha256": "b19a6068ca2eb6bf67443f7e6a3ec61f7e46899967d95ce52b12d67efb3c1cea"
     },
@@ -46,7 +46,7 @@
     {
       "component": "Rust: arboard 3.6.1",
       "source": "https://github.com/1Password/arboard",
-      "text_sha256": "bc03c7b1c473f43ba07cf5f2ce3eb68e1e7ea0305b08eae00b67183bcd0f7072"
+      "text_sha256": "9a507e2ea31b893208ca6206505176bf76538cb3ebb150343a49fe9ea9d2abd5"
     },
     {
       "component": "Rust: arrayvec 0.7.8",
@@ -82,11 +82,6 @@
       "component": "Rust: aws-lc-sys 0.45.0",
       "source": "https://github.com/aws/aws-lc-rs",
       "text_sha256": "c1a3c32717e414b96bc7260aef0d2009a66e55e28efa5378308dd0e5555b877d"
-    },
-    {
-      "component": "Rust: base64 0.21.7",
-      "source": "https://github.com/marshallpierce/rust-base64",
-      "text_sha256": "2aabdfbd0724eef996f85d10af6f452bfcfc0ce9b9cdea41334d80613fb99c04"
     },
     {
       "component": "Rust: base64 0.22.1",
@@ -129,24 +124,24 @@
       "text_sha256": "f59c3def88c9c2ad097c1cdee336267e971d0a71190525e07f393c619b350aad"
     },
     {
+      "component": "Rust: block-buffer 0.12.1",
+      "source": "https://github.com/RustCrypto/utils",
+      "text_sha256": "8de2c6e67c1773b72e0e619b467f63df3fd9b44e5188e3e49dc90a9b12a4fc59"
+    },
+    {
       "component": "Rust: block2 0.6.2",
       "source": "https://github.com/madsmtm/objc2",
       "text_sha256": "a43599dc45b5d9142bcdccae3fcbf464c501ea791866a535cc0e09c5f0f98af4"
     },
     {
-      "component": "Rust: brotli 8.0.4",
+      "component": "Rust: brotli 9.1.3",
       "source": "https://github.com/dropbox/rust-brotli",
       "text_sha256": "df366a67a3bc844aa60c6af6b3266a1fd24d98a5bc626a220007f71df727f963"
     },
     {
-      "component": "Rust: brotli-decompressor 5.0.3",
+      "component": "Rust: brotli-decompressor 6.3.2",
       "source": "https://github.com/dropbox/rust-brotli-decompressor",
       "text_sha256": "89e74e36430edf6d89a865dcf96a9c62550303885751401518439b58edd972c1"
-    },
-    {
-      "component": "Rust: bs58 0.5.1",
-      "source": "https://github.com/Nullus157/bs58-rs",
-      "text_sha256": "7baee3b5f7e0594733dd709ace639062aef5574fcc3de0b37cdeee23cebf0312"
     },
     {
       "component": "Rust: bytemuck 1.25.0",
@@ -161,7 +156,7 @@
     {
       "component": "Rust: byteorder-lite 0.1.0",
       "source": "https://github.com/image-rs/byteorder-lite",
-      "text_sha256": "c815a76a236d475a164165f3b1ae99b1dc4e27f14fca5dadefd43ebe7b899e48"
+      "text_sha256": "7a7b2e5d8b9474ed27560db6cc1287a97602aa16451166c7b0da88c39a2d9dfb"
     },
     {
       "component": "Rust: bytes 1.12.1",
@@ -176,7 +171,7 @@
     {
       "component": "Rust: cargo-platform 0.1.9",
       "source": "https://github.com/rust-lang/cargo",
-      "text_sha256": "b074fa8e35589ef596acd540184c4e71e03ca1f7052f4d6ade8e4732720d8f4f"
+      "text_sha256": "44a1c0bc1d86b1a1b763fef4e68cd9ae1f13881a289729fc3f0a5996185d399a"
     },
     {
       "component": "Rust: cargo_metadata 0.19.2",
@@ -184,14 +179,14 @@
       "text_sha256": "627fd20ae90ab7db1cbf951c5c5603bee42608979800b25a30b547ff41665a88"
     },
     {
-      "component": "Rust: cargo_toml 0.22.3",
+      "component": "Rust: cargo_toml 1.0.1",
       "source": "https://gitlab.com/lib.rs/cargo_toml",
       "text_sha256": "be3acb7bd677035fcde7d5c4232fcf514feaa72b2d73d8cd63a160bf66dab29d"
     },
     {
       "component": "Rust: cc 1.4.5",
       "source": "https://github.com/rust-lang/cc-rs",
-      "text_sha256": "560433cbe3d24e8835c40d792f4df0064f84221ddf4085c21d24756319ae9398"
+      "text_sha256": "2cde915dec5f7c1a77c884a264c79ac1f798d9427c6a574d257dccb2ab8687a2"
     },
     {
       "component": "Rust: cexpr 0.6.0",
@@ -199,7 +194,7 @@
       "text_sha256": "4da74fd565fd5b0a6614f724b9180095d89053849a5453d7cd9c557771b5dc3a"
     },
     {
-      "component": "Rust: cfb 0.7.3",
+      "component": "Rust: cfb 0.14.0",
       "source": "https://github.com/mdsteele/rust-cfb",
       "text_sha256": "6e5ecc770de482214d44de75ff444122a7e9475ad5fbcc80c574b9f6375d5d38"
     },
@@ -209,24 +204,19 @@
       "text_sha256": "8d48a235658801bee7f54e22fb53bd4e8646dc983b155fcfe55322ed4dfdb431"
     },
     {
-      "component": "Rust: cfg_aliases 0.2.2",
-      "source": "https://github.com/katharostech/cfg_aliases",
-      "text_sha256": "ce5c9764dc65ea11e41fd65e1fc64747569da28ec83d58a208a0d320f5ecafb9"
-    },
-    {
-      "component": "Rust: chacha20 0.10.2",
-      "source": "https://github.com/RustCrypto/stream-ciphers",
-      "text_sha256": "c33001d376a573bd072aaa2944619942b33b5b70391167cca7783cb96f88eb5e"
-    },
-    {
       "component": "Rust: chrono 0.4.45",
       "source": "https://github.com/chronotope/chrono",
-      "text_sha256": "08b1300ed70520228164eff117c99c21c80ec7714ef20f3849d3e92be365c460"
+      "text_sha256": "4b4ae83d96ac004772f0f7646053674102f5a9d81995f1a9ed8fd5482cdf8ea9"
     },
     {
       "component": "Rust: clang-sys 1.9.1",
       "source": "https://github.com/KyleMayes/clang-sys",
       "text_sha256": "bcf5f91b8a649c43c6ff00a9696e84bd5e91ae9629d729535dfc7a74fc7bf3bf"
+    },
+    {
+      "component": "Rust: clipboard-win 5.4.1",
+      "source": "https://github.com/DoumanAsh/clipboard-win",
+      "text_sha256": "4371d08b45fd847c15e13d2fc8009566c3b90c25edcab0ad64c77411a8194913"
     },
     {
       "component": "Rust: cmake 0.1.58",
@@ -242,6 +232,16 @@
       "component": "Rust: compression-core 0.4.33",
       "source": "https://github.com/Nullus157/async-compression",
       "text_sha256": "97d63f27126b1e3ccbc8f573c495716b4b38f677196ec7c3a6757e7cb523b67f"
+    },
+    {
+      "component": "Rust: const-oid 0.10.3",
+      "source": "https://github.com/RustCrypto/formats",
+      "text_sha256": "414b960177217ce5d71a13a85561cb9b7a3e0d31fbf09119d252852a55c7854b"
+    },
+    {
+      "component": "Rust: constant_time_eq 0.6.1",
+      "source": "https://codeberg.org/cesarb/constant_time_eq",
+      "text_sha256": "9bb1b2dbb4a40ca87063194ea460ce92ab3c22a9fbbb7e654991f12e59edd9a4"
     },
     {
       "component": "Rust: convert_case 0.10.0",
@@ -279,6 +279,11 @@
       "text_sha256": "3d6de90198f9e9c7f13fb4bd4ca50d489b932d6a1d8e87ac2b75e9069ada5508"
     },
     {
+      "component": "Rust: core_detect 1.0.0",
+      "source": "https://github.com/thomcc/core_detect",
+      "text_sha256": "cd42cf3c4839fa83730a675d6afa306510dc7eff0068e1962744ed62e401f409"
+    },
+    {
       "component": "Rust: coreaudio-rs 0.13.0",
       "source": "https://github.com/RustAudio/coreaudio-rs.git",
       "text_sha256": "8c0ccd320196855e0584a2d49da92c2a7003d3bb8a98224a77d2b44af42f1007"
@@ -286,12 +291,17 @@
     {
       "component": "Rust: cpal 0.16.0",
       "source": "https://github.com/rustaudio/cpal",
-      "text_sha256": "5f50cb3aefb9f8359581451feb501e217cc65b02508b62e5e75b0b69652223cb"
+      "text_sha256": "6fce89577a46e7224be5aca3292df0a22ff7b99a5340d1653a603bed11d3afe9"
     },
     {
       "component": "Rust: cpufeatures 0.2.17",
       "source": "https://github.com/RustCrypto/utils",
       "text_sha256": "49c387b26bca588c446963dc60f200f59d0a5101e820c92fc95de4b3939bd070"
+    },
+    {
+      "component": "Rust: cpufeatures 0.3.1",
+      "source": "https://github.com/RustCrypto/utils",
+      "text_sha256": "8d1b5fb6baf7dbbfa63b23e92fa71f72636091814feb9b0ebb6ffb2f55a0eec3"
     },
     {
       "component": "Rust: crc32fast 1.5.1",
@@ -301,12 +311,12 @@
     {
       "component": "Rust: crossbeam-channel 0.5.17",
       "source": "https://github.com/crossbeam-rs/crossbeam",
-      "text_sha256": "b475ca3f8fe78f7f46832301c71498489ef8f5c84f8268235c8877af0ac63b7b"
+      "text_sha256": "2da996f7ba5b5832cdb705319aa469449289d47e28dd1160c8499923d3c25bb0"
     },
     {
       "component": "Rust: crossbeam-utils 0.8.23",
       "source": "https://github.com/crossbeam-rs/crossbeam",
-      "text_sha256": "1aba699b7f1982b03f3df56469ef1b60d1904e62ea08e3e83fcd35ed5045b66c"
+      "text_sha256": "6bd247a6a1a9bcc04ea3867d64ee9a8d3f738076906cc011fc6dbf591370c336"
     },
     {
       "component": "Rust: crypto-common 0.1.7",
@@ -314,28 +324,23 @@
       "text_sha256": "cf046b820086bd7be3d1caf0bc38f5c3fdcd133b857edb8f8f14387545ff9f23"
     },
     {
-      "component": "Rust: cssparser 0.36.0",
-      "source": "https://github.com/servo/rust-cssparser",
-      "text_sha256": "7127baea86d42669bc8b3850ef6b3003ce626ff5054bedd0d098b7a6217b2a27"
+      "component": "Rust: crypto-common 0.2.2",
+      "source": "https://github.com/RustCrypto/traits",
+      "text_sha256": "b43ce3e3d174a711f6ca4be3147ae98cb797e7098befee828058df410ef7bee3"
     },
     {
       "component": "Rust: cssparser 0.37.0",
       "source": "https://github.com/servo/rust-cssparser",
-      "text_sha256": "7127baea86d42669bc8b3850ef6b3003ce626ff5054bedd0d098b7a6217b2a27"
+      "text_sha256": "8fea4db0920197ef26c0ebde06b51f75891d7d88fa89b845344179823e64b460"
     },
     {
-      "component": "Rust: cssparser-macros 0.6.1",
+      "component": "Rust: cssparser-macros 0.7.1",
       "source": "https://github.com/servo/rust-cssparser",
       "text_sha256": "7127baea86d42669bc8b3850ef6b3003ce626ff5054bedd0d098b7a6217b2a27"
     },
     {
-      "component": "Rust: ctor 0.8.0",
-      "source": "https://github.com/mmastrac/rust-ctor",
-      "text_sha256": "7e59810036fd0aa634852bacb4243faf15c3fa0b18c65b73450a39dd3fb6709a"
-    },
-    {
-      "component": "Rust: ctor-proc-macro 0.0.7",
-      "source": "https://github.com/mmastrac/rust-ctor",
+      "component": "Rust: ctor 1.0.14",
+      "source": "https://github.com/mmastrac/linktime",
       "text_sha256": "7e59810036fd0aa634852bacb4243faf15c3fa0b18c65b73450a39dd3fb6709a"
     },
     {
@@ -374,21 +379,6 @@
       "text_sha256": "b0b71fd19efb7899bfd1567901a4fb1fd5f2caac50957709f995ba718c6e5358"
     },
     {
-      "component": "Rust: defmt 1.1.1",
-      "source": "https://github.com/knurling-rs/defmt",
-      "text_sha256": "7d015dbc8d73f3c61d14dc3e9608bd11a407963377e788076ab0a3d58c9c4b7e"
-    },
-    {
-      "component": "Rust: defmt-macros 1.1.1",
-      "source": "https://github.com/knurling-rs/defmt",
-      "text_sha256": "7d015dbc8d73f3c61d14dc3e9608bd11a407963377e788076ab0a3d58c9c4b7e"
-    },
-    {
-      "component": "Rust: defmt-parser 1.0.0",
-      "source": "https://github.com/knurling-rs/defmt",
-      "text_sha256": "7d015dbc8d73f3c61d14dc3e9608bd11a407963377e788076ab0a3d58c9c4b7e"
-    },
-    {
       "component": "Rust: deranged 0.5.8",
       "source": "https://github.com/jhpratt/deranged",
       "text_sha256": "6dd98f648c9b2c422c9e8bbeb06d3d8c53686407343dd9a83a4f3360bf4c3d25"
@@ -409,13 +399,18 @@
       "text_sha256": "c934c3958826c549410665b7cc6a3646d4ee015670c3b6e264a253eed056f554"
     },
     {
+      "component": "Rust: digest 0.11.3",
+      "source": "https://github.com/RustCrypto/traits",
+      "text_sha256": "c3b9f5d7f5ee05cb18e098920f201dbbf00d0d9d46860e873338d3153b65c19c"
+    },
+    {
       "component": "Rust: dirs 4.0.0",
       "source": "https://github.com/soc/dirs-rs",
       "text_sha256": "acfa695d2dac27e9ba3c06d2411e0df07b0dc329b71c016b7fef222b62fbec9e"
     },
     {
-      "component": "Rust: dirs 6.0.0",
-      "source": "https://github.com/soc/dirs-rs",
+      "component": "Rust: dirs 7.0.0",
+      "source": "https://codeberg.org/dirs/dirs-rs",
       "text_sha256": "acfa695d2dac27e9ba3c06d2411e0df07b0dc329b71c016b7fef222b62fbec9e"
     },
     {
@@ -439,14 +434,14 @@
       "text_sha256": "bb2ff6e3ed8aaa8cf9d0c6642f6edf5097875efea6486c9fa04ac7349a4f1024"
     },
     {
-      "component": "Rust: dom_query 0.27.0",
+      "component": "Rust: dom_query 0.28.0",
       "source": "https://github.com/niklak/dom_query",
       "text_sha256": "51d0245ea1d5edc642f30e0b9cefa52471b61f645bd2e571778812642b8a347e"
     },
     {
       "component": "Rust: dpi 0.1.2",
       "source": "https://github.com/rust-windowing/winit",
-      "text_sha256": "be5890c18cb53e7ee76a447323dac70b30f336a4d43282c937e420a77bc17484"
+      "text_sha256": "43aa426adf75f07a931252e9ef2a3a2e9859467ebcab78c00c5efe6a13ea28be"
     },
     {
       "component": "Rust: dtoa 1.0.11",
@@ -457,16 +452,6 @@
       "component": "Rust: dtoa-short 0.3.5",
       "source": "https://github.com/upsuper/dtoa-short",
       "text_sha256": "0de25db10ded6d7134f1fd7eeffe57e58be559324921baa7418015b8b4faf62a"
-    },
-    {
-      "component": "Rust: dtor 0.3.0",
-      "source": "https://github.com/mmastrac/rust-ctor",
-      "text_sha256": "7e59810036fd0aa634852bacb4243faf15c3fa0b18c65b73450a39dd3fb6709a"
-    },
-    {
-      "component": "Rust: dtor-proc-macro 0.0.6",
-      "source": "https://github.com/mmastrac/rust-ctor",
-      "text_sha256": "7e59810036fd0aa634852bacb4243faf15c3fa0b18c65b73450a39dd3fb6709a"
     },
     {
       "component": "Rust: dunce 1.0.5",
@@ -481,7 +466,7 @@
     {
       "component": "Rust: either 1.18.0",
       "source": "https://github.com/rayon-rs/either",
-      "text_sha256": "a2e3bf5ed8c1eea1c7b93b0ce4b5f5ec1cc4cf4ad78f775c98ba87d7f3bdf44d"
+      "text_sha256": "1515c428a2f412503ce168ec75c8dca84406421fc55cc603936543f5860e4f5b"
     },
     {
       "component": "Rust: embed-resource 3.0.11",
@@ -501,17 +486,17 @@
     {
       "component": "Rust: enumflags2 0.7.12",
       "source": "https://github.com/meithecatte/enumflags2",
-      "text_sha256": "fcfb9907e387e0934fbba6b7aad2c4aeafcd3320af0e200d04408ef0ffd054ec"
+      "text_sha256": "119eaf80fe285e243872b7f2c23d63e95ba293c11d50a9a39de81d97c66c5735"
     },
     {
       "component": "Rust: enumflags2_derive 0.7.12",
       "source": "https://github.com/meithecatte/enumflags2",
-      "text_sha256": "dc962839e23c4f53931dc364d70ddfea5536d31c9429a003e2cf543279027cea"
+      "text_sha256": "680df2466b2288c05f6a5cdeaa35c5dfe3041e752f4f4acce9c8b1e194372014"
     },
     {
       "component": "Rust: equivalent 1.0.2",
       "source": "https://github.com/indexmap-rs/equivalent",
-      "text_sha256": "847cc4d8f07560826d6040b831e01c28b84bf4e0d1d80d72e6964ba209dfe578"
+      "text_sha256": "c8c170cedd9e921b4e6debb7e1c87d9c6296c4a8908add74e77aa1a9513a37db"
     },
     {
       "component": "Rust: erased-serde 0.4.10",
@@ -522,6 +507,11 @@
       "component": "Rust: errno 0.3.14",
       "source": "https://github.com/lambda-fairy/rust-errno",
       "text_sha256": "5add61101f5cfd173dfd3c4fbd2d16e5a8216959fd42d652b5ea572b663cd564"
+    },
+    {
+      "component": "Rust: error-code 3.4.0",
+      "source": "https://github.com/DoumanAsh/error-code",
+      "text_sha256": "4371d08b45fd847c15e13d2fc8009566c3b90c25edcab0ad64c77411a8194913"
     },
     {
       "component": "Rust: eventsource-stream 0.2.3",
@@ -561,12 +551,12 @@
     {
       "component": "Rust: find-msvc-tools 0.1.12",
       "source": "https://github.com/rust-lang/cc-rs",
-      "text_sha256": "560433cbe3d24e8835c40d792f4df0064f84221ddf4085c21d24756319ae9398"
+      "text_sha256": "2cde915dec5f7c1a77c884a264c79ac1f798d9427c6a574d257dccb2ab8687a2"
     },
     {
       "component": "Rust: find_cuda_helper 0.2.0",
       "source": "https://github.com/Rust-GPU/Rust-CUDA",
-      "text_sha256": "7932b990e044fd9dc861aaeaba4eda7f713aadf3ab4da8b06813d07573cca7e8"
+      "text_sha256": "58c28368e8916e019f451c19d46df557aaa22160816ac0ddcc74a2ea0d5ccdfb"
     },
     {
       "component": "Rust: flate2 1.1.10",
@@ -616,52 +606,52 @@
     {
       "component": "Rust: futures 0.3.32",
       "source": "https://github.com/rust-lang/futures-rs",
-      "text_sha256": "d8901dd488d344ea9568ca81358e9694774d45da0572c10e82604d1452f75147"
+      "text_sha256": "7e332b14594dbb00aa355ec325063707ac03e87567a99760b36304b7112e35c3"
     },
     {
       "component": "Rust: futures-channel 0.3.32",
       "source": "https://github.com/rust-lang/futures-rs",
-      "text_sha256": "d8901dd488d344ea9568ca81358e9694774d45da0572c10e82604d1452f75147"
+      "text_sha256": "7e332b14594dbb00aa355ec325063707ac03e87567a99760b36304b7112e35c3"
     },
     {
       "component": "Rust: futures-core 0.3.32",
       "source": "https://github.com/rust-lang/futures-rs",
-      "text_sha256": "d8901dd488d344ea9568ca81358e9694774d45da0572c10e82604d1452f75147"
+      "text_sha256": "7e332b14594dbb00aa355ec325063707ac03e87567a99760b36304b7112e35c3"
     },
     {
       "component": "Rust: futures-executor 0.3.32",
       "source": "https://github.com/rust-lang/futures-rs",
-      "text_sha256": "d8901dd488d344ea9568ca81358e9694774d45da0572c10e82604d1452f75147"
+      "text_sha256": "7e332b14594dbb00aa355ec325063707ac03e87567a99760b36304b7112e35c3"
     },
     {
       "component": "Rust: futures-io 0.3.32",
       "source": "https://github.com/rust-lang/futures-rs",
-      "text_sha256": "d8901dd488d344ea9568ca81358e9694774d45da0572c10e82604d1452f75147"
+      "text_sha256": "7e332b14594dbb00aa355ec325063707ac03e87567a99760b36304b7112e35c3"
     },
     {
       "component": "Rust: futures-macro 0.3.32",
       "source": "https://github.com/rust-lang/futures-rs",
-      "text_sha256": "d8901dd488d344ea9568ca81358e9694774d45da0572c10e82604d1452f75147"
+      "text_sha256": "7e332b14594dbb00aa355ec325063707ac03e87567a99760b36304b7112e35c3"
     },
     {
       "component": "Rust: futures-sink 0.3.32",
       "source": "https://github.com/rust-lang/futures-rs",
-      "text_sha256": "d8901dd488d344ea9568ca81358e9694774d45da0572c10e82604d1452f75147"
+      "text_sha256": "7e332b14594dbb00aa355ec325063707ac03e87567a99760b36304b7112e35c3"
     },
     {
       "component": "Rust: futures-task 0.3.32",
       "source": "https://github.com/rust-lang/futures-rs",
-      "text_sha256": "d8901dd488d344ea9568ca81358e9694774d45da0572c10e82604d1452f75147"
+      "text_sha256": "7e332b14594dbb00aa355ec325063707ac03e87567a99760b36304b7112e35c3"
     },
     {
       "component": "Rust: futures-util 0.3.32",
       "source": "https://github.com/rust-lang/futures-rs",
-      "text_sha256": "d8901dd488d344ea9568ca81358e9694774d45da0572c10e82604d1452f75147"
+      "text_sha256": "7e332b14594dbb00aa355ec325063707ac03e87567a99760b36304b7112e35c3"
     },
     {
       "component": "Rust: genai 0.6.5",
       "source": "https://github.com/jeremychone/rust-genai",
-      "text_sha256": "76e7df1d2a17420df9786ad21196f91b619e95bf2ec5a9ea7dd89a893ea2dedb"
+      "text_sha256": "aec32771528592725945e10f057c8b7a65459767f50b215241b7f9cacf9c250a"
     },
     {
       "component": "Rust: generic-array 0.14.7",
@@ -691,7 +681,7 @@
     {
       "component": "Rust: global-hotkey 0.8.0",
       "source": "https://github.com/tauri-apps/global-hotkey",
-      "text_sha256": "2caf331da3adabf21e14dc933ab9e2b50e5908c2a84aaf61f985d9e47a3e4eae"
+      "text_sha256": "b32ad0533e0db35fa9136b7f779c7dc3397a34e0f909658b335dcad65954f1ae"
     },
     {
       "component": "Rust: h2 0.4.19",
@@ -711,7 +701,7 @@
     {
       "component": "Rust: hashbrown 0.17.1",
       "source": "https://github.com/rust-lang/hashbrown",
-      "text_sha256": "67b3474df42ec55ad4a42b62fc3d74216415c5fc243e8c2223b4b9863c5dd3f9"
+      "text_sha256": "b5c1f4887d070b18293741ed52a78138053241081c3826d59e2394436b7340bd"
     },
     {
       "component": "Rust: hashlink 0.9.1",
@@ -721,12 +711,7 @@
     {
       "component": "Rust: heck 0.5.0",
       "source": "https://github.com/withoutboats/heck",
-      "text_sha256": "1780b128924eafe00f4e571f976d829b19ccadffc834c2b5cdd3896789eecf5b"
-    },
-    {
-      "component": "Rust: hex 0.4.3",
-      "source": "https://github.com/KokaKiwi/rust-hex",
-      "text_sha256": "3dd27e8768304605fc6712211a00ba8f56951e0582e44e5af3de8084d29546e7"
+      "text_sha256": "b8977081254049ff8bd7e8f2885a08db73c353e679d8166958161043ae024185"
     },
     {
       "component": "Rust: html2text 0.16.7",
@@ -764,6 +749,11 @@
       "text_sha256": "4406fceeb2aa4ec432ba57b5e6632186a7a52d9e59f9022dec6448d74ba0eb89"
     },
     {
+      "component": "Rust: hybrid-array 0.4.15",
+      "source": "https://github.com/RustCrypto/hybrid-array",
+      "text_sha256": "75cdaa27844177219b5a22d7fa15305810dd2eb069e55873bdba29bcae52b905"
+    },
+    {
       "component": "Rust: hyper 1.9.0",
       "source": "https://github.com/hyperium/hyper",
       "text_sha256": "6dedfd4e68ee58c96cb1bbb933bf71d278622131ab461fb83a90e38c7bd37cdf"
@@ -771,7 +761,7 @@
     {
       "component": "Rust: hyper-rustls 0.27.9",
       "source": "https://github.com/rustls/hyper-rustls",
-      "text_sha256": "db98e43165e86fa05b42ba49ff829b463f3b35a38f1dc6a4b39168d61559bb88"
+      "text_sha256": "f2fde2f506f8840650262783d25bafa8e95ed490e27b561896fa1fb45e328849"
     },
     {
       "component": "Rust: hyper-util 0.1.20",
@@ -784,7 +774,7 @@
       "text_sha256": "a6281c1c76ed3e1b7156b2178718cd60368656ab52e40bd42b4c98a97eaf2a57"
     },
     {
-      "component": "Rust: ico 0.5.0",
+      "component": "Rust: ico 0.6.0",
       "source": "https://github.com/mdsteele/rust-ico",
       "text_sha256": "7abefb84042aa0334c71d78fc7b8420d705ee453e596cde402531129cbc1fd6d"
     },
@@ -846,15 +836,15 @@
     {
       "component": "Rust: indexmap 1.9.3",
       "source": "https://github.com/bluss/indexmap",
-      "text_sha256": "8d07510d94e59dc6f3d8e3284dcf739436745440f0474b5738b9f23be3ec215b"
+      "text_sha256": "460108d7a5cc55be65634dd2e8afa9076824842e028d187ff04c3fd10706d949"
     },
     {
       "component": "Rust: indexmap 2.14.2",
       "source": "https://github.com/indexmap-rs/indexmap",
-      "text_sha256": "8d07510d94e59dc6f3d8e3284dcf739436745440f0474b5738b9f23be3ec215b"
+      "text_sha256": "460108d7a5cc55be65634dd2e8afa9076824842e028d187ff04c3fd10706d949"
     },
     {
-      "component": "Rust: infer 0.19.0",
+      "component": "Rust: infer 0.22.0",
       "source": "https://github.com/bojand/infer",
       "text_sha256": "02770e4051949e02bcc401d9601df9a9ba40661e68c76d445910b4f0907d4f83"
     },
@@ -879,22 +869,12 @@
       "text_sha256": "6cc1e7485b8aa65ad1073c948134b4e9e23f9fdf7dca719305423d2b7b9906bb"
     },
     {
-      "component": "Rust: jiff 0.2.35",
-      "source": "https://github.com/BurntSushi/jiff",
-      "text_sha256": "4f5137edb7392f1f9c69d9118dd8f84c099cb5baa38ac9df125983f05c1ebeb3"
-    },
-    {
-      "component": "Rust: jiff-core 0.1.0",
-      "source": "https://github.com/BurntSushi/jiff",
-      "text_sha256": "4f5137edb7392f1f9c69d9118dd8f84c099cb5baa38ac9df125983f05c1ebeb3"
-    },
-    {
       "component": "Rust: jobserver 0.1.35",
       "source": "https://github.com/rust-lang/jobserver-rs",
       "text_sha256": "8d48a235658801bee7f54e22fb53bd4e8646dc983b155fcfe55322ed4dfdb431"
     },
     {
-      "component": "Rust: json-patch 3.0.1",
+      "component": "Rust: json-patch 4.2.0",
       "source": "https://github.com/idubrov/json-patch",
       "text_sha256": "132385aad50b7597423248b9aeb0de5bd5203ea8d78d78ba31ced3b7f51352d7"
     },
@@ -904,13 +884,18 @@
       "text_sha256": "08e2ed6eaf968ddee23a595623d85c32a89d56fe126a0e291084d05b68acdc9b"
     },
     {
-      "component": "Rust: jsonptr 0.6.3",
+      "component": "Rust: jsonptr 0.7.1",
       "source": "https://github.com/chanced/jsonptr",
-      "text_sha256": "8d13e871ed99a735cacaaefbc9a19672ac81c893d0f368ef9bbf44a81d04cee2"
+      "text_sha256": "7826079c12e50b954145b136b901802a61a010dd0f296e1635d553ebf3172ca6"
     },
     {
       "component": "Rust: keyboard-types 0.7.0",
       "source": "https://github.com/pyfisch/keyboard-types",
+      "text_sha256": "b23eadf0babef885df0be0b1d4ed8bbc6b9c2d89eca7774391711a32cd69a367"
+    },
+    {
+      "component": "Rust: keyboard-types 0.8.3",
+      "source": "https://github.com/rust-windowing/keyboard-types",
       "text_sha256": "b23eadf0babef885df0be0b1d4ed8bbc6b9c2d89eca7774391711a32cd69a367"
     },
     {
@@ -926,7 +911,7 @@
     {
       "component": "Rust: libc 0.2.189",
       "source": "https://github.com/rust-lang/libc",
-      "text_sha256": "7e24744686cb3d5a57d85567824eef4d5d88adb68f5a59cf84cd39e23d9d7ee4"
+      "text_sha256": "d6bac39ef5f1e164f5aecfb3313f53344b55112eb52056f08e27edf343b8b4cd"
     },
     {
       "component": "Rust: libloading 0.8.9",
@@ -946,12 +931,12 @@
     {
       "component": "Rust: llama-cpp-2 0.1.158",
       "source": "https://github.com/utilityai/llama-cpp-rs",
-      "text_sha256": "6c501e01f7b25f48a2aa5c32500ddf1e46ad26913008cd901be184417539354d"
+      "text_sha256": "5e56c76df67d7ce8f9caa01776f5d355d6ff5854426375eefc37ec97184f68d5"
     },
     {
       "component": "Rust: llama-cpp-sys-2 0.1.158",
       "source": "https://github.com/utilityai/llama-cpp-rs",
-      "text_sha256": "6c501e01f7b25f48a2aa5c32500ddf1e46ad26913008cd901be184417539354d"
+      "text_sha256": "5e56c76df67d7ce8f9caa01776f5d355d6ff5854426375eefc37ec97184f68d5"
     },
     {
       "component": "Rust: lock_api 0.4.14",
@@ -964,14 +949,9 @@
       "text_sha256": "41c9eaedc124f23fb2e679455f688d2805eb50ffc04ecb30453483cc8b99592a"
     },
     {
-      "component": "Rust: lru-slab 0.1.2",
-      "source": "https://github.com/Ralith/lru-slab",
-      "text_sha256": "2679cbe50f46f7ff8fe00dcb83dbdc0987d06aa82bfecd93ee6a002514df248d"
-    },
-    {
       "component": "Rust: mach2 0.4.3",
       "source": "https://github.com/JohnTitor/mach2",
-      "text_sha256": "646e7f8ca10aba45190013b47dad403f3d34f700ae71767d455b936b60889cce"
+      "text_sha256": "94894416cea8f0310603f035f17c406dbcbd8d38934f319a607aad88acb931d6"
     },
     {
       "component": "Rust: maplit 1.0.2",
@@ -1024,7 +1004,7 @@
       "text_sha256": "43862d88cd48efe4a1257a9a78d33fdb0fdc3493565dc2a0119bd5fb55e89371"
     },
     {
-      "component": "Rust: minisign-verify 0.2.5",
+      "component": "Rust: minisign-verify 0.3.0",
       "source": "https://github.com/jedisct1/rust-minisign-verify",
       "text_sha256": "522b288cfe55fcf34659c1f288a84a74be9710e59a9f705b38476ffde3bed6be"
     },
@@ -1049,9 +1029,19 @@
       "text_sha256": "fbeacababde35c84bc1c7b4645693dbbed51dba4d964fa3a7b63b5aea6764ae8"
     },
     {
-      "component": "Rust: muda 0.19.3",
+      "component": "Rust: muda 0.20.0",
       "source": "https://github.com/tauri-apps/muda",
-      "text_sha256": "e2511585ff826aaccee625fb72ea267e80e4e30f8086e60f1b66d5f61e8b7478"
+      "text_sha256": "b1588a705fafeb4cfc622122a2421f8712373e6dff8688cac39d59afa291dea6"
+    },
+    {
+      "component": "Rust: multiversion 0.9.0",
+      "source": "https://github.com/calebzulawski/multiversion",
+      "text_sha256": "33d959d725e5332af1c3f18fb94d96184a7516155257da724db7fc4159e7c12f"
+    },
+    {
+      "component": "Rust: multiversion-macros 0.9.0",
+      "source": "https://github.com/calebzulawski/multiversion",
+      "text_sha256": "33d959d725e5332af1c3f18fb94d96184a7516155257da724db7fc4159e7c12f"
     },
     {
       "component": "Rust: multiversion_no_op 1.0.0",
@@ -1077,6 +1067,11 @@
       "component": "Rust: notify-types 2.1.0",
       "source": "https://github.com/notify-rs/notify.git",
       "text_sha256": "726afbd4fb74998282aacd1137d2a629fc47f585142a85cf72e39b03731634e2"
+    },
+    {
+      "component": "Rust: ntapi 0.4.3",
+      "source": "https://github.com/MSxDOS/ntapi",
+      "text_sha256": "0dbc3d40cae23448134714c68f606c10b21003efee3e1351760bcceb6e6aa209"
     },
     {
       "component": "Rust: num-bigint 0.4.8",
@@ -1111,32 +1106,32 @@
     {
       "component": "Rust: objc2-app-kit 0.3.2",
       "source": "https://github.com/madsmtm/objc2",
-      "text_sha256": "b196dd1bfa36564a862ab3091aaa8049b475c7bdbb69c21e8a7a909a9b3d90ac"
+      "text_sha256": "a77e121931df07835a0832e9f0278d500542503a2639e471f8c26c86d086af5e"
     },
     {
       "component": "Rust: objc2-audio-toolbox 0.3.2",
       "source": "https://github.com/madsmtm/objc2",
-      "text_sha256": "b196dd1bfa36564a862ab3091aaa8049b475c7bdbb69c21e8a7a909a9b3d90ac"
+      "text_sha256": "a77e121931df07835a0832e9f0278d500542503a2639e471f8c26c86d086af5e"
     },
     {
       "component": "Rust: objc2-core-audio 0.3.2",
       "source": "https://github.com/madsmtm/objc2",
-      "text_sha256": "b196dd1bfa36564a862ab3091aaa8049b475c7bdbb69c21e8a7a909a9b3d90ac"
+      "text_sha256": "a77e121931df07835a0832e9f0278d500542503a2639e471f8c26c86d086af5e"
     },
     {
       "component": "Rust: objc2-core-audio-types 0.3.2",
       "source": "https://github.com/madsmtm/objc2",
-      "text_sha256": "b196dd1bfa36564a862ab3091aaa8049b475c7bdbb69c21e8a7a909a9b3d90ac"
+      "text_sha256": "a77e121931df07835a0832e9f0278d500542503a2639e471f8c26c86d086af5e"
     },
     {
       "component": "Rust: objc2-core-foundation 0.3.2",
       "source": "https://github.com/madsmtm/objc2",
-      "text_sha256": "b196dd1bfa36564a862ab3091aaa8049b475c7bdbb69c21e8a7a909a9b3d90ac"
+      "text_sha256": "a77e121931df07835a0832e9f0278d500542503a2639e471f8c26c86d086af5e"
     },
     {
       "component": "Rust: objc2-core-graphics 0.3.2",
       "source": "https://github.com/madsmtm/objc2",
-      "text_sha256": "b196dd1bfa36564a862ab3091aaa8049b475c7bdbb69c21e8a7a909a9b3d90ac"
+      "text_sha256": "a77e121931df07835a0832e9f0278d500542503a2639e471f8c26c86d086af5e"
     },
     {
       "component": "Rust: objc2-encode 4.1.0",
@@ -1151,32 +1146,32 @@
     {
       "component": "Rust: objc2-foundation 0.3.2",
       "source": "https://github.com/madsmtm/objc2",
-      "text_sha256": "b74cf6be96eb217e400699da07d95f3d2d005607a781e4cb3a5f6d182a0fed0f"
+      "text_sha256": "1355254329ea1f36601dccde67cd4a3f3facd438838e54dc4c855530ee6f53e5"
     },
     {
       "component": "Rust: objc2-io-kit 0.3.2",
       "source": "https://github.com/madsmtm/objc2",
-      "text_sha256": "b196dd1bfa36564a862ab3091aaa8049b475c7bdbb69c21e8a7a909a9b3d90ac"
-    },
-    {
-      "component": "Rust: objc2-io-surface 0.3.2",
-      "source": "https://github.com/madsmtm/objc2",
-      "text_sha256": "b196dd1bfa36564a862ab3091aaa8049b475c7bdbb69c21e8a7a909a9b3d90ac"
+      "text_sha256": "a77e121931df07835a0832e9f0278d500542503a2639e471f8c26c86d086af5e"
     },
     {
       "component": "Rust: objc2-osa-kit 0.3.2",
       "source": "https://github.com/madsmtm/objc2",
-      "text_sha256": "b196dd1bfa36564a862ab3091aaa8049b475c7bdbb69c21e8a7a909a9b3d90ac"
+      "text_sha256": "a77e121931df07835a0832e9f0278d500542503a2639e471f8c26c86d086af5e"
+    },
+    {
+      "component": "Rust: objc2-quartz-core 0.3.2",
+      "source": "https://github.com/madsmtm/objc2",
+      "text_sha256": "a77e121931df07835a0832e9f0278d500542503a2639e471f8c26c86d086af5e"
     },
     {
       "component": "Rust: objc2-user-notifications 0.3.2",
       "source": "https://github.com/madsmtm/objc2",
-      "text_sha256": "b196dd1bfa36564a862ab3091aaa8049b475c7bdbb69c21e8a7a909a9b3d90ac"
+      "text_sha256": "a77e121931df07835a0832e9f0278d500542503a2639e471f8c26c86d086af5e"
     },
     {
       "component": "Rust: objc2-web-kit 0.3.2",
       "source": "https://github.com/madsmtm/objc2",
-      "text_sha256": "b196dd1bfa36564a862ab3091aaa8049b475c7bdbb69c21e8a7a909a9b3d90ac"
+      "text_sha256": "a77e121931df07835a0832e9f0278d500542503a2639e471f8c26c86d086af5e"
     },
     {
       "component": "Rust: once_cell 1.21.4",
@@ -1191,7 +1186,7 @@
     {
       "component": "Rust: option-ext 0.2.0",
       "source": "https://github.com/soc/option-ext.git",
-      "text_sha256": "df35c936c09216a58a871dac55393f449d57cbf6368de46df3f142d12233281c"
+      "text_sha256": "c0f5c1e139945dd0690e1a9ca277b9b990beb64a1ad74be38035793126bb79dd"
     },
     {
       "component": "Rust: osakit 0.3.1",
@@ -1246,7 +1241,7 @@
     {
       "component": "Rust: pin-project-lite 0.2.17",
       "source": "https://github.com/taiki-e/pin-project-lite",
-      "text_sha256": "2efbc3db31453496c921f92cf6535be99694f62f6804aa3ce3e3d46f0f8c6566"
+      "text_sha256": "f397f0f59ce091cf4647ba2c66b0bc8621f8c27408486dced33455a314d488df"
     },
     {
       "component": "Rust: pkg-config 0.3.33",
@@ -1257,11 +1252,6 @@
       "component": "Rust: plist 1.10.1",
       "source": "https://github.com/ebarnard/rust-plist/",
       "text_sha256": "66cc51c12428533589ab0842c243ffd89c68127e4d2e38be196e80e62885ee28"
-    },
-    {
-      "component": "Rust: png 0.17.16",
-      "source": "https://github.com/image-rs/image-png",
-      "text_sha256": "c0612b50bdcc97653e890fe6598a48b6374c0776dc56eeab5a3b18b2fa66c83d"
     },
     {
       "component": "Rust: png 0.18.1",
@@ -1301,22 +1291,7 @@
     {
       "component": "Rust: quick-xml 0.42.0",
       "source": "https://github.com/tafia/quick-xml",
-      "text_sha256": "e9d26ab51a18aa9d2c6360f28aea195025743b597fb4978950fefcd686bb5c70"
-    },
-    {
-      "component": "Rust: quinn 0.11.11",
-      "source": "https://github.com/quinn-rs/quinn",
-      "text_sha256": "98a2c9b4400ef4ba052bd51afbc7ebc5b7561176ac5f0503123362b96d1d97f5"
-    },
-    {
-      "component": "Rust: quinn-proto 0.11.17",
-      "source": "https://github.com/quinn-rs/quinn",
-      "text_sha256": "98a2c9b4400ef4ba052bd51afbc7ebc5b7561176ac5f0503123362b96d1d97f5"
-    },
-    {
-      "component": "Rust: quinn-udp 0.5.15",
-      "source": "https://github.com/quinn-rs/quinn",
-      "text_sha256": "98a2c9b4400ef4ba052bd51afbc7ebc5b7561176ac5f0503123362b96d1d97f5"
+      "text_sha256": "f8b4bf5112da9ad5ae1d2334b84679eafedab12587047e65e0476aa75978b27f"
     },
     {
       "component": "Rust: quote 1.0.47",
@@ -1324,34 +1299,9 @@
       "text_sha256": "6cc1e7485b8aa65ad1073c948134b4e9e23f9fdf7dca719305423d2b7b9906bb"
     },
     {
-      "component": "Rust: rand 0.10.2",
-      "source": "https://github.com/rust-random/rand",
-      "text_sha256": "5fdb902fdf8e2af6763a5abba53bcb98c2a3533f6479c8f2e7dd12f5cc1856cf"
-    },
-    {
-      "component": "Rust: rand_core 0.10.1",
-      "source": "https://github.com/rust-random/rand_core",
-      "text_sha256": "5d45220dd91072e77abde64a8dfef3d6cdbd0845c3f5d70f26585d87d3d81f39"
-    },
-    {
-      "component": "Rust: rand_pcg 0.10.2",
-      "source": "https://github.com/rust-random/rngs",
-      "text_sha256": "806e7c768437e20cedd3a8e436a775b33c5daeb044fb01930a5ac04496c20a09"
-    },
-    {
       "component": "Rust: raw-window-handle 0.6.2",
       "source": "https://github.com/rust-windowing/raw-window-handle",
       "text_sha256": "be8ce08302d266cf45f388724d687f8f16c423af5a4843281941a070972f5674"
-    },
-    {
-      "component": "Rust: ref-cast 1.0.27",
-      "source": "https://github.com/dtolnay/ref-cast",
-      "text_sha256": "6cc1e7485b8aa65ad1073c948134b4e9e23f9fdf7dca719305423d2b7b9906bb"
-    },
-    {
-      "component": "Rust: ref-cast-impl 1.0.27",
-      "source": "https://github.com/dtolnay/ref-cast",
-      "text_sha256": "6cc1e7485b8aa65ad1073c948134b4e9e23f9fdf7dca719305423d2b7b9906bb"
     },
     {
       "component": "Rust: regex 1.13.1",
@@ -1381,12 +1331,12 @@
     {
       "component": "Rust: ring 0.17.14",
       "source": "https://github.com/briansmith/ring",
-      "text_sha256": "109772f0694d33ff7bff8830f3cf1eb791eb37e1f766c7324345d7b81a7b451e"
+      "text_sha256": "b8082cbd6aa04b648f4194763d8b746f83fa02e4632da49661acdc4950204901"
     },
     {
       "component": "Rust: rodio 0.21.1",
       "source": "https://github.com/RustAudio/rodio",
-      "text_sha256": "2dd1c869d4641615b7c44affa12dc480af4c0f3ffe8345d342f87692c05ed4a1"
+      "text_sha256": "6c69407b18e5fb4201de386269cedb61ce5f4e74896cd8d6547e734be37fb913"
     },
     {
       "component": "Rust: rusqlite 0.32.1",
@@ -1406,7 +1356,7 @@
     {
       "component": "Rust: rustc_version 0.4.1",
       "source": "https://github.com/djc/rustc-version-rs",
-      "text_sha256": "d90f9a72f677c296c60507d6cd8b83bd8284ffca299a25185af38230766b2f94"
+      "text_sha256": "2e7f97fd22e0d321ccc2ffc6d3949db80078072611873899b7f89ac0a606d731"
     },
     {
       "component": "Rust: rustix 1.1.4",
@@ -1414,24 +1364,24 @@
       "text_sha256": "d24a8ce28829fcd9631b98825304e3af47af6fd02a74c0f69568c8daf8213937"
     },
     {
-      "component": "Rust: rustls 0.23.44",
+      "component": "Rust: rustls 0.23.46",
       "source": "https://github.com/rustls/rustls",
-      "text_sha256": "db98e43165e86fa05b42ba49ff829b463f3b35a38f1dc6a4b39168d61559bb88"
+      "text_sha256": "f2fde2f506f8840650262783d25bafa8e95ed490e27b561896fa1fb45e328849"
     },
     {
       "component": "Rust: rustls-pki-types 1.15.1",
       "source": "https://github.com/rustls/pki-types",
-      "text_sha256": "b28b81cd2147a6e6480ca328b5efc93bb2c365ebae55a93cb42199470f018033"
+      "text_sha256": "bb93b12f5c498c557f9a26f8bf30eec6c5443ef3cae4e37113774d58ab928e77"
     },
     {
       "component": "Rust: rustls-platform-verifier 0.6.2",
       "source": "https://github.com/rustls/rustls-platform-verifier",
-      "text_sha256": "6ab7aaa5457904e4ea8008277a448876e981afd8361e1ff3df4518d7e82d3dad"
+      "text_sha256": "ec4dc07f1961ae4eaed0db0c23f7bbf3cd7995a10b132105be62382aae3b41e2"
     },
     {
       "component": "Rust: rustls-webpki 0.103.15",
       "source": "https://github.com/rustls/webpki",
-      "text_sha256": "2918457956eb4fb2cb7a9ae1509a5faf1cf56a745b58e6ece3b6bf113f215657"
+      "text_sha256": "a86d2b5d9771a454aa96521e6f6f1e23733816fc708b234dfe4d81d43ae696f3"
     },
     {
       "component": "Rust: rustversion 1.0.22",
@@ -1445,16 +1395,6 @@
     },
     {
       "component": "Rust: schemars 0.8.22",
-      "source": "https://github.com/GREsau/schemars",
-      "text_sha256": "9b9188429c4ce4ef673cd229bc53c4569d9dd0a6a8805cce7dda422fa28a13da"
-    },
-    {
-      "component": "Rust: schemars 0.9.0",
-      "source": "https://github.com/GREsau/schemars",
-      "text_sha256": "9b9188429c4ce4ef673cd229bc53c4569d9dd0a6a8805cce7dda422fa28a13da"
-    },
-    {
-      "component": "Rust: schemars 1.2.2",
       "source": "https://github.com/GREsau/schemars",
       "text_sha256": "9b9188429c4ce4ef673cd229bc53c4569d9dd0a6a8805cce7dda422fa28a13da"
     },
@@ -1479,9 +1419,9 @@
       "text_sha256": "72b35169d5422c28200d24ecfe203684adb12ed53d786da7233577e2e8833e2b"
     },
     {
-      "component": "Rust: selectors 0.36.1",
+      "component": "Rust: selectors 0.38.0",
       "source": "https://github.com/servo/stylo",
-      "text_sha256": "9f51bf1d676a97e9146d5e00e26c406161ac99fb326e16b400f61e907f074282"
+      "text_sha256": "529b7fa86e38f6c429fda1627ee145c31498306848db1d31ed3d54a63570d0a7"
     },
     {
       "component": "Rust: semver 1.0.28",
@@ -1514,6 +1454,11 @@
       "text_sha256": "03ae8e5f2f70919f849fd44b83dda5989d54cd563d7f2e9a0af258d205a997b9"
     },
     {
+      "component": "Rust: serde_ignored 0.1.14",
+      "source": "https://github.com/dtolnay/serde-ignored",
+      "text_sha256": "6cc1e7485b8aa65ad1073c948134b4e9e23f9fdf7dca719305423d2b7b9906bb"
+    },
+    {
       "component": "Rust: serde_json 1.0.151",
       "source": "https://github.com/serde-rs/json",
       "text_sha256": "03ae8e5f2f70919f849fd44b83dda5989d54cd563d7f2e9a0af258d205a997b9"
@@ -1526,7 +1471,7 @@
     {
       "component": "Rust: serde_spanned 1.1.1",
       "source": "https://github.com/toml-rs/toml",
-      "text_sha256": "7bffb71106be5b52471ad11d1fa67998b5ffc4ed805ef3af6726592a5abda6ff"
+      "text_sha256": "6817d161a9ecc2e0d79115453fcb7f244b81ba370e240255d75c80f8044a47a4"
     },
     {
       "component": "Rust: serde_with 3.23.0",
@@ -1557,6 +1502,11 @@
       "component": "Rust: sha2 0.10.9",
       "source": "https://github.com/RustCrypto/hashes",
       "text_sha256": "39b994bab53407eadf4e54081f1ff666d8fa3a6156130e0a86be9f00aa6a7a23"
+    },
+    {
+      "component": "Rust: sha2 0.11.1",
+      "source": "https://github.com/RustCrypto/hashes",
+      "text_sha256": "560bde855dd8a7600b59e7cec7245c9bccdda50f91e04268f46fbc8990faabf6"
     },
     {
       "component": "Rust: shlex 1.3.0",
@@ -1604,6 +1554,11 @@
       "text_sha256": "767b0eb3ab1e817466062ee5240e072013026251af8805b79432516ac630bd23"
     },
     {
+      "component": "Rust: softbuffer 0.4.8",
+      "source": "https://github.com/rust-windowing/softbuffer",
+      "text_sha256": "8d158acb319b51359ecc8851d9301605834f1548651eef23aeb8be5a023cf805"
+    },
+    {
       "component": "Rust: specta 2.0.0-rc.25",
       "source": "https://github.com/specta-rs/specta",
       "text_sha256": "de4cb18535019519e4ce53a3c328d0820196b48e2a7138560bf37a295c76dce8"
@@ -1632,6 +1587,11 @@
       "component": "Rust: stable_deref_trait 1.2.1",
       "source": "https://github.com/storyyeller/stable_deref_trait",
       "text_sha256": "618a143c27044773951061ffdf106ee932d100811702d18cdfd5ef6f965a75e0"
+    },
+    {
+      "component": "Rust: static_vcruntime 3.0.0",
+      "source": "https://github.com/ChrisDenton/static_vcruntime",
+      "text_sha256": "3e3526a511423f15dc1dbac3c9e4543d980ad7263a1ba183da89f3ea31fa8813"
     },
     {
       "component": "Rust: string_cache 0.9.0",
@@ -1664,34 +1624,29 @@
       "text_sha256": "44b91ee7d289c68f22db8321ec7b92d6cdcc4e0c66caade111b3c940e144c9d0"
     },
     {
-      "component": "Rust: swift-rs 1.0.8",
-      "source": "https://github.com/Brendonovich/swift-rs",
-      "text_sha256": "077264787fc29d502855751e970f9193e5d5566e45be366288f1dda8b7fea7c4"
-    },
-    {
       "component": "Rust: symphonia 0.5.5",
       "source": "https://github.com/pdeljanov/Symphonia",
-      "text_sha256": "9ffd5c7877b3217313252f0a9f964f99d882c4f11a5aa04e97e1a7678938158d"
+      "text_sha256": "334405b24be2ed21223c3b2e36ebaeef89aaedd18409e2e1147c7b7cc89b0af6"
     },
     {
       "component": "Rust: symphonia-codec-pcm 0.5.5",
       "source": "https://github.com/pdeljanov/Symphonia",
-      "text_sha256": "9ffd5c7877b3217313252f0a9f964f99d882c4f11a5aa04e97e1a7678938158d"
+      "text_sha256": "334405b24be2ed21223c3b2e36ebaeef89aaedd18409e2e1147c7b7cc89b0af6"
     },
     {
       "component": "Rust: symphonia-core 0.5.5",
       "source": "https://github.com/pdeljanov/Symphonia",
-      "text_sha256": "9ffd5c7877b3217313252f0a9f964f99d882c4f11a5aa04e97e1a7678938158d"
+      "text_sha256": "334405b24be2ed21223c3b2e36ebaeef89aaedd18409e2e1147c7b7cc89b0af6"
     },
     {
       "component": "Rust: symphonia-format-riff 0.5.5",
       "source": "https://github.com/pdeljanov/Symphonia",
-      "text_sha256": "454e5567fcdff6dbf9c332100c83a96f3f78e6257d7a456dec10db07b808e93f"
+      "text_sha256": "7ab8475a79e53c1b1b8fef09cdef6bb68c4b6e7490bc2d5aae09f65fe5514d4c"
     },
     {
       "component": "Rust: symphonia-metadata 0.5.5",
       "source": "https://github.com/pdeljanov/Symphonia",
-      "text_sha256": "9ffd5c7877b3217313252f0a9f964f99d882c4f11a5aa04e97e1a7678938158d"
+      "text_sha256": "334405b24be2ed21223c3b2e36ebaeef89aaedd18409e2e1147c7b7cc89b0af6"
     },
     {
       "component": "Rust: syn 2.0.119",
@@ -1729,7 +1684,7 @@
       "text_sha256": "0ce315f34596e14a3159d21e8030ee56d338b7079367022a5afc2baa25ce3f5f"
     },
     {
-      "component": "Rust: tao 0.35.3",
+      "component": "Rust: tao 0.37.3",
       "source": "https://github.com/tauri-apps/tao",
       "text_sha256": "c2c383e24e883d862803bee0c2cdc2ff57d4456822a731f1378c8ff8649ca230"
     },
@@ -1739,27 +1694,27 @@
       "text_sha256": "b7ba12b17f4f78ca525e8b675b4c4f086ead9eb6f3a70fb5e7f22c5870862757"
     },
     {
-      "component": "Rust: tauri 2.11.5",
+      "component": "Rust: tauri 2.12.7",
       "source": "https://github.com/tauri-apps/tauri",
-      "text_sha256": "b4bc4255ee876e597822a704889290be415d9abd4fcff15dcfe25889b25d8607"
+      "text_sha256": "2ea6a7bd41479aae12c85810894a6751e9f41bdef09972e366c6c22ae77c7cc4"
     },
     {
-      "component": "Rust: tauri-build 2.6.3",
+      "component": "Rust: tauri-build 2.7.6",
       "source": "https://github.com/tauri-apps/tauri",
-      "text_sha256": "b4bc4255ee876e597822a704889290be415d9abd4fcff15dcfe25889b25d8607"
+      "text_sha256": "2ea6a7bd41479aae12c85810894a6751e9f41bdef09972e366c6c22ae77c7cc4"
     },
     {
-      "component": "Rust: tauri-codegen 2.6.3",
+      "component": "Rust: tauri-codegen 2.7.6",
       "source": "https://github.com/tauri-apps/tauri",
-      "text_sha256": "b4bc4255ee876e597822a704889290be415d9abd4fcff15dcfe25889b25d8607"
+      "text_sha256": "2ea6a7bd41479aae12c85810894a6751e9f41bdef09972e366c6c22ae77c7cc4"
     },
     {
-      "component": "Rust: tauri-macros 2.6.3",
+      "component": "Rust: tauri-macros 2.7.6",
       "source": "https://github.com/tauri-apps/tauri",
-      "text_sha256": "b4bc4255ee876e597822a704889290be415d9abd4fcff15dcfe25889b25d8607"
+      "text_sha256": "2ea6a7bd41479aae12c85810894a6751e9f41bdef09972e366c6c22ae77c7cc4"
     },
     {
-      "component": "Rust: tauri-plugin 2.6.3",
+      "component": "Rust: tauri-plugin 2.7.4",
       "source": "https://github.com/tauri-apps/tauri",
       "text_sha256": "081a7fe7bfa1ea5bda5e05de17030ec5f0b2b099d7d7d85bc44ccda52cf06f33"
     },
@@ -1789,19 +1744,24 @@
       "text_sha256": "f26ea0036b81689befcec4073f9521ed2d7c470a77e51e77be9afb93c9cb017f"
     },
     {
-      "component": "Rust: tauri-plugin-updater 2.12.0",
+      "component": "Rust: tauri-plugin-single-instance 2.5.5",
       "source": "https://github.com/tauri-apps/plugins-workspace",
-      "text_sha256": "23eb5849f05c72b5c5eb695b0e20b5db16b19ef41ad49ebe647d4803cedda7a9"
+      "text_sha256": "67cba5896ed27b1ecb4c8a42f2c6592f9cb1891c4f82d3a519330265a8d8fbc4"
     },
     {
-      "component": "Rust: tauri-runtime 2.11.3",
-      "source": "https://github.com/tauri-apps/tauri",
-      "text_sha256": "b4bc4255ee876e597822a704889290be415d9abd4fcff15dcfe25889b25d8607"
+      "component": "Rust: tauri-plugin-updater 2.14.1",
+      "source": "https://github.com/tauri-apps/plugins-workspace",
+      "text_sha256": "f26ea0036b81689befcec4073f9521ed2d7c470a77e51e77be9afb93c9cb017f"
     },
     {
-      "component": "Rust: tauri-runtime-wry 2.11.4",
+      "component": "Rust: tauri-runtime 2.12.4",
       "source": "https://github.com/tauri-apps/tauri",
-      "text_sha256": "b4bc4255ee876e597822a704889290be415d9abd4fcff15dcfe25889b25d8607"
+      "text_sha256": "2ea6a7bd41479aae12c85810894a6751e9f41bdef09972e366c6c22ae77c7cc4"
+    },
+    {
+      "component": "Rust: tauri-runtime-wry 2.12.5",
+      "source": "https://github.com/tauri-apps/tauri",
+      "text_sha256": "2ea6a7bd41479aae12c85810894a6751e9f41bdef09972e366c6c22ae77c7cc4"
     },
     {
       "component": "Rust: tauri-specta 2.0.0-rc.25",
@@ -1814,9 +1774,9 @@
       "text_sha256": "de4cb18535019519e4ce53a3c328d0820196b48e2a7138560bf37a295c76dce8"
     },
     {
-      "component": "Rust: tauri-utils 2.9.3",
+      "component": "Rust: tauri-utils 2.10.4",
       "source": "https://github.com/tauri-apps/tauri",
-      "text_sha256": "b4bc4255ee876e597822a704889290be415d9abd4fcff15dcfe25889b25d8607"
+      "text_sha256": "2ea6a7bd41479aae12c85810894a6751e9f41bdef09972e366c6c22ae77c7cc4"
     },
     {
       "component": "Rust: tauri-winres 0.3.6",
@@ -1874,16 +1834,6 @@
       "text_sha256": "8005e8868000a5c03383801a27f8e399e53907e02628e532bedcaf33eac66261"
     },
     {
-      "component": "Rust: tinyvec 1.13.2",
-      "source": "https://github.com/Lokathor/tinyvec",
-      "text_sha256": "d91a071fb20a6effb146e30a8c5feb36927edaa1471642b4bcea3ea100611042"
-    },
-    {
-      "component": "Rust: tinyvec_macros 0.1.1",
-      "source": "https://github.com/Soveu/tinyvec_macros",
-      "text_sha256": "84457871a2a4c6088daff0fbb2805fc3ae94c254e236a8ed2d97c2c428f1a67d"
-    },
-    {
       "component": "Rust: tokio 1.53.1",
       "source": "https://github.com/tokio-rs/tokio",
       "text_sha256": "d4da42386355946d60198448d35074726506de9479763b8d4750ab68e0db728f"
@@ -1896,7 +1846,7 @@
     {
       "component": "Rust: tokio-rustls 0.26.5",
       "source": "https://github.com/rustls/tokio-rustls",
-      "text_sha256": "f71f87ecc2148c3a077e9ad6f47e80c11e448b2073f15e8d4192bc0d2f715d0e"
+      "text_sha256": "6e01147491142278679afc7163784bbf773d62a3d630366456652ff398316a4c"
     },
     {
       "component": "Rust: tokio-stream 0.1.19",
@@ -1911,32 +1861,37 @@
     {
       "component": "Rust: toml 0.9.12+spec-1.1.0",
       "source": "https://github.com/toml-rs/toml",
-      "text_sha256": "7bffb71106be5b52471ad11d1fa67998b5ffc4ed805ef3af6726592a5abda6ff"
+      "text_sha256": "6817d161a9ecc2e0d79115453fcb7f244b81ba370e240255d75c80f8044a47a4"
     },
     {
       "component": "Rust: toml 1.1.5+spec-1.1.0",
       "source": "https://github.com/toml-rs/toml",
-      "text_sha256": "7bffb71106be5b52471ad11d1fa67998b5ffc4ed805ef3af6726592a5abda6ff"
+      "text_sha256": "6817d161a9ecc2e0d79115453fcb7f244b81ba370e240255d75c80f8044a47a4"
     },
     {
       "component": "Rust: toml_datetime 0.7.5+spec-1.1.0",
       "source": "https://github.com/toml-rs/toml",
-      "text_sha256": "7bffb71106be5b52471ad11d1fa67998b5ffc4ed805ef3af6726592a5abda6ff"
+      "text_sha256": "6817d161a9ecc2e0d79115453fcb7f244b81ba370e240255d75c80f8044a47a4"
     },
     {
       "component": "Rust: toml_datetime 1.1.1+spec-1.1.0",
       "source": "https://github.com/toml-rs/toml",
-      "text_sha256": "7bffb71106be5b52471ad11d1fa67998b5ffc4ed805ef3af6726592a5abda6ff"
+      "text_sha256": "6817d161a9ecc2e0d79115453fcb7f244b81ba370e240255d75c80f8044a47a4"
+    },
+    {
+      "component": "Rust: toml_edit 0.25.11+spec-1.1.0",
+      "source": "https://github.com/toml-rs/toml",
+      "text_sha256": "6817d161a9ecc2e0d79115453fcb7f244b81ba370e240255d75c80f8044a47a4"
     },
     {
       "component": "Rust: toml_parser 1.1.3+spec-1.1.0",
       "source": "https://github.com/toml-rs/toml",
-      "text_sha256": "7bffb71106be5b52471ad11d1fa67998b5ffc4ed805ef3af6726592a5abda6ff"
+      "text_sha256": "6817d161a9ecc2e0d79115453fcb7f244b81ba370e240255d75c80f8044a47a4"
     },
     {
       "component": "Rust: toml_writer 1.1.2+spec-1.1.0",
       "source": "https://github.com/toml-rs/toml",
-      "text_sha256": "7bffb71106be5b52471ad11d1fa67998b5ffc4ed805ef3af6726592a5abda6ff"
+      "text_sha256": "6817d161a9ecc2e0d79115453fcb7f244b81ba370e240255d75c80f8044a47a4"
     },
     {
       "component": "Rust: tower 0.5.3",
@@ -1974,14 +1929,19 @@
       "text_sha256": "233f052ca8bc0c70e9aec648b6d404b1020686a5bf24d77da4584481f59214fe"
     },
     {
-      "component": "Rust: tray-icon 0.24.2",
+      "component": "Rust: tray-icon 0.25.1",
       "source": "https://github.com/tauri-apps/tray-icon",
-      "text_sha256": "f10c36bad34b3fa785901a3508790ff27818b185a482dab40a0ad31bd76b47d4"
+      "text_sha256": "e82ad16d86a03baf81dcda62846e03f73a60a33227aa88e6d59f3ada37bcc2dd"
     },
     {
       "component": "Rust: try-lock 0.2.5",
       "source": "https://github.com/seanmonstar/try-lock",
       "text_sha256": "87734eb24201af048442cf9634c936ecddc2e81912687f6c1887a021abe188e7"
+    },
+    {
+      "component": "Rust: typed-path 0.13.0",
+      "source": "https://github.com/chipsenkbeil/typed-path",
+      "text_sha256": "b528bda40caa642b0b938c388945bb01b8da7834f1ba7f48e355967a26d9ef16"
     },
     {
       "component": "Rust: typeid 1.0.3",
@@ -1991,32 +1951,7 @@
     {
       "component": "Rust: typenum 1.20.1",
       "source": "https://github.com/paholg/typenum",
-      "text_sha256": "9c56d8e105526bfd4adb9343cdc037f914d917b88af3393711a9883a1a76b4d6"
-    },
-    {
-      "component": "Rust: unic-char-property 0.9.0",
-      "source": "https://github.com/open-i18n/rust-unic/",
-      "text_sha256": "1dfaeeb8ae78e11ddf7fdcaab013d074cafbda2a6ddcd0e62d6b5d58481d3141"
-    },
-    {
-      "component": "Rust: unic-char-range 0.9.0",
-      "source": "https://github.com/open-i18n/rust-unic/",
-      "text_sha256": "1dfaeeb8ae78e11ddf7fdcaab013d074cafbda2a6ddcd0e62d6b5d58481d3141"
-    },
-    {
-      "component": "Rust: unic-common 0.9.0",
-      "source": "https://github.com/open-i18n/rust-unic/",
-      "text_sha256": "1dfaeeb8ae78e11ddf7fdcaab013d074cafbda2a6ddcd0e62d6b5d58481d3141"
-    },
-    {
-      "component": "Rust: unic-ucd-ident 0.9.0",
-      "source": "https://github.com/open-i18n/rust-unic/",
-      "text_sha256": "1dfaeeb8ae78e11ddf7fdcaab013d074cafbda2a6ddcd0e62d6b5d58481d3141"
-    },
-    {
-      "component": "Rust: unic-ucd-version 0.9.0",
-      "source": "https://github.com/open-i18n/rust-unic/",
-      "text_sha256": "1dfaeeb8ae78e11ddf7fdcaab013d074cafbda2a6ddcd0e62d6b5d58481d3141"
+      "text_sha256": "c75fdb632bab791f31d8ffc08c425140ea8e5a523a8d2147dca46dd513cddef6"
     },
     {
       "component": "Rust: unicase 2.9.0",
@@ -2054,7 +1989,7 @@
       "text_sha256": "7dddd71bc0076bb65421dce5e81b652fc37c53e8d48efbaddfac4dd609b870fc"
     },
     {
-      "component": "Rust: urlpattern 0.3.0",
+      "component": "Rust: urlpattern 0.6.0",
       "source": "https://github.com/denoland/rust-urlpattern",
       "text_sha256": "087f29f5bbf276ae6d0aba1373221bd6a8d36ec644ae7751529aa28a36ada897"
     },
@@ -2084,6 +2019,16 @@
       "text_sha256": "dcb84782118973f1a9a9dce2879e9b03bab0124e5696639615acc961221ee5b1"
     },
     {
+      "component": "Rust: vswhom 0.1.0",
+      "source": "https://github.com/nabijaczleweli/vswhom.rs",
+      "text_sha256": "c8df1ee5fb88858b32192d0074171e9cdc1353f7398e28673a1851ba5b92641a"
+    },
+    {
+      "component": "Rust: vswhom-sys 0.1.3",
+      "source": "https://github.com/nabijaczleweli/vswhom-sys.rs",
+      "text_sha256": "84fa4f63e3074bf4b4e7240ab29ead31d7362e66a895d77d3e1fa4cbdc69ee0e"
+    },
+    {
       "component": "Rust: walkdir 2.5.0",
       "source": "https://github.com/BurntSushi/walkdir",
       "text_sha256": "0ed928a849e410c25079dfb742d47ffd4f69d65323526ed8fd13713b7ee9ef86"
@@ -2094,24 +2039,224 @@
       "text_sha256": "b19add5cf86bd33bca13abe540b3083b68f45c26877467c06ab36b42869a4719"
     },
     {
+      "component": "Rust: web-time 1.1.0",
+      "source": "https://github.com/daxpedda/web-time",
+      "text_sha256": "c3f59b1aaa59f80ee286be8728e562965c37f1c81d5c7b15036f91fde8d51b46"
+    },
+    {
       "component": "Rust: web_atoms 0.2.6",
       "source": "https://github.com/servo/html5ever",
       "text_sha256": "4ea41c3ef6a69dda48ec7978d2796136ee237c0be8cf7edf16fc07a75fb5fa8e"
     },
     {
-      "component": "Rust: window-vibrancy 0.6.0",
+      "component": "Rust: webview2-com 0.39.1",
+      "source": "https://github.com/wravery/webview2-rs",
+      "text_sha256": "00825b9e1a2c1d87799d3d83deb9e796fb3ca65aad2d015333666ae4aec9970a"
+    },
+    {
+      "component": "Rust: webview2-com-macros 0.8.1",
+      "source": "https://github.com/wravery/webview2-rs",
+      "text_sha256": "00825b9e1a2c1d87799d3d83deb9e796fb3ca65aad2d015333666ae4aec9970a"
+    },
+    {
+      "component": "Rust: webview2-com-sys 0.39.1",
+      "source": "https://github.com/wravery/webview2-rs",
+      "text_sha256": "00825b9e1a2c1d87799d3d83deb9e796fb3ca65aad2d015333666ae4aec9970a"
+    },
+    {
+      "component": "Rust: winapi 0.3.9",
+      "source": "https://github.com/retep998/winapi-rs",
+      "text_sha256": "79de8e0448179a2e8a96efc03f25e806fc274333e9dfd2414a9edc4e4b80e635"
+    },
+    {
+      "component": "Rust: winapi-util 0.1.11",
+      "source": "https://github.com/BurntSushi/winapi-util",
+      "text_sha256": "bf14f8890898d3e86ef764bd83a43d89747d6ada7d95831d27b3da80fbb57a2d"
+    },
+    {
+      "component": "Rust: window-vibrancy 0.8.1",
       "source": "https://github.com/tauri-apps/tauri-plugin-vibrancy",
       "text_sha256": "0d21ef3e742bf043a49a5e08414beeb22c0d0b9a217bc3673aa5dfc0b2fb715b"
     },
     {
+      "component": "Rust: windows 0.54.0",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "8298c6e464fbe6a55bd08889d9d2796ffd01884a664f20eaf23b007afbee2b97"
+    },
+    {
+      "component": "Rust: windows 0.61.3",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "8298c6e464fbe6a55bd08889d9d2796ffd01884a664f20eaf23b007afbee2b97"
+    },
+    {
+      "component": "Rust: windows 0.62.2",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows-collections 0.2.0",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows-collections 0.3.2",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows-core 0.54.0",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "8298c6e464fbe6a55bd08889d9d2796ffd01884a664f20eaf23b007afbee2b97"
+    },
+    {
+      "component": "Rust: windows-core 0.61.2",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "8298c6e464fbe6a55bd08889d9d2796ffd01884a664f20eaf23b007afbee2b97"
+    },
+    {
+      "component": "Rust: windows-core 0.62.2",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows-future 0.2.1",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows-future 0.3.2",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows-implement 0.60.2",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows-interface 0.59.3",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows-link 0.1.3",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "8298c6e464fbe6a55bd08889d9d2796ffd01884a664f20eaf23b007afbee2b97"
+    },
+    {
+      "component": "Rust: windows-link 0.2.1",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows-numerics 0.2.0",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows-numerics 0.3.1",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows-registry 0.6.1",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows-result 0.1.2",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "8298c6e464fbe6a55bd08889d9d2796ffd01884a664f20eaf23b007afbee2b97"
+    },
+    {
+      "component": "Rust: windows-result 0.3.4",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "8298c6e464fbe6a55bd08889d9d2796ffd01884a664f20eaf23b007afbee2b97"
+    },
+    {
+      "component": "Rust: windows-result 0.4.1",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows-strings 0.4.2",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "8298c6e464fbe6a55bd08889d9d2796ffd01884a664f20eaf23b007afbee2b97"
+    },
+    {
+      "component": "Rust: windows-strings 0.5.1",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows-sys 0.59.0",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "8298c6e464fbe6a55bd08889d9d2796ffd01884a664f20eaf23b007afbee2b97"
+    },
+    {
+      "component": "Rust: windows-sys 0.60.2",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "8298c6e464fbe6a55bd08889d9d2796ffd01884a664f20eaf23b007afbee2b97"
+    },
+    {
+      "component": "Rust: windows-sys 0.61.2",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows-targets 0.52.6",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "8298c6e464fbe6a55bd08889d9d2796ffd01884a664f20eaf23b007afbee2b97"
+    },
+    {
+      "component": "Rust: windows-targets 0.53.5",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows-threading 0.1.0",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "8298c6e464fbe6a55bd08889d9d2796ffd01884a664f20eaf23b007afbee2b97"
+    },
+    {
+      "component": "Rust: windows-threading 0.2.1",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows-version 0.1.7",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
+      "component": "Rust: windows_x86_64_msvc 0.52.6",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "8298c6e464fbe6a55bd08889d9d2796ffd01884a664f20eaf23b007afbee2b97"
+    },
+    {
+      "component": "Rust: windows_x86_64_msvc 0.53.1",
+      "source": "https://github.com/microsoft/windows-rs",
+      "text_sha256": "2e18a9a4e8631d9b271ec1d6d0f91e7b3ddeb03ac1f7f8c7db22d99e0066a3c5"
+    },
+    {
       "component": "Rust: winnow 0.7.15",
       "source": "https://github.com/winnow-rs/winnow",
-      "text_sha256": "0e74ff2c1e232e6b88c2dbf8c1cbd905bc51a64e0f97cc8788946a623f21c7bb"
+      "text_sha256": "d324ddd2fd415f1d3a9ecdc44fe18865876f505fed935ad602a317c05f861b08"
     },
     {
       "component": "Rust: winnow 1.0.4",
       "source": "https://github.com/winnow-rs/winnow",
-      "text_sha256": "0e74ff2c1e232e6b88c2dbf8c1cbd905bc51a64e0f97cc8788946a623f21c7bb"
+      "text_sha256": "d324ddd2fd415f1d3a9ecdc44fe18865876f505fed935ad602a317c05f861b08"
+    },
+    {
+      "component": "Rust: winreg 0.10.1",
+      "source": "https://github.com/gentoo90/winreg-rs",
+      "text_sha256": "6daf031e156732689ccff4219185bd89847984128820c1ccea9ed77070c523db"
+    },
+    {
+      "component": "Rust: winreg 0.55.0",
+      "source": "https://github.com/gentoo90/winreg-rs",
+      "text_sha256": "6daf031e156732689ccff4219185bd89847984128820c1ccea9ed77070c523db"
     },
     {
       "component": "Rust: writeable 0.6.4",
@@ -2119,7 +2264,7 @@
       "text_sha256": "8005e8868000a5c03383801a27f8e399e53907e02628e532bedcaf33eac66261"
     },
     {
-      "component": "Rust: wry 0.55.1",
+      "component": "Rust: wry 0.57.3",
       "source": "https://github.com/tauri-apps/wry",
       "text_sha256": "ffb738b1a0285e325163c959d10fb36e6aa85f9bc2c5114dde8e98d646558cdf"
     },
@@ -2141,7 +2286,7 @@
     {
       "component": "Rust: zerocopy 0.8.57",
       "source": "https://github.com/google/zerocopy",
-      "text_sha256": "9d01e3686705eaaaf1ad301569728a83d8830aa5b24d8b3663806ee097852c4b"
+      "text_sha256": "2cde6da5e669ab0203b9891c9e4f43fd8232fe491c6313408096a578ce87e492"
     },
     {
       "component": "Rust: zerofrom 0.1.8",
@@ -2159,6 +2304,11 @@
       "text_sha256": "bbce502b1f6c8fd975dd0ab2c0c6ace40b07793066800e5e3dd3bd6319481b2d"
     },
     {
+      "component": "Rust: zeroize_derive 1.5.0",
+      "source": "https://github.com/RustCrypto/utils",
+      "text_sha256": "bcc27a6a88891e81207ce7fcbccbba6b25111f2508fee9484d0e1a9a8d84ae55"
+    },
+    {
       "component": "Rust: zerotrie 0.2.5",
       "source": "https://github.com/unicode-org/icu4x",
       "text_sha256": "8005e8868000a5c03383801a27f8e399e53907e02628e532bedcaf33eac66261"
@@ -2174,9 +2324,9 @@
       "text_sha256": "0994667317be2777f943c2f4bd269ce132c979f1c29519167e65ed6a479b92a9"
     },
     {
-      "component": "Rust: zlib-rs 0.6.7",
-      "source": "https://github.com/trifectatechfoundation/zlib-rs",
-      "text_sha256": "4ba1c7e1f978df0f3d1399abaa62731f4e4e8692015c649f0b05e03b8713cf90"
+      "component": "Rust: zip 9.7.3",
+      "source": "https://github.com/zip-rs/zip2",
+      "text_sha256": "731895ca129dd78738f56107f1a3a82a068363ac80ef0ee4d7476abcbada3f31"
     },
     {
       "component": "Rust: zmij 1.0.23",
@@ -2186,7 +2336,7 @@
     {
       "component": "Rust: zune-core 0.5.3",
       "source": "https://github.com/etemesi254/zune-image",
-      "text_sha256": "a8323b31e0b5fefa6ee5596e2d991b339a347e79b6b47f5c0c06e131d561c5f7"
+      "text_sha256": "65ad2a7f8c44dc771bb50e25fd576fc22acd83b062711f0194de4091e46394a7"
     },
     {
       "component": "Rust: zune-jpeg 0.5.15",
@@ -2209,24 +2359,24 @@
       "text_sha256": "40c0cd30ecc620ef0a4a76c14bc02be728dfb6b56e699959a0ef5811b1ef948f"
     },
     {
+      "component": "Frontend: @internationalized/date 3.12.4",
+      "source": "https://www.npmjs.com/package/@internationalized/date/v/3.12.4",
+      "text_sha256": "820603f2b81d7321804f174d7c64b63e2f1c8a496b2214adca7ef860cdd9938d"
+    },
+    {
       "component": "Frontend: @lucide/svelte 1.45.0",
       "source": "https://www.npmjs.com/package/@lucide/svelte/v/1.45.0",
       "text_sha256": "89419663a0ee9f88deb5cbb6a93d0a7fd47e0cc7041737db8236665caa85a6ae"
     },
     {
-      "component": "Frontend: @sveltejs/kit 2.70.3",
-      "source": "https://www.npmjs.com/package/@sveltejs/kit/v/2.70.3",
+      "component": "Frontend: @sveltejs/kit 3.4.0",
+      "source": "https://www.npmjs.com/package/@sveltejs/kit/v/3.4.0",
       "text_sha256": "df594ceaa8abb7d174460b4a137e6fb2e59e0408f806cad6b87d280c94bf941e"
     },
     {
-      "component": "Frontend: @tauri-apps/api 2.11.1",
-      "source": "https://www.npmjs.com/package/@tauri-apps/api/v/2.11.1",
-      "text_sha256": "b16c29cf1056e8fe5f6f48de16807588bf044ce38826d0bfb7a914080dacfaf3"
-    },
-    {
-      "component": "Frontend: @tauri-apps/api 2.12.0",
-      "source": "https://www.npmjs.com/package/@tauri-apps/api/v/2.12.0",
-      "text_sha256": "db27abe39a4526692fcf6ebbd070f3ca078bc0117c5d0f35e27cdc2f54866280"
+      "component": "Frontend: @tauri-apps/api 2.12.5",
+      "source": "https://www.npmjs.com/package/@tauri-apps/api/v/2.12.5",
+      "text_sha256": "d8ce67cd52c16436e8a260c9be05267f7b89b254a83a9ae385c989ff47b34172"
     },
     {
       "component": "Frontend: @tauri-apps/plugin-autostart 2.5.1",
@@ -2247,6 +2397,11 @@
       "component": "Frontend: clsx 2.1.1",
       "source": "https://www.npmjs.com/package/clsx/v/2.1.1",
       "text_sha256": "567ab6ee292b11250a3502a90f5dd395b247847d1c1e3dc4bd258d03d5c69455"
+    },
+    {
+      "component": "Frontend: devalue 5.9.4",
+      "source": "https://www.npmjs.com/package/devalue/v/5.9.4",
+      "text_sha256": "c61d43060a0069ea283d5fce231b352b8546eeb30104ca526f72e104ca046eb6"
     },
     {
       "component": "Frontend: inline-style-parser 0.2.7",
@@ -2279,8 +2434,8 @@
       "text_sha256": "6e5e8101e86666aedb5d25ed0333aff7a6e014695a1ccadef93ed2351455693a"
     },
     {
-      "component": "Frontend: svelte 5.57.0",
-      "source": "https://www.npmjs.com/package/svelte/v/5.57.0",
+      "component": "Frontend: svelte 5.58.0",
+      "source": "https://www.npmjs.com/package/svelte/v/5.58.0",
       "text_sha256": "d2931d67784991f50291919eec3bc1265f8a9b15636b4d5caa74922469b0c6a8"
     },
     {
@@ -2429,6 +2584,16 @@
       "text_sha256": "74f66d81af6b689add6460a1d465f41f174f87092d18cda4d269eb7b0a356cd6"
     },
     {
+      "component": "Native: webview2-com-sys 0.39.1 / WebView2 SDK 1.0.3800.47 LICENSE.txt",
+      "source": "https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47",
+      "text_sha256": "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55"
+    },
+    {
+      "component": "Native: webview2-com-sys 0.39.1 / WebView2 SDK 1.0.3800.47 NOTICE.txt",
+      "source": "https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47",
+      "text_sha256": "ee9973a1c8ac4f0a7946197ebc458ed5fe3218f8b16707994599ca33be770de7"
+    },
+    {
       "component": "Lucide and Feather icons",
       "source": "src-tauri/icons/menu/LUCIDE-LICENSE",
       "text_sha256": "ee35498e6684b30c9efaae009415884772f4450b3f6a3ae49103cd550a2c8ceb"
@@ -2441,7 +2606,7 @@
     {
       "component": "Sora font",
       "source": "static/fonts/Sora-OFL.txt",
-      "text_sha256": "e431942339ec2b8d1040c3651f3a39644518a4e0b63b91bf3cc5a94881bb4193"
+      "text_sha256": "9d26a114117b5592cebff12dbaadced7f92519a89274dab33fc5a01ebcb134da"
     },
     {
       "component": "Copied dropdown-menu UI",

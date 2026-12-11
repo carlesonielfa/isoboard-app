@@ -12,8 +12,15 @@ isoboard has two configuration layers. The runtime layer is a user-editable `con
 
 ### Location
 
+Release builds read `config.toml` from the Tauri app config directory for the `app.isoboard` identifier.
+
 <!-- os:macos -->
-Release builds read `~/Library/Application Support/app.isoboard/config.toml`. Debug builds read `ISOBOARD_CONFIG_PATH` when it is set and `.dev/config.toml` otherwise. See [Development setup](../setup/). Data that is not configuration sits in files beside it, such as `history.sqlite3`, `licensing.json`, and the `models/` folder.
+- On macOS: `~/Library/Application Support/app.isoboard/config.toml`.
+
+<!-- os:windows -->
+- On Windows: `%APPDATA%\app.isoboard\config.toml`. The disposable models.dev catalog cache sits in `%LOCALAPPDATA%\app.isoboard\`.
+
+Debug builds read `ISOBOARD_CONFIG_PATH` when it is set and `.dev/config.toml` otherwise. See [Development setup](../setup/). Data that is not configuration sits in files beside it, such as `history.sqlite3`, `licensing.json`, and the `models/` folder. On Windows, a `tray-notice-shown` marker records that the one-time system tray notification was sent.
 
 ### Schema version policy
 

@@ -174,6 +174,12 @@ fn with_current_overlay<R: Runtime>(
 }
 
 /// Hides the overlay and forgets the capture it was showing.
+pub(crate) fn setup<R: Runtime>(app: &AppHandle<R>) {
+    if let Some(overlay) = app.get_webview_window(WINDOW_LABEL) {
+        crate::window_presentation::prepare_overlay_window(&overlay);
+    }
+}
+
 pub(crate) fn hide<R: Runtime>(app: &AppHandle<R>) {
     let state = app.state::<CaptureOverlay>();
     let generation = {

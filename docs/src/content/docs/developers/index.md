@@ -6,10 +6,10 @@ sidebar:
   order: 1
 ---
 
-isoboard is a Tauri 2 desktop app with a Rust backend, a Svelte 5 and TypeScript frontend, and an embedded llama.cpp runtime for local models. It captures a screenshot, converts it to HTML with a local model or an AI provider, and puts the result on the clipboard as rich content. It runs on macOS 14 or later today. These pages cover how the code is organized and how to change it.
+isoboard is a Tauri 2 desktop app with a Rust backend, a Svelte 5 and TypeScript frontend, and an embedded llama.cpp runtime for local models. It captures a screenshot, converts it to HTML with a local model or an AI provider, and puts the result on the clipboard as rich content. It runs on macOS 14 or later and on Windows 10 and 11 (x64). These pages cover how the code is organized and how to change it.
 
-<!-- os:macos -->
-Windows and Linux are planned. Shared orchestration, validation, and event sequencing stay independent of operating-system APIs, and platform behavior sits behind narrow interfaces. Today the capture, window, permission, notification, and Keychain adapters are implemented for macOS only. The clipboard writer shares the same boundary, but its Windows and Linux behavior is not validated.
+Linux is planned. Shared orchestration, validation, and event sequencing stay independent of operating-system APIs, and platform behavior sits behind narrow interfaces. The capture, window presentation, permission, notification, secret store, and tray adapters exist for macOS and Windows. On Windows, capture opens the Snipping Tool region picker, the settings window draws its own controls without a system frame, notifications are toasts registered under an AppUserModelID, secrets go to Windows Credential Manager through the `keyring` crate, and the tray icon follows the taskbar theme. The clipboard writer shares the same boundary, but its Windows and Linux behavior is not validated.
+<!-- TODO(windows): the owner should confirm whether the clipboard writer is now validated on Windows before this sentence changes. -->
 
 ## Tech stack
 

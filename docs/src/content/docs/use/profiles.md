@@ -35,7 +35,7 @@ The active Profile is the one the **Capture** button, the default capture shortc
 - Select a Profile in the **Profiles** tab. This also makes it the active Profile.
 - Open the dropdown on the **Capture** button and choose a Profile under **Capture with profile...**. This changes the active Profile without starting a capture.
 
-To run one capture with a different Profile without switching, choose it under **Capture with profile** in the [menu bar menu](../menu-bar/), or assign it its own shortcut. See [capture part of your screen](../capture/).
+To run one capture with a different Profile without switching, choose it under **Capture with profile** in the [menu bar or system tray menu](../menu-bar/), or assign it its own shortcut. See [capture part of your screen](../capture/).
 
 ## What do Tables, Colors and Images do?
 
@@ -104,7 +104,7 @@ Yes. Each Profile chooses its own model. One can use isOCR and another an AI pro
 
 **What does "A new version is available" mean?**
 
-A newer model replaces the one this Profile uses. The **Profiles** tab and the Profile show a **!** until you choose. Click the **!** to go to the update button, then choose it to see what changes. **Update** moves the Profile to the new model. **Keep both** also saves a copy of the Profile that stays on the current model. **Not now** changes nothing. A local model downloads first, and captures keep using the current model until the download finishes. When no Profile uses the old local model any more, isoboard removes it from your Mac.
+A newer model replaces the one this Profile uses. The **Profiles** tab and the Profile show a **!** until you choose. Click the **!** to go to the update button, then choose it to see what changes. **Update** moves the Profile to the new model. **Keep both** also saves a copy of the Profile that stays on the current model. **Not now** changes nothing. A local model downloads first, and captures keep using the current model until the download finishes. When no Profile uses the old local model any more, isoboard removes it from your device.
 
 **Where are Profiles stored?**
 

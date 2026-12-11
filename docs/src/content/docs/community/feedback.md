@@ -20,14 +20,14 @@ You need a free GitHub account to open an issue or vote.
 
 ## How are features prioritized?
 
-Requests with more 👍 reactions and more people describing the same need move up. Support for Windows and Linux, for example, is prioritized by demand, so vote on those issues if you want isoboard on another platform.
+Requests with more 👍 reactions and more people describing the same need move up. Support for Linux, for example, is prioritized by demand, so vote on that issue if you want isoboard on Linux.
 
 A request is not a promise that it will be built, but every request is read.
 
 ## How do I report a bug?
 
 1. [Search the open issues](https://github.com/carlesonielfa/isoboard-app/issues?q=is%3Aissue%20is%3Aopen%20label%3Abug) for the same problem.
-2. If you find it, add a 👍 reaction and any details that differ, such as your macOS version or the model you use.
+2. If you find it, add a 👍 reaction and any details that differ, such as your macOS or Windows version or the model you use.
 3. Otherwise, [open a bug report](https://github.com/carlesonielfa/isoboard-app/issues/new?template=bug_report.yml) with your isoboard version, what you did, what you expected and what happened.
 
 Check [troubleshooting](../../troubleshooting/capture-and-permissions/) first. Many capture, shortcut and provider problems have a quick fix there.

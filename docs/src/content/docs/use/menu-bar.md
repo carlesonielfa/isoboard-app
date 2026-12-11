@@ -1,26 +1,29 @@
 ---
-title: Use isoboard from the menu bar
-description: The isoboard menu bar icon shows capture status and opens a menu to capture a region, open the window, copy recent results or quit. Learn each item.
+title: Use isoboard from the menu bar or system tray
+description: The isoboard icon in the macOS menu bar or the Windows system tray shows capture status and opens a menu to capture a region, open the window, copy recent results or quit.
 sidebar:
-  label: Menu bar
+  label: Menu bar and tray
   order: 7
 ---
 
-<!-- os:macos: the menu bar is a macOS feature. Windows and Linux will use the system tray, and this page needs a sibling section. -->
-
-isoboard lives in the macOS menu bar. Click its icon to open the settings window. Open its menu to start a capture, copy one of your five most recent results or quit. The icon animates while isoboard processes a capture, and its tooltip and status row show what is happening.
+isoboard lives in the menu bar on macOS and in the system tray on Windows. Click its icon to open the settings window. Open its menu to start a capture, copy one of your five most recent results or quit. The icon animates while isoboard processes a capture, and its tooltip and status row show what is happening.
 
 ## How do I open the isoboard menu?
 
-<!-- os:macos -->
 - Click the isoboard icon to open and focus the isoboard window.
 - Right-click the icon to open the menu.
 
-The window shortcut, **⌘ Cmd** + **⌥ Option** + **Z** by default, also opens and focuses the window. Closing the window hides it and keeps isoboard running. To quit, use **Quit isoboard** in the menu.
+The window shortcut also opens and focuses the window. It is **⌘ Cmd** + **⌥ Option** + **Z** on macOS and **Ctrl** + **Alt** + **Z** on Windows by default. Closing the window hides it and keeps isoboard running. To quit, use **Quit isoboard** in the menu.
 
+<!-- os:windows -->
+On Windows, the icon sits in the system tray at the right end of the taskbar. It is white on a dark taskbar and black on a light one, and it follows when you change the taskbar theme. Windows may keep it under the **^** arrow with the hidden icons. Drag it from there onto the taskbar to keep it in view. While the settings window is open, it also has a button on the taskbar.
+
+<!-- os:macos -->
 ![The isoboard menu bar menu showing the Copied to clipboard status row, Capture region, Capture with profile, Open isoboard, History and Quit isoboard.](../../../assets/screenshots/menu-bar.png)
 
 ## What does each menu item do?
+
+The menu has the same items on macOS and Windows.
 
 | Item | What it does |
 |---|---|
@@ -49,7 +52,7 @@ The status row and the icon's tooltip use the same words:
 | Processing image | The model is working |
 | Copied to clipboard | The result is ready to paste |
 | Capture cancelled | You cancelled the capture |
-| Screen access needed | Screen Recording permission is missing. See [permissions](../../getting-started/permissions/). |
+| Screen access needed | Screen Recording permission is missing. This happens only on macOS. See [permissions](../../getting-started/permissions/). |
 | Provider failed | The AI provider returned an error. See [fix AI provider errors](../../troubleshooting/provider-errors/). |
 | Clipboard failed | isoboard could not write to the clipboard |
 | Capture failed | Another capture error. Open **History** for the message. |
@@ -58,7 +61,7 @@ The icon animates while a capture is processing and stays plain otherwise. Click
 
 ## How do I start isoboard automatically?
 
-Turn on **Launch at login** in the **Settings** tab → **General**. isoboard then starts in the menu bar with its window hidden. See [grant macOS permissions](../../getting-started/permissions/#launch-at-login-on-macos).
+Turn on **Launch at login** in the **Settings** tab → **General**. isoboard then starts in the menu bar or system tray with its window hidden. See launch at login on [macOS](../../getting-started/permissions/#launch-at-login-on-macos) or [Windows](../../getting-started/permissions/#launch-at-login-on-windows).
 
 ## Frequently asked questions
 
@@ -68,10 +71,23 @@ A capture is running, or setup is incomplete. Check the footer in the isoboard w
 
 **I closed the window. Is isoboard still running?**
 
-Yes. Closing the window hides it. The menu bar icon stays, and your shortcuts keep working. Choose **Quit isoboard** to stop it.
+Yes. Closing the window hides it. The menu bar or system tray icon stays, and your shortcuts keep working. Choose **Quit isoboard** to stop it.
+
+<!-- os:windows -->
+On Windows, the first time you close the window, a notification says that isoboard is still running and that you can open it again from its icon in the system tray. It appears once, and only if notifications are allowed.
+
+**What happens if I open isoboard again on Windows while it is running?**
+
+<!-- os:windows -->
+The settings window of the running isoboard opens. Windows does not start a second copy.
+
+**I cannot find the isoboard icon on Windows.**
+
+<!-- os:windows -->
+Select the **^** arrow near the clock to show hidden icons. Drag the isoboard icon onto the taskbar to keep it there. If isoboard is not running, open it from the **Start** menu.
 
 ## Related
 
 - [Capture part of your screen](../capture/)
 - [History](../history/)
-- [Grant macOS permissions](../../getting-started/permissions/)
+- [Grant permissions](../../getting-started/permissions/)

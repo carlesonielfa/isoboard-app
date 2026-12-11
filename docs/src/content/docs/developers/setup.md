@@ -21,6 +21,24 @@ Desktop development works on macOS 14 or later only. The bundle targets macOS 14
 | CMake | Builds the embedded llama.cpp runtime. Install it with `brew install cmake` |
 | A stable code-signing certificate | Optional but recommended. See [Signing and permissions](#signing-and-permissions-on-macos) |
 
+<!-- os:windows -->
+### Windows
+
+Windows support is in development. The dev build runs on Windows 10 and 11 with local inference on the CPU. Install the toolchain with winget:
+
+```powershell
+winget install Microsoft.VisualStudio.2022.BuildTools --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.Windows11SDK.26100 --includeRecommended"
+winget install Rustlang.Rustup Oven-sh.Bun Kitware.CMake LLVM.LLVM ezwinports.make
+```
+
+| Tool | Notes |
+|---|---|
+| Visual Studio Build Tools | The MSVC compiler and Windows SDK for Rust and llama.cpp |
+| LLVM | llama.cpp's bindings need `libclang`. Set `LIBCLANG_PATH` to `C:\Program Files\LLVM\bin` |
+| GNU Make | Works from PowerShell or Git Bash. The Makefile runs recipes with the `sh` from Git for Windows. Set `GIT_USR_BIN` if Git is not in `C:/Program Files/Git` |
+
+The repository's `.gitattributes` keeps LF line endings, which Prettier and the binding check require. `.cargo/config.toml` links the MSVC C and C++ runtimes statically, so the app needs no Visual C++ Redistributable. Changing it rebuilds every crate. Run Cargo from the repository root or `src-tauri` so it picks the file up. `make dev` runs the binary directly with the `app.isoboard.dev` identifier and `.dev/config.toml`. Region capture opens the Windows Snipping Tool, and credentials live in Windows Credential Manager.
+
 ## Clone and run
 
 ```bash
@@ -214,6 +232,7 @@ Put downloaded weights under the ignored `.dev/` directory. The [Local models](.
 | `bun run bindings` | Same as `make bindings` |
 | `bun run check:unused` | Report unreachable frontend files with Knip. Review unused exports separately, because a re-export can keep a component reachable |
 | `bun run menu-icons` | Export the tray menu icons to `src-tauri/icons/menu` |
+| `bun run windows-icon` | Draw the Windows app icon, `src-tauri/icons/icon.ico`, from `src-tauri/icons/windows/tile.json` |
 | `bun scripts/render-capture-sounds.mjs` | Render the capture sound cues |
 | `python3 scripts/add-local-model.py --help` | Add a pinned Hugging Face model to the catalog. See [Local models](../local-models/) |
 

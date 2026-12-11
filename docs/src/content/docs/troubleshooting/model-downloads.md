@@ -6,7 +6,7 @@ sidebar:
   order: 3
 ---
 
-isoboard downloads a local model such as isOCR™ from Hugging Face, checks it and stores it on your Mac. Downloads fail mostly because of the network or disk space. A failed or paused download keeps its partial files, so you can resume it. Find the message you see below.
+isoboard downloads a local model such as isOCR™ from Hugging Face, checks it and stores it on your device. Downloads fail mostly because of the network or disk space. A failed or paused download keeps its partial files, so you can resume it. Find the message you see below.
 
 ## Download failed. Check your connection and disk space, then retry.
 
@@ -16,7 +16,7 @@ You see this message under the model after a download stops with an error. A cap
 
 **Fix.**
 
-1. Check that your Mac is online and can reach `huggingface.co`. A VPN, proxy or firewall can block it.
+1. Check that your device is online and can reach `huggingface.co`. A VPN, proxy or firewall can block it.
 2. Make sure you have about 1 GB of free disk space. See [local models](../../models/local-models/) for the requirements.
 3. Select **Retry model download** in the **Profiles** tab, or capture again to retry automatically. The download continues from the partial files.
 
@@ -78,8 +78,8 @@ You see one of these messages when you start, change or remove a model:
 
 You see "Local inference is unavailable in this build." or "Local inference is unavailable."
 
-**Cause.** This build of isoboard does not include the local model runtime, or the Mac is not supported.
-<!-- TODO(fact): Which Macs or builds lack local inference? Confirm user-facing wording. -->
+**Cause.** This build of isoboard does not include the local model runtime, or the device is not supported.
+<!-- TODO(fact): Which devices or builds lack local inference? Confirm user-facing wording. -->
 
 **Fix.** Use an [AI provider](../../models/choose-a-model/) instead, or update isoboard following the [install guide](../../getting-started/install/).
 
@@ -93,9 +93,8 @@ Removal deletes the downloaded and partial files. If the button is unavailable, 
 
 ### Delete model files by hand
 
-If the app cannot remove a model, quit isoboard and delete the model folder in Finder.
+If the app cannot remove a model, quit isoboard and delete the model folder in Finder on macOS or File Explorer on Windows.
 
-<!-- os:macos -->
 Models live in the `models` folder of the isoboard data folder. See [where isoboard stores the model files](../../models/local-models/#where-does-isoboard-store-the-model-files).
 
 ## Related

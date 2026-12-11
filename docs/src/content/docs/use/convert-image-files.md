@@ -7,7 +7,7 @@ sidebar:
   order: 2
 ---
 
-isoboard converts image files the same way it converts screen captures. Choose a PNG or JPEG file, and isoboard runs it through the active Profile and puts the result on your clipboard. Use it for images that are already on your Mac, such as a photographed page or a saved screenshot.
+isoboard converts image files the same way it converts screen captures. Choose a PNG or JPEG file, and isoboard runs it through the active Profile and puts the result on your clipboard. Use it for images that are already on your device, such as a photographed page or a saved screenshot.
 
 ## How do I convert an image file?
 
@@ -15,7 +15,7 @@ isoboard converts image files the same way it converts screen captures. Choose a
 1. Start **Open image**.
 2. In the file picker, select one image file.
 3. isoboard shows **Image selected**, then **Processing capture**, then **Copied to clipboard**.
-4. Paste into another app with **⌘ Cmd** + **V**. See [paste results into other apps](../paste/).
+4. Paste into another app with **⌘ Cmd** + **V** on macOS or **Ctrl** + **V** on Windows. See [paste results into other apps](../paste/).
 
 Dismissing the file picker cancels the action. Nothing changes on your clipboard and no error appears.
 
@@ -41,14 +41,14 @@ Yes. Results from files appear in [History](../history/) like any other result. 
 
 ## Frequently asked questions
 
-**Does an image file leave my Mac?**
+**Does an image file leave my device?**
 
-Only if the active Profile uses an AI provider. With a local model such as isOCR, the file is read and converted on your Mac. See [what leaves your Mac](../../privacy/data/).
+Only if the active Profile uses an AI provider. With a local model such as isOCR, the file is read and converted on your device. See [what leaves your device](../../privacy/data/).
 
 **Does converting a file need Screen Recording permission?**
 
 <!-- TODO(fact): Confirm that Open image works without Screen Recording permission, since the footer reports Setup incomplete when permission is missing. -->
-Screen Recording permission is for capturing your screen. A file you pick yourself is not a screen capture. Check the status in the footer if the action is unavailable.
+On macOS, Screen Recording permission is for capturing your screen. Windows has no such permission. A file you pick yourself is not a screen capture. Check the status in the footer if the action is unavailable.
 
 ## Related
 

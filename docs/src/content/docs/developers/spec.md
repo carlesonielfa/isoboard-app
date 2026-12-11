@@ -43,10 +43,14 @@ manifest with the check, before the update downloads. isoboard never restarts on
 its own and does not install while a capture is in progress. A failed automatic
 check is silent; a failed manual check shows its error in About.
 
-The first release targets macOS 14 or later and runs as a menu bar utility. Keep
-as much code cross-platform as possible for later Windows and Linux releases.
-Isolate native capture, permissions, shortcuts, and clipboard integration behind
-platform interfaces.
+isoboard targets macOS 14 or later on Apple silicon and Windows 10 and 11 on
+x64. It runs as a menu bar utility on macOS and from the system tray on Windows.
+Local inference uses Metal on macOS and the CPU on Windows. Keep as much code
+cross-platform as possible for a later Linux release. Isolate native capture,
+permissions, shortcuts, notifications, secrets, window presentation, and
+clipboard integration behind platform interfaces. On Windows, region capture
+opens the Snipping Tool picker, there is no screen capture permission, and
+credentials live in Windows Credential Manager.
 The shared clipboard path is not runtime-validated on Windows or Linux yet.
 Pure Wayland support remains deferred.
 
@@ -87,8 +91,22 @@ space is reserved beside the buttons for the Sora isoboard wordmark. Its visible
 letters align vertically with the measured native button center. The buttons,
 wordmark, centered navigation, and right-aligned Capture action share one header
 row at every supported window size. Onboarding retains the
-wordmark header without navigation or capture actions. Other platforms retain standard title bars. Left-clicking
-the menu bar icon reveals and focuses it. Closing the window hides it without quitting. Reopening
+wordmark header without navigation or capture actions. On Windows, the window
+has no system frame and mirrors the macOS header: the Capture action sits at
+the left, and the wordmark sits right under app-drawn minimize, maximize, and
+close buttons in the top-right corner. The window has 16 px rounded corners
+except while maximized, and shows a taskbar button while it is open. Windows draws
+icons as they are, so the app icon there puts the white logo on a dark
+squircle tile. The tray icon is the logo alone, white on a dark taskbar and
+black on a light one, and it follows taskbar theme changes. Other
+platforms retain standard title bars. Left-clicking
+the menu bar icon reveals and focuses it. Closing the window hides it without quitting.
+On Windows, the first close also sends a one-time notification that isoboard is
+still running in the system tray, recorded in a `tray-notice-shown` marker
+beside `config.toml`. Windows and Linux keep one running instance: launching
+isoboard again reveals and focuses the existing window, except for a login
+launch. The Launch at login switch says the app starts in the system tray
+there. Reopening
 keeps the current tab and state. Losing focus does not hide the window. The
 dedicated global activation shortcut reveals and focuses it and is separate
 from capture bindings.
@@ -105,7 +123,10 @@ loading, or a red error dot after a capture failure. Its short label has a hover
 and focus detail. Settings contains the configuration file location and app version.
 
 After the licensing choice, when the configuration loads with an incomplete active profile,
-the settings surface begins with a Screen Recording permission step. It explains
+the settings surface begins with a Screen Recording permission step. Setup skips
+the step, and leaves it out of the progress bar, when screen capture is already
+allowed and the system cannot ask about notifications, as on Windows. The model
+step then has no Back action. The step explains
 the purpose of access before asking macOS, shows the current permission state,
 opens the Screen Recording pane for recovery, and automatically refreshes when
 the native window regains focus. Permission requests use the native macOS

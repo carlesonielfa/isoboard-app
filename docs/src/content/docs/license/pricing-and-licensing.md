@@ -96,5 +96,5 @@ Only during the 14-day evaluation. After that, a commercial license is required 
 
 - [Buy and activate a license](../activate/)
 - [Licensing FAQ](../faq/)
-- [What leaves your Mac](../../privacy/data/)
+- [What leaves your device](../../privacy/data/)
 - [Commercial terms](https://isoboard.app/legal/commercial-terms/)

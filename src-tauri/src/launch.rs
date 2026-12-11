@@ -8,6 +8,25 @@ fn pending_open_marker(config_path: &Path) -> PathBuf {
     config_path.with_file_name("open-on-next-launch")
 }
 
+fn tray_notice_marker(config_path: &Path) -> PathBuf {
+    config_path.with_file_name("tray-notice-shown")
+}
+
+/// Returns true the first time the window closes to the system tray, and
+/// records it so the notice is shown only once.
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+pub(crate) fn take_tray_notice(config_path: &Path) -> std::io::Result<bool> {
+    let path = tray_notice_marker(config_path);
+    if path.is_file() {
+        return Ok(false);
+    }
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    std::fs::write(path, [])?;
+    Ok(true)
+}
+
 pub(crate) fn open_on_next_launch(config_path: &Path) -> std::io::Result<()> {
     let path = pending_open_marker(config_path);
     if let Some(parent) = path.parent() {
@@ -58,6 +77,14 @@ mod tests {
         assert!(should_open(&path, "0.6.0", false, false));
         remember_opened(&path, "0.6.0").unwrap();
         assert!(!should_open(&path, "0.6.0", false, false));
+    }
+
+    #[test]
+    fn tray_notice_is_taken_once() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("config.toml");
+        assert!(take_tray_notice(&path).unwrap());
+        assert!(!take_tray_notice(&path).unwrap());
     }
 
     #[test]

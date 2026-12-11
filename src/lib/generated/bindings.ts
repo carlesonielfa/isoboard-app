@@ -691,6 +691,21 @@ export type PolarConfig = {
 
 export type PresentationCapabilities = {
 	nativeBackdrop: boolean,
+	/**
+	 *  The webview draws classic always-visible scrollbars, so the app styles
+	 *  its own instead of relying on system overlay scrollbars.
+	 */
+	customScrollbars: boolean,
+	/**
+	 *  The window has no native title bar, so the app header draws the
+	 *  minimize, maximize, and close buttons.
+	 */
+	customWindowControls: boolean,
+	/**
+	 *  The window has no system frame, so the app shell draws the rounded
+	 *  corners and border, except while the window is maximized.
+	 */
+	customWindowShape: boolean,
 	shortcutPresentationPlatform: ShortcutPresentationPlatform,
 };
 
@@ -832,7 +847,7 @@ export type ServiceConfig = {
 	updates: UpdatesService,
 };
 
-export type ShortcutPresentationPlatform = "macos";
+export type ShortcutPresentationPlatform = "macos" | "windows" | "linux" | "generic";
 
 export type UiMode = "basic" | "advanced" | "debug";
 

@@ -2,7 +2,7 @@
   import LicenseSetupStep from '$lib/components/LicenseSetupStep.svelte';
   import EvaluationExpiryNotice from '$lib/components/EvaluationExpiryNotice.svelte';
   import { createLicensingController } from '$lib/licensing.svelte';
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import CaptureProfileButton from '$lib/components/CaptureProfileButton.svelte';
   import ContentSurface from '$lib/components/ContentSurface.svelte';
@@ -47,6 +47,7 @@
     profileConfigurationNotice,
     SETUP_LOCAL_MODEL,
     localSetupProfileName,
+    permissionsStepNeeded,
     type SetupPath,
   } from '$lib/setup-state';
   import { deriveCaptureReadiness } from '$lib/capture-readiness';
@@ -106,6 +107,9 @@
   let setupDismissed = $state(false);
   let setupInitialized = $state(false);
   let setupRestarted = $state(false);
+  // Set once per setup run, when the Permissions step is first reached.
+  let permissionsShown = $state(false);
+  let permissionsSkipped = $state(false);
   const refreshedCredentials = new SvelteSet<string>();
   const historyNavigation = createHistoryNavigation(
     async (entryId) => {
@@ -192,6 +196,9 @@
       profiles.state.pending !== null,
   );
   const setupVisible = $derived(setupActive && !setupDismissed);
+  const permissionsNeeded = $derived(
+    permissionsStepNeeded(screenPermission.state.status, notifications.state.status),
+  );
   const captureReadiness = $derived(
     deriveCaptureReadiness({
       desktopAvailable: availability.desktopAvailable,
@@ -238,6 +245,17 @@
   });
 
   $effect(() => {
+    if (!setupVisible || setupStep !== 'permissions' || permissionsShown || permissionsSkipped)
+      return;
+    if (permissionsNeeded === null) return;
+    if (permissionsNeeded) permissionsShown = true;
+    else {
+      permissionsSkipped = true;
+      untrack(continuePermissionSetup);
+    }
+  });
+
+  $effect(() => {
     if (!config.state.loaded) return;
     for (const provider of inferenceProviders) {
       if (provider.backend === 'local' || !providerConnected(provider)) continue;
@@ -275,6 +293,8 @@
     setupActive = true;
     setupConnectedProvider = null;
     setupRestarted = true;
+    permissionsShown = false;
+    permissionsSkipped = false;
     setupStep = 'license';
   }
 
@@ -517,7 +537,7 @@
       />
     </ContentSurface>
   {/if}
-  {#if setupVisible && setupStep === 'permissions'}
+  {#if setupVisible && setupStep === 'permissions' && permissionsShown}
     <ContentSurface>
       <ScreenCapturePermissionStep
         state={screenPermission.state}
@@ -548,7 +568,8 @@
         onUse={useLocalSetup}
         onCancel={() => localModels.act(SETUP_LOCAL_MODEL, 'cancel')}
         onExternal={useExternalSetup}
-        onBack={() => (setupStep = 'permissions')}
+        showPermissionsStep={!permissionsSkipped}
+        onBack={permissionsSkipped ? undefined : () => (setupStep = 'permissions')}
       />
     </ContentSurface>
   {/if}
@@ -593,6 +614,7 @@
         <SetupGuide
           step={setupStep}
           showModelStep={showModelSetupStep}
+          showPermissionsStep={!permissionsSkipped}
           configurationNotice={profileConfigurationNotice(config.current, inference.state)}
           path={setupPath}
           progress={{

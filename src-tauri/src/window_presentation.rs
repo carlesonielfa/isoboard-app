@@ -44,23 +44,63 @@ pub(crate) fn set_overlay_opacity<R: Runtime>(
     }
 }
 
+/// Lets the overlay content define the window shape.
+///
+/// Windows draws its own frame, border, and corner radius around an
+/// undecorated window that has a shadow, which would enclose the overlay.
+pub(crate) fn prepare_overlay_window<R: Runtime>(window: &tauri::WebviewWindow<R>) {
+    #[cfg(target_os = "windows")]
+    if let Err(error) = window.set_shadow(false) {
+        eprintln!("isoboard: could not remove the capture overlay frame: {error}");
+    }
+    #[cfg(not(target_os = "windows"))]
+    let _ = window;
+}
+
+/// Removes the native Windows frame so the app draws the window controls and
+/// shape.
+///
+/// The system frame only rounds corners to 8 px and draws its own border, so
+/// the transparent window drops it and the app shell rounds itself like macOS.
+pub(crate) fn prepare_main_window<R: Runtime>(app: &AppHandle<R>) {
+    #[cfg(target_os = "windows")]
+    if let Some(window) = app.get_webview_window("main") {
+        if let Err(error) = window.set_decorations(false) {
+            eprintln!("isoboard: could not remove the main window title bar: {error}");
+        }
+        if let Err(error) = window.set_shadow(false) {
+            eprintln!("isoboard: could not remove the main window frame: {error}");
+        }
+    }
+    #[cfg(not(target_os = "windows"))]
+    let _ = app;
+}
+
 #[derive(Clone, Copy, Debug, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct PresentationCapabilities {
     pub(crate) native_backdrop: bool,
+    /// The webview draws classic always-visible scrollbars, so the app styles
+    /// its own instead of relying on system overlay scrollbars.
+    pub(crate) custom_scrollbars: bool,
+    /// The window has no native title bar, so the app header draws the
+    /// minimize, maximize, and close buttons.
+    pub(crate) custom_window_controls: bool,
+    /// The window has no system frame, so the app shell draws the rounded
+    /// corners and border, except while the window is maximized.
+    pub(crate) custom_window_shape: bool,
     pub(crate) shortcut_presentation_platform: ShortcutPresentationPlatform,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, specta::Type)]
 #[serde(rename_all = "lowercase")]
+// Every variant exists on every platform so the generated bindings do not
+// depend on the build host.
+#[allow(dead_code)]
 pub(crate) enum ShortcutPresentationPlatform {
-    #[cfg(target_os = "macos")]
     Macos,
-    #[cfg(target_os = "windows")]
     Windows,
-    #[cfg(target_os = "linux")]
     Linux,
-    #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
     Generic,
 }
 
@@ -106,6 +146,9 @@ fn shortcut_presentation_platform() -> ShortcutPresentationPlatform {
 pub(crate) fn get_window_presentation_capabilities() -> PresentationCapabilities {
     PresentationCapabilities {
         native_backdrop: cfg!(target_os = "macos"),
+        custom_scrollbars: cfg!(target_os = "windows"),
+        custom_window_controls: cfg!(target_os = "windows"),
+        custom_window_shape: cfg!(target_os = "windows"),
         shortcut_presentation_platform: shortcut_presentation_platform(),
     }
 }

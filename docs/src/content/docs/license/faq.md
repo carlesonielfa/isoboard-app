@@ -48,4 +48,4 @@ Yes. There is a voluntary 14-day full refund, additional to statutory rights. Se
 
 - [Pricing and licensing](../pricing-and-licensing/)
 - [Buy and activate a license](../activate/)
-- [What leaves your Mac](../../privacy/data/)
+- [What leaves your device](../../privacy/data/)

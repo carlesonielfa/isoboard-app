@@ -6,17 +6,18 @@ sidebar:
   order: 2
 ---
 
-<!-- os:macos -->
-isoboard has two default global shortcuts. `⌘ Cmd` + `⇧ Shift` + `2` captures a screen region, and `⌘ Cmd` + `⌥ Option` + `Z` opens the isoboard window. You can change both and add one capture shortcut for each Profile. Global shortcuts work while any app is in front. This page is written for macOS.
+isoboard has two default global shortcuts: one captures a screen region and one opens the isoboard window. On macOS they are `⌘ Cmd` + `⇧ Shift` + `2` and `⌘ Cmd` + `⌥ Option` + `Z`. On Windows they are `Ctrl` + `Shift` + `2` and `Ctrl` + `Alt` + `Z`. You can change both and add one capture shortcut for each Profile. Global shortcuts work while any app is in front.
 
 ## What are the default shortcuts?
 
-| Action | Default | What it does |
-|---|---|---|
-| **Capture region** | `⌘ Cmd` + `⇧ Shift` + `2` | Starts a region capture with the active Profile. |
-| **Open isoboard window** | `⌘ Cmd` + `⌥ Option` + `Z` | Shows and focuses the settings window. |
+| Action | macOS | Windows | What it does |
+|---|---|---|---|
+| **Capture region** | `⌘ Cmd` + `⇧ Shift` + `2` | `Ctrl` + `Shift` + `2` | Starts a region capture with the active Profile. |
+| **Open isoboard window** | `⌘ Cmd` + `⌥ Option` + `Z` | `Ctrl` + `Alt` + `Z` | Shows and focuses the settings window. |
 
-The **Capture region** shortcut cannot be deleted, and it always follows the active Profile. The [menu bar](../../use/menu-bar/) menu shows both shortcuts beside **Capture region** and **Open isoboard**. See [capture a region](../../use/capture/) for what happens after you press the shortcut.
+On Windows, the app shows shortcuts joined with `+`, such as `Ctrl+Shift+2`. A shortcut saved with `⌘ Cmd` on macOS uses `Ctrl` on Windows.
+
+The **Capture region** shortcut cannot be deleted, and it always follows the active Profile. The [menu bar or system tray](../../use/menu-bar/) menu shows both shortcuts beside **Capture region** and **Open isoboard**. See [capture a region](../../use/capture/) for what happens after you press the shortcut.
 
 ## How do I change a shortcut?
 
@@ -29,7 +30,7 @@ Keep the isoboard window in front while you record. If a key combination is take
 
 ### Which keys can I use?
 
-- Use at least one modifier from `⌘ Cmd`, `⌃ Control`, `⌥ Option` and `⇧ Shift`.
+- Use at least one modifier: `⌘ Cmd`, `⌃ Control`, `⌥ Option` or `⇧ Shift` on macOS, or `Ctrl`, `Alt` or `Shift` on Windows.
 - Letters, digits, function keys, arrow keys, `Space` and most other keys work.
 - Some keys are not available, for example the extra key on ISO keyboards beside the left `⇧ Shift`.
 - Capture shortcuts and the open-window shortcut must all be different.
@@ -64,16 +65,17 @@ The shortcut picks its Profile when you press it. See [Profiles](../../use/profi
 | `↑` and `↓` | **History** and **Profiles** lists | Moves between entries. |
 | `⇥ Tab` | Settings window | Moves between tabs, fields and buttons. |
 
+On Windows, `⎋ Escape` is the `Esc` key and `↩ Return` is the `Enter` key.
+
 ## Where are shortcuts stored?
 
-<!-- os:macos -->
-In `~/Library/Application Support/app.isoboard/config.toml`. The recorder writes names such as `CommandOrControl+Shift+Digit2`. See [how shortcuts are written](../configuration-file/#how-are-shortcuts-written) if you want to edit them by hand.
+In `config.toml`: `~/Library/Application Support/app.isoboard/config.toml` on macOS, or `%APPDATA%\app.isoboard\config.toml` on Windows. The recorder writes names such as `CommandOrControl+Shift+Digit2`. See [how shortcuts are written](../configuration-file/#how-are-shortcuts-written) if you want to edit them by hand.
 
 ## Frequently asked questions
 
 **What is the default screenshot shortcut in isoboard?**
 
-`⌘ Cmd` + `⇧ Shift` + `2` captures a region. `⌘ Cmd` + `⌥ Option` + `Z` opens the isoboard window. You can change both in the **Shortcuts** tab.
+On macOS, `⌘ Cmd` + `⇧ Shift` + `2` captures a region and `⌘ Cmd` + `⌥ Option` + `Z` opens the isoboard window. On Windows, they are `Ctrl` + `Shift` + `2` and `Ctrl` + `Alt` + `Z`. You can change both in the **Shortcuts** tab.
 
 **Can I use different shortcuts for different Profiles?**
 

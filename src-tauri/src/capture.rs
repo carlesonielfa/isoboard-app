@@ -320,7 +320,7 @@ impl CaptureFailure {
             Self::PermissionDenied => {
                 "Screen Recording permission is required. Enable isoboard in System Settings > Privacy & Security > Screen Recording.".into()
             }
-            Self::Unsupported => "Screen capture is only available on macOS in this build.".into(),
+            Self::Unsupported => "Screen capture is only available on macOS and Windows in this build.".into(),
             Self::InvalidImage(error) => format!("The selected file is not a valid PNG or JPEG image: {error}"),
             Self::TooLarge => format!(
                 "The image exceeds the supported size or decode memory limits ({MAX_IMAGE_BYTES} input bytes, {MAX_IMAGE_PIXELS} pixels)."

@@ -109,7 +109,9 @@ Steps in order:
 10. Type-check with `svelte-kit sync`, `svelte-check`, and `make desktop-check`. CI calls the tools directly because the package scripts regenerate bindings and CI already verified them.
 11. Test with `bun test` and `make desktop-test`.
 
-Reproduce a CI failure locally with the matching `make` target. Only macOS is a supported CI target today. Add Windows and Linux jobs when those platforms are validated.
+Reproduce a CI failure locally with the matching `make` target. CI runs only on macOS today, although the app also supports Windows. Add a Windows job when the Windows build and tests can run there, and a Linux job when Linux is supported.
+
+<!-- TODO(windows): there is no Windows CI job yet. Decide whether to add one before the Windows release. -->
 
 ## Release workflow
 

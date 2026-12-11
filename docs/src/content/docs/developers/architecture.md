@@ -25,14 +25,15 @@ All modules are under `src-tauri/src/`. `lib.rs` declares them, builds the Tauri
 |---|---|
 | `lib.rs` | Plugin registration, global shortcut handler, managed state, tray menu, window events, startup sequence, shutdown of the local worker |
 | `contracts.rs` | Registers every IPC command, event, and build-time config type for Specta and exports the TypeScript bindings |
-| `window_presentation/` | Reveals and hides the main window, with a macOS adapter for native effects |
-| `tray_activity.rs`, `tray_menu_icons.rs`, `capture_feedback.rs` | Menu bar icon animation, template-tinted SVG menu icons, capture status in the menu |
+| `window_presentation.rs`, `window_presentation/` | Reveals and hides the main window, with a macOS adapter for native effects. On Windows it removes the system frame so the app draws its own window controls |
+| `tray_activity.rs`, `tray_menu_icons.rs`, `capture_feedback.rs` | Menu bar and system tray icon animation, template-tinted SVG menu icons, capture status in the menu |
+| `taskbar_theme.rs` | Windows only. Reads and watches the taskbar's light or dark theme, which the tray icon follows |
 | `capture_overlay.rs`, `capture_overlay/` | Placement, visibility, and dismissal of the transient capture overlay window |
 | `launch.rs` | Decides whether the settings window opens at launch, using the last opened version |
-| `notifications.rs`, `notifications/macos.rs` | Native notifications, such as a finished model download |
+| `notifications.rs`, `notifications/macos.rs`, `notifications/windows.rs` | Native notifications, such as a finished model download. Windows sends toasts under a registered AppUserModelID, including the one-time notice that isoboard keeps running in the tray |
 | `app_sounds.rs` | Capture sound cues through `rodio` |
 | `resource_usage.rs` | Resident memory of the native process for Debug mode |
-| `screen_capture_permission.rs`, `screen_capture_permission/macos.rs` | Screen Recording permission checks, including the out-of-process probe that `run()` handles first |
+| `screen_capture_permission.rs`, `screen_capture_permission/macos.rs` | Screen Recording permission checks, including the out-of-process probe that `run()` handles first. Windows has no such permission and always reports access |
 
 ### Configuration and Profiles
 
@@ -49,7 +50,7 @@ All modules are under `src-tauri/src/`. `lib.rs` declares them, builds the Tauri
 
 | Module | Responsibility |
 |---|---|
-| `capture.rs`, `capture/backend.rs` | `CaptureCoordinator`, `CaptureStatus` events, image validation, the capture pipeline, and the platform `CaptureBackend` (macOS runs `/usr/sbin/screencapture`) |
+| `capture.rs`, `capture/backend.rs` | `CaptureCoordinator`, `CaptureStatus` events, image validation, the capture pipeline, and the platform `CaptureBackend` (macOS runs `/usr/sbin/screencapture`; `capture/windows.rs` opens the Snipping Tool picker through `ms-screenclip:` and reads the selected image from the clipboard) |
 | `inference/` | `InferenceService`, the `ProductInference` trait, prompt rendering (`params.rs`), the provider runner, local runtime, and the three bundled prompt templates. See [Inference](../inference/) |
 | `local_models/` | Model catalog, downloads, the store, and runtime state. See [Local models](../local-models/) |
 | `rendering/` | Sanitization, style policy, image crops, plain-text derivation, and the split-stage helpers. See [HTML output](../html-output/) |
@@ -61,7 +62,7 @@ All modules are under `src-tauri/src/`. `lib.rs` declares them, builds the Tauri
 | Module | Responsibility |
 |---|---|
 | `licensing.rs`, `licensing/` | Evaluation period, commercial license cache, Polar validation. See [Licensing](../licensing/) |
-| `secret_store.rs`, `secret_store/macos.rs` | Closed set of secret slots and the Keychain adapter |
+| `secret_store.rs`, `secret_store/keyring_store.rs` | Closed set of secret slots and the `keyring` adapter for the macOS Keychain and Windows Credential Manager |
 | `managed_credentials.rs` | Per-installation credential references and lifecycle |
 | `api_credentials.rs` | Probe-only API-key slots, compiled with the `api-probe` feature |
 
@@ -120,7 +121,7 @@ A capture runs from a trigger to a clipboard write and a History entry. The numb
  trigger                  freeze              blocking thread        async task (Tokio)
  -------                  ------              ---------------        ------------------
  global shortcut  ─┐
- menu bar action  ─┼─> CaptureContext ─> screencapture -i ─> process_capture
+ tray menu action ─┼─> CaptureContext ─> region picker    ─> process_capture
  Open image(s)    ─┘   (frozen config)    (region only)           │
                                                                   ├─ validate image, add pending History entry
                                                                   ├─ inference: image -> HTML (stage 1)
@@ -133,7 +134,7 @@ A capture runs from a trigger to a clipboard write and a History entry. The numb
 1. **Trigger.** The global shortcut handler in `lib.rs`, the **Capture region** menu item, or the `start_region_capture_command` and `open_image_command` IPC commands start a capture. The handler resolves the shortcut ID to a capture binding and its Profile.
 2. **Freeze.** `config.resolve_capture_context` builds a `CaptureContext` holding the Profile's conversion flags, application mode, Additional Rules, both stage model assignments (`FrozenInference`), prompt templates, and the separate-pass flag. Frozen assignments carry only an opaque credential reference.
 3. **Readiness and begin.** `CaptureCoordinator::begin_with_context` rejects the capture with `Busy` when one is already running. Setup readiness and credential references are checked before any transport call. Capture emits `CaptureStatus::Started`.
-4. **Acquire the image.** For a region capture, a `std::thread` runs the blocking `CaptureBackend`, which shows the system region picker. A cancelled selection ends quietly and a denied permission fails with `PermissionDenied`. For opened files, which the backend supports but no UI entry point starts yet, the file dialog and decoder produce the bytes. Images are validated against size and pixel limits (20 MiB, 100 megapixels, 10,000 px per side, and a minimum region size).
+4. **Acquire the image.** For a region capture, a `std::thread` runs the blocking `CaptureBackend`, which shows the system region picker. On macOS that is `screencapture -i`. On Windows it is the Snipping Tool overlay: the backend watches the clipboard sequence number for a new image, and the overlay leaving the foreground without one counts as a cancel. A cancelled selection ends quietly and a denied permission fails with `PermissionDenied`. For opened files, which the backend supports but no UI entry point starts yet, the file dialog and decoder produce the bytes. Images are validated against size and pixel limits (20 MiB, 100 megapixels, 10,000 px per side, and a minimum region size).
 5. **Process.** `process_capture` runs on the Tauri async runtime. It adds a pending History entry (with a generated thumbnail, and the original capture in memory when originals are kept) and publishes `ImageReady`, then progress states (`DownloadingModel`, `LoadingModel`, `Processing`).
 6. **Inference.** `InferenceService` sends the image and the rendered conversion prompt to the frozen provider and returns raw HTML. With meaningful Additional Rules and the separate pass on, `rendering::prepare_conversion` first produces safe intermediate HTML, and a text-only call with `postprocessing.jinja` returns the transformed HTML. See [Inference](../inference/).
 7. **Render and publish.** `rendering` sanitizes the HTML, embeds only app-generated image crops, and derives plain text. `clipboard` writes one sanitized HTML fragment plus the plain-text fallback. See [HTML output](../html-output/).
@@ -167,4 +168,4 @@ Threads in use: the Tauri main thread for the event loop and menu, the Tokio run
 
 ## Tauri capabilities and window configuration
 
-`src-tauri/capabilities/` holds three permission files: `default.json` for the main window, `capture-overlay.json` for the overlay, and `macos-window.json`, which lets the main window be dragged by its overlay title bar on macOS. Document and resource paths in `config/product.jsonc` need matching entries when they change. `tauri.conf.json` declares the two windows, the macOS minimum version (14.0), the private API flag, and the `gen/legal/` resource mapping that `build.rs` stages from `src-tauri/legal/`.
+`src-tauri/capabilities/` holds four permission files: `default.json` for the main window, `capture-overlay.json` for the overlay, `macos-window.json`, which lets the main window be dragged by its overlay title bar on macOS, and `windows-window.json`, which lets the frameless main window on Windows be dragged by its header and use its in-app minimize, maximize, and close controls. Document and resource paths in `config/product.jsonc` need matching entries when they change. `tauri.conf.json` declares the two windows, the macOS minimum version (14.0), the private API flag, and the `gen/legal/` resource mapping that `build.rs` stages from `src-tauri/legal/`.

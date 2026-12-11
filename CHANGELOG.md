@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- Use correct model id for Claude Haiku 5.5
+
 ## 1.3.0
 
 - List providers you haven't set up yet in a Profile's provider menu. Choose **Configure** next to one to open it on the Providers tab.

@@ -119,6 +119,22 @@ pub fn set_keep_history_originals(
     emit_profile_result(&app, result)
 }
 
+/// Takes effect when the local model next loads.
+#[tauri::command(rename_all = "camelCase")]
+#[specta::specta]
+pub fn set_prefer_cpu_inference(
+    app: AppHandle,
+    state: State<'_, SharedConfig>,
+    enabled: bool,
+    expected_revision: u64,
+) -> Result<ConfigSnapshot, ConfigError> {
+    let result = state
+        .lock()
+        .expect("config lock poisoned")
+        .set_prefer_cpu_inference(enabled, expected_revision);
+    emit_profile_result(&app, result)
+}
+
 #[tauri::command(rename_all = "camelCase")]
 #[specta::specta]
 pub fn set_automatic_update_checks(

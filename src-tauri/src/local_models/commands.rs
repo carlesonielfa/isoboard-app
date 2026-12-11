@@ -54,6 +54,28 @@ pub async fn prepare_local_model(
         Err("Local inference is unavailable in this build.".into())
     }
 }
+/// The device local models run on with the current preference, or `None`
+/// where the platform offers no choice. Loads the backends it needs.
+#[tauri::command]
+#[specta::specta]
+pub async fn get_local_inference_device(app: AppHandle) -> Result<Option<String>, String> {
+    #[cfg(feature = "local-inference")]
+    {
+        let Some(worker) = app
+            .state::<Arc<crate::inference::InferenceService>>()
+            .local_worker()
+            .cloned()
+        else {
+            return Ok(None);
+        };
+        worker.device().await.map_err(|error| error.to_string())
+    }
+    #[cfg(not(feature = "local-inference"))]
+    {
+        let _ = app;
+        Ok(None)
+    }
+}
 #[tauri::command]
 #[specta::specta]
 pub async fn download_local_model(

@@ -102,6 +102,7 @@ The footer switch is labeled **Display mode**. It sets how many controls the set
 | **Profiles** tab, **Model** | **Temperature** (Advanced mode) | Sets the sampling temperature from 0 to 2. Empty uses the provider default. It is hidden for models that do not support it. |
 | **Profiles** tab, **Model** | **Max output tokens** (Advanced mode) | Limits the length of the reply. Empty uses the provider default. |
 | **Profiles** tab, **Model** | **Request timeout (seconds)** (Advanced mode) | Sets how long to wait for the whole response, Empty uses 120 seconds. |
+| **Settings** tab, **General** | **Prefer CPU for local inference** (Advanced mode, Windows) | Runs isOCR on the processor instead of the graphics card. The line under it names the device isOCR runs on. It applies when the model next loads. See [local models](../../models/local-models/#can-isocr-run-on-the-processor-instead-of-the-graphics-card). |
 | **History** tab, entry details | **Conversion mode** (Advanced mode) | Shows how the conversion options were applied. |
 | **History** tab, entry details | **Additional Rules** row (Advanced mode) | Shown even when the entry used no rules. Basic mode hides it when empty. |
 | **History** tab, entry details | Original image size (Advanced mode) | Shows the size of the captured image. |

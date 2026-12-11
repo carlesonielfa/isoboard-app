@@ -45,7 +45,8 @@ check is silent; a failed manual check shows its error in About.
 
 isoboard targets macOS 14 or later on Apple silicon and Windows 10 and 11 on
 x64. It runs as a menu bar utility on macOS and from the system tray on Windows.
-Local inference uses Metal on macOS and the CPU on Windows. Keep as much code
+Local inference uses Metal on macOS. On Windows it uses Vulkan when the GPU
+driver supports it and the CPU otherwise. Keep as much code
 cross-platform as possible for a later Linux release. Isolate native capture,
 permissions, shortcuts, notifications, secrets, window presentation, and
 clipboard integration behind platform interfaces. On Windows, region capture
@@ -313,6 +314,12 @@ The system region picker has no app-controlled drag audio.
 Settings contains a Play sounds switch, enabled by default. It persists as
 `[ui].sounds_enabled` in `config.toml` and gates all app cues, including errors.
 Changes apply to subsequent cues without restarting. The Settings tab uses a cog icon.
+On Windows, Advanced mode adds Prefer CPU for local inference to General, off
+by default, with the device local models run on as its description. It persists
+as `[local_inference].prefer_cpu`, written only while on, and applies when the
+local model next loads; a loaded model reloads on the chosen device at the next
+capture. While it is on, the Vulkan backend is not loaded. macOS hides the
+switch and ignores the value.
 
 - A global shortcut starts region selection. Escape and dismissed selections
   produce cancellation, without an error overlay, failure sound or failed

@@ -89,6 +89,11 @@ export const docsLinks = {
   ),
 
   isocr: link('Learn about isOCR', 'models/local-models', 'what-is-isocr'),
+  localInferenceDevice: link(
+    'Learn about running isOCR on the processor',
+    'models/local-models',
+    'can-isocr-run-on-the-processor-instead-of-the-graphics-card',
+  ),
   chooseModel: link(
     'Learn about local models and AI providers',
     'models/choose-a-model',

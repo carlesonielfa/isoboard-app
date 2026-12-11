@@ -1,6 +1,6 @@
 {
   "scope": "aarch64-apple-darwin and x86_64-pc-windows-msvc default features; conservative normal/build dependency graph and observed frontend plus CSS inputs",
-  "cargo_lock_sha256": "81c8133785f735af25f2474f495ad7ad8462be13e31dd0607b78ac0a66e5f4c8",
+  "cargo_lock_sha256": "6e126b65e70941dc609a237c01c19f850ee9e4cc61f108ca85b3c28f9ebd3d05",
   "bun_lock_sha256": "23946db77ca900dcc4caad3d131050ac941ae40e0ad9625219a8b81ecb16332a",
   "notices": [
     {
@@ -2592,6 +2592,16 @@
       "component": "Native: webview2-com-sys 0.39.1 / WebView2 SDK 1.0.3800.47 NOTICE.txt",
       "source": "https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47",
       "text_sha256": "ee9973a1c8ac4f0a7946197ebc458ed5fe3218f8b16707994599ca33be770de7"
+    },
+    {
+      "component": "Native: Vulkan-Headers 1.4.363 / LICENSE.md",
+      "source": "https://github.com/KhronosGroup/Vulkan-Headers/tree/v1.4.363",
+      "text_sha256": "318615314adcc04273f01c5b71091249bcf70663a8cebdb68bba2ed54d2b4b7a"
+    },
+    {
+      "component": "Native: Vulkan-Headers 1.4.363 / LICENSES/MIT.txt",
+      "source": "https://github.com/KhronosGroup/Vulkan-Headers/tree/v1.4.363",
+      "text_sha256": "92297140f99f4a741e0555ff40fef99bb5a130dcac30dcb18a6a9b821cab8f61"
     },
     {
       "component": "Lucide and Feather icons",

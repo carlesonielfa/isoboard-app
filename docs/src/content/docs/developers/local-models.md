@@ -12,15 +12,16 @@ This page covers the runtime, the catalog format, the download pipeline, lifecyc
 
 ## Runtime
 
-<!-- os:macos: the Metal part of the Acceleration row applies to macOS only -->
 | Item | Value |
 |---|---|
-| Rust binding | `llama-cpp-2` and `llama-cpp-sys-2` `=0.1.158`, features `mtmd`, default features off |
+| Rust binding | `llama-cpp-2` and `llama-cpp-sys-2` `=0.1.158`, default features off. Features `mtmd`, plus `vulkan` and `dynamic-backends` on Windows |
 | Bundled llama.cpp | `26394b4e6749a41c3633db040e0987500a5f7013` |
 | Binding source revision | `3b17d1f160f0e9cfcf95948954cefc967f8f92f2` |
 | Cargo feature | `local-inference`, on by default |
 | Multimodal | `libmtmd` owns image preprocessing. The app never resizes images |
-| Acceleration | Metal on macOS (all layers offloaded). CPU on Windows. Vulkan and other GPU backends are not built |
+| Acceleration | Metal on macOS. Vulkan on Windows, with the CPU as fallback. All layers are offloaded to the GPU |
+
+On Windows, llama.cpp is built as DLLs and loads its backends at runtime. `build.rs` stages the libraries and the Microsoft C++ runtime they import in `src-tauri/gen/native`, which `tauri.windows.conf.json` installs beside the program, and the backends in its `backends` folder: one CPU backend per instruction set in `backends/cpu`, of which ggml loads the best for the processor, and the Vulkan backend in `backends/vulkan`. A backend that cannot load is skipped, so a PC without a Vulkan driver runs on the CPU instead of failing to start. Updates install over the previous version without removing its files, and ggml loads every CPU backend it finds, so the NSIS pre-install hook in `src-tauri/windows/installer-hooks.nsh` deletes `backends` and `legal` before each install. Both hold only bundled files. Development builds load the backends from the staged folder. The worker loads the CPU backend first and Vulkan only while the CPU is not preferred; a backend stays registered for the life of the process. With `[local_inference].prefer_cpu`, a model loads with an empty device list and no GPU layers, the projector runs without the GPU, and a model loaded on the other device reloads at the next request. `get_local_inference_device` reports the device a load would use, on the worker thread so it never races a load. The first Vulkan request on a GPU compiles shaders, which can take about 20 seconds; the driver caches them for later launches.
 
 `local_models::supported()` is true when the feature is compiled in and the target is 64-bit. Building with the feature needs CMake and a C/C++ toolchain.
 

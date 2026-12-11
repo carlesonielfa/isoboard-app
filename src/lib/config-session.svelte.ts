@@ -36,6 +36,7 @@ export type ConfigSession = {
   ) => Promise<ConfigMutationResponse>;
   setSoundsEnabled: (enabled: boolean) => Promise<ConfigMutationResponse>;
   setKeepHistoryOriginals: (enabled: boolean) => Promise<ConfigMutationResponse>;
+  setPreferCpuInference: (enabled: boolean) => Promise<ConfigMutationResponse>;
   setAutomaticUpdateChecks: (enabled: boolean) => Promise<ConfigMutationResponse>;
   setUiMode: (mode: UiMode) => Promise<ConfigMutationResponse>;
   setOverlayEnabled: (enabled: boolean) => Promise<ConfigMutationResponse>;
@@ -52,6 +53,7 @@ export type ConfigSessionEnvironment = {
         | 'setOverlayPosition'
         | 'setSoundsEnabled'
         | 'setKeepHistoryOriginals'
+        | 'setPreferCpuInference'
         | 'setAutomaticUpdateChecks'
       >
     >;
@@ -88,6 +90,7 @@ export function createConfigSession(
       uiMode: 'basic',
       soundsEnabled: true,
       keepHistoryOriginals: true,
+      preferCpuInference: false,
       automaticUpdateChecks: true,
       overlayEnabled: true,
       overlayPosition: 'bottom_center',
@@ -239,6 +242,15 @@ export function createConfigSession(
     });
   }
 
+  function setPreferCpuInference(enabled: boolean): Promise<ConfigMutationResponse> {
+    return mutate((expectedRevision) =>
+      commandApi.setPreferCpuInference(enabled, expectedRevision),
+    ).catch((error) => {
+      if (!isConfigError(error)) reportError(error, 'config');
+      throw error;
+    });
+  }
+
   function setAutomaticUpdateChecks(enabled: boolean): Promise<ConfigMutationResponse> {
     return mutate((expectedRevision) =>
       commandApi.setAutomaticUpdateChecks(enabled, expectedRevision),
@@ -368,6 +380,7 @@ export function createConfigSession(
     setUiMode,
     setSoundsEnabled,
     setKeepHistoryOriginals,
+    setPreferCpuInference,
     setAutomaticUpdateChecks,
     setOverlayEnabled,
     setOverlayPosition,

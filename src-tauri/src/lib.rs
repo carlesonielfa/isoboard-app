@@ -227,6 +227,14 @@ pub fn run() {
                 .map_err(|error| format!("could not initialize local inference worker: {error}"))?;
             #[cfg(feature = "local-inference")]
             if let Some(worker) = inference.local_worker() {
+                worker.set_cpu_preference({
+                    let config = app.state::<config::SharedConfig>().inner().clone();
+                    std::sync::Arc::new(move || {
+                        config
+                            .lock()
+                            .is_ok_and(|config| config.prefer_cpu_inference())
+                    })
+                });
                 worker.models().set_download_completion_handler({
                     let handle = app.handle().clone();
                     std::sync::Arc::new(move |model| {

@@ -153,6 +153,14 @@ profile_id = "profile-1"
 |---|---|---|---|
 | `keep_originals` | boolean | `true` | The **Keep original screenshots** switch. Keeps the full-resolution image of the 50 most recent captures. Setting it to `false` in the app also deletes the images already kept. |
 
+## [local_inference]
+
+isoboard writes this table only while a value differs from its default.
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `prefer_cpu` | boolean | `false` | The **Prefer CPU for local inference** switch. Runs isOCR on the processor even when the graphics card supports it. Windows only; macOS ignores it. Applies when the model next loads. |
+
 ## How are shortcuts written?
 
 A shortcut is one or more modifiers followed by one key, joined with `+`. The in-app recorder writes this form.

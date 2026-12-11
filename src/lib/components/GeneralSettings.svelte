@@ -9,6 +9,7 @@
   import ConfigurationFile from '$lib/components/ConfigurationFile.svelte';
   import SettingsSwitch from '$lib/components/SettingsSwitch.svelte';
   import LoginStartupSetting from '$lib/components/LoginStartupSetting.svelte';
+  import LocalInferenceDeviceSetting from '$lib/components/LocalInferenceDeviceSetting.svelte';
   import type { LoginStartupState } from '$lib/login-startup.svelte';
   import type { OverlayPosition } from '$lib/generated/bindings';
   import Button from '$lib/components/Button.svelte';
@@ -19,6 +20,7 @@
 
   let {
     licensing,
+    advanced,
     path,
     unknownSettings,
     newerConfigVersion,
@@ -28,6 +30,9 @@
     keepHistoryOriginals,
     keepHistoryOriginalsDisabled,
     onKeepHistoryOriginalsChange,
+    preferCpuInference,
+    preferCpuInferenceDisabled,
+    onPreferCpuInferenceChange,
     updates,
     automaticUpdateChecks,
     automaticUpdateChecksDisabled,
@@ -44,6 +49,7 @@
     onStartSetup,
   }: {
     licensing: LicensingController;
+    advanced: boolean;
     path: string;
     unknownSettings: string[];
     newerConfigVersion: number | null;
@@ -53,6 +59,9 @@
     keepHistoryOriginals: boolean;
     keepHistoryOriginalsDisabled: boolean;
     onKeepHistoryOriginalsChange: (enabled: boolean) => void;
+    preferCpuInference: boolean;
+    preferCpuInferenceDisabled: boolean;
+    onPreferCpuInferenceChange: (enabled: boolean) => void;
     updates: UpdatesController;
     automaticUpdateChecks: boolean;
     automaticUpdateChecksDisabled: boolean;
@@ -84,6 +93,14 @@
       disabled={!desktopAvailable}
       onChange={onLoginStartupChange}
     />
+    {#if advanced && configLoaded}
+      <LocalInferenceDeviceSetting
+        preferCpu={preferCpuInference}
+        disabled={preferCpuInferenceDisabled}
+        available={desktopAvailable}
+        onChange={onPreferCpuInferenceChange}
+      />
+    {/if}
   </SettingsGroup>
   {#if configLoaded}
     <CaptureOverlaySettings

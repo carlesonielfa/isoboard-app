@@ -2536,6 +2536,7 @@ dependencies = [
  "jsonc-parser",
  "keyring",
  "llama-cpp-2",
+ "llama-cpp-sys-2",
  "minijinja",
  "minijinja-contrib",
  "notify",

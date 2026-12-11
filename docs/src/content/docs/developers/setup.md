@@ -24,20 +24,22 @@ Desktop development works on macOS 14 or later only. The bundle targets macOS 14
 <!-- os:windows -->
 ### Windows
 
-Windows support is in development. The dev build runs on Windows 10 and 11 with local inference on the CPU. Install the toolchain with winget:
+Windows support is in development. The dev build runs on Windows 10 and 11, with local inference on Vulkan GPUs and the CPU. Install the toolchain with winget:
 
 ```powershell
 winget install Microsoft.VisualStudio.2022.BuildTools --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.Windows11SDK.26100 --includeRecommended"
-winget install Rustlang.Rustup Oven-sh.Bun Kitware.CMake LLVM.LLVM ezwinports.make
+winget install Rustlang.Rustup Oven-sh.Bun Kitware.CMake LLVM.LLVM ezwinports.make KhronosGroup.VulkanSDK Ninja-build.Ninja
 ```
 
 | Tool | Notes |
 |---|---|
 | Visual Studio Build Tools | The MSVC compiler and Windows SDK for Rust and llama.cpp |
 | LLVM | llama.cpp's bindings need `libclang`. Set `LIBCLANG_PATH` to `C:\Program Files\LLVM\bin` |
+| Vulkan SDK | llama.cpp's Vulkan backend needs its headers, import library, and shader compiler. The installer sets `VULKAN_SDK`; open a new terminal after installing |
+| Ninja | Builds llama.cpp. The Visual Studio generator runs the steps of its nested Vulkan shader build out of order |
 | GNU Make | Works from PowerShell or Git Bash. The Makefile runs recipes with the `sh` from Git for Windows. Set `GIT_USR_BIN` if Git is not in `C:/Program Files/Git` |
 
-The repository's `.gitattributes` keeps LF line endings, which Prettier and the binding check require. `.cargo/config.toml` links the MSVC C and C++ runtimes statically, so the app needs no Visual C++ Redistributable. Changing it rebuilds every crate. Run Cargo from the repository root or `src-tauri` so it picks the file up. `make dev` runs the binary directly with the `app.isoboard.dev` identifier and `.dev/config.toml`. Region capture opens the Windows Snipping Tool, and credentials live in Windows Credential Manager.
+The repository's `.gitattributes` keeps LF line endings, which Prettier and the binding check require. llama.cpp is built as DLLs. The bundle ships them, with the Microsoft C++ runtime DLLs from the Build Tools redistributable folder, beside `isoboard.exe`, so users need no Visual C++ Redistributable. `.cargo/config.toml` selects Ninja for CMake and gives it a toolchain file that builds llama.cpp's Vulkan shader generator in a short folder, which keeps the compiler within the Windows path length limit. Run Cargo from the repository root or `src-tauri` so it picks the file up. `make dev` runs the binary directly with the `app.isoboard.dev` identifier and `.dev/config.toml`. Region capture opens the Windows Snipping Tool, and credentials live in Windows Credential Manager.
 
 ## Clone and run
 

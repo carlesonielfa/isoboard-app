@@ -182,7 +182,7 @@ When dependencies, assets, or release targets change:
 4. Review the resulting notices and source coverage.
 5. Build and verify the packaged files and the **Settings** actions. Retain the exact source archives with every distributed release.
 
-This snapshot targets default-feature builds for Apple Silicon macOS and x64 Windows. The Windows build also links Microsoft's WebView2 loader from the WebView2 SDK, whose license and notice come from the SDK package version that `webview2-com-sys` bundles. Other targets and feature selections require a corresponding review. Downloaded model weights and their license and provenance information are separate from this software notice snapshot.
+This snapshot targets default-feature builds for Apple Silicon macOS and x64 Windows. The Windows build also links Microsoft's WebView2 loader from the WebView2 SDK, whose license and notice come from the SDK package version that `webview2-com-sys` bundles. Its llama.cpp Vulkan backend compiles in the Vulkan headers from the Vulkan SDK used for the build, and the bundle ships Microsoft C++ runtime DLLs from the Visual Studio redistributable folder. Other targets and feature selections require a corresponding review. Downloaded model weights and their license and provenance information are separate from this software notice snapshot.
 
 ## License of the source
 

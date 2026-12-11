@@ -76,21 +76,28 @@ pub struct LocalRuntime {
 }
 
 impl LocalRuntime {
-    pub fn load(model_path: &Path, projector_path: &Path) -> LocalResult<Self> {
+    /// Loads a model and its projector. With `prefer_cpu`, both run on the
+    /// processor even when a GPU backend is registered.
+    pub fn load(model_path: &Path, projector_path: &Path, prefer_cpu: bool) -> LocalResult<Self> {
         let started = Instant::now();
+        register_backends(prefer_cpu);
         let backend = LlamaBackend::init()?;
-        let model = LlamaModel::load_from_file(
-            &backend,
-            model_path,
-            &LlamaModelParams::default().with_n_gpu_layers(1000),
-        )?;
+        let params = if prefer_cpu {
+            // An empty device list leaves only the CPU.
+            LlamaModelParams::default()
+                .with_devices(&[])?
+                .with_n_gpu_layers(0)
+        } else {
+            LlamaModelParams::default().with_n_gpu_layers(1000)
+        };
+        let model = LlamaModel::load_from_file(&backend, model_path, &params)?;
         let projector = MtmdContext::init_from_file(
             projector_path
                 .to_str()
                 .ok_or("projector path must be UTF-8")?,
             &model,
             &MtmdContextParams {
-                use_gpu: true,
+                use_gpu: !prefer_cpu,
                 n_threads: 4,
                 ..Default::default()
             },
@@ -267,6 +274,95 @@ impl LocalRuntime {
     }
 }
 
+/// Whether this platform offers a choice between the GPU and the CPU. macOS
+/// always runs local models on the GPU with Metal.
+pub const DEVICE_CHOICE: bool = cfg!(target_os = "windows");
+
+/// Registers the compute backends that a model loaded now may use. Windows
+/// builds load them from DLLs: the CPU variant that best fits the processor,
+/// and the Vulkan backend unless the CPU is preferred. Each loads at most once
+/// per process and stays registered, so a later CPU preference excludes Vulkan
+/// per model instead. A backend that cannot load, such as Vulkan without a
+/// driver, is skipped. Call it only from the thread that loads models.
+pub fn register_backends(prefer_cpu: bool) {
+    #[cfg(target_os = "windows")]
+    windows_backends::register(prefer_cpu);
+    #[cfg(not(target_os = "windows"))]
+    let _ = prefer_cpu;
+}
+
+/// The device that a model loaded now would run on, on platforms that offer a
+/// choice. Call it after `register_backends` with the same preference.
+pub fn device_name(prefer_cpu: bool) -> Option<String> {
+    use llama_cpp_2::{list_llama_ggml_backend_devices, LlamaBackendDeviceType as Type};
+    if !DEVICE_CHOICE {
+        return None;
+    }
+    let devices = list_llama_ggml_backend_devices();
+    let named = |wanted: fn(&Type) -> bool| {
+        devices
+            .iter()
+            .filter(|device| wanted(&device.device_type))
+            .map(|device| device.description.trim().to_owned())
+            .collect::<Vec<_>>()
+    };
+    // llama.cpp uses every discrete GPU, and integrated GPUs only without one.
+    let mut chosen = Vec::new();
+    if !prefer_cpu {
+        chosen = named(|kind| matches!(kind, Type::Gpu));
+        if chosen.is_empty() {
+            chosen = named(|kind| matches!(kind, Type::IntegratedGpu));
+        }
+    }
+    if chosen.is_empty() {
+        chosen = named(|kind| matches!(kind, Type::Cpu));
+    }
+    (!chosen.is_empty()).then(|| chosen.join(", "))
+}
+
+/// Installed builds keep the backends in `backends` beside the program, with
+/// the CPU variants in `cpu` and Vulkan in `vulkan`. Development builds use
+/// the folder that build.rs stages.
+#[cfg(target_os = "windows")]
+mod windows_backends {
+    use std::{
+        ffi::CString,
+        path::{Path, PathBuf},
+        sync::Once,
+    };
+
+    pub(super) fn register(prefer_cpu: bool) {
+        static CPU: Once = Once::new();
+        static VULKAN: Once = Once::new();
+        let Some(folder) = folder() else {
+            static MISSING: Once = Once::new();
+            MISSING.call_once(|| eprintln!("isoboard: no llama.cpp backend folder found"));
+            return;
+        };
+        CPU.call_once(|| load(&folder.join("cpu")));
+        if !prefer_cpu {
+            VULKAN.call_once(|| load(&folder.join("vulkan")));
+        }
+    }
+
+    fn folder() -> Option<PathBuf> {
+        std::env::current_exe()
+            .ok()
+            .and_then(|program| Some(program.parent()?.join("backends")))
+            .filter(|folder| folder.is_dir())
+            .or_else(|| option_env!("ISOBOARD_LLAMA_BACKENDS").map(PathBuf::from))
+    }
+
+    fn load(folder: &Path) {
+        let Some(path) = folder.to_str().and_then(|path| CString::new(path).ok()) else {
+            return;
+        };
+        // SAFETY: the path is a valid C string. Loading only registers the
+        // backends found there, and callers serialize it with model loading.
+        unsafe { llama_cpp_sys_2::ggml_backend_load_all_from_path(path.as_ptr()) };
+    }
+}
+
 fn interrupted(
     cancellation: &CancellationToken,
     started: Instant,
@@ -293,6 +389,7 @@ mod tests {
         let mut runtime = LocalRuntime::load(
             &bundle.join("Qwen3.5-2B-Q4_K_M.gguf"),
             &bundle.join("mmproj-F16.gguf"),
+            false,
         )?;
         let prompt = "Return exactly ISOBOARD 123.";
         let token = CancellationToken::new();

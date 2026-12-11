@@ -82,6 +82,7 @@
   let overlayEnabledSaving = $state(false);
   let updateChecksSaving = $state(false);
   let keepOriginalsSaving = $state(false);
+  let preferCpuSaving = $state(false);
   const profiles = createProcessingProfilesController({ availability, session: config, errors });
   const inference = createInferenceProfilesController({ availability, session: config, errors });
   const modelCatalog = createModelCatalogController({ availability });
@@ -479,6 +480,15 @@
       .finally(() => (keepOriginalsSaving = false));
   }
 
+  function setPreferCpuInference(enabled: boolean): void {
+    if (!config.state.loaded || preferCpuSaving) return;
+    preferCpuSaving = true;
+    void config
+      .setPreferCpuInference(enabled)
+      .catch(() => undefined)
+      .finally(() => (preferCpuSaving = false));
+  }
+
   function setAutomaticUpdateChecks(enabled: boolean): void {
     if (!config.state.loaded || updateChecksSaving) return;
     updateChecksSaving = true;
@@ -737,6 +747,12 @@
           !config.state.loaded ||
           keepOriginalsSaving}
         onKeepHistoryOriginalsChange={setKeepHistoryOriginals}
+        {advanced}
+        preferCpuInference={config.current.preferCpuInference}
+        preferCpuInferenceDisabled={!availability.desktopAvailable ||
+          !config.state.loaded ||
+          preferCpuSaving}
+        onPreferCpuInferenceChange={setPreferCpuInference}
         {updates}
         automaticUpdateChecks={config.current.automaticUpdateChecks}
         automaticUpdateChecksDisabled={!availability.desktopAvailable ||

@@ -19,7 +19,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 
 [features]
 default = ["local-inference"]
-local-inference = ["dep:llama-cpp-2", "dep:encoding_rs", "dep:minijinja-contrib"]
+local-inference = ["dep:llama-cpp-2", "dep:llama-cpp-sys-2", "dep:encoding_rs", "dep:minijinja-contrib"]
 probe-runtime = [
 ]
 api-probe = ["probe-runtime", "dep:rpassword"]
@@ -87,6 +87,10 @@ tauri-plugin-single-instance = "2"
 [target.'cfg(target_os = "windows")'.dependencies]
 arboard = { version = "3.6.1", default-features = false, features = ["image-data"] }
 windows = { version = "0.62", features = ["Data_Xml_Dom", "UI_Notifications", "Win32_Foundation", "Win32_System_DataExchange", "Win32_System_Registry", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+# llama.cpp as DLLs, with each ggml backend (CPU variants and Vulkan) loaded at
+# runtime: a PC without a Vulkan driver falls back to the CPU instead of failing
+# to start. A direct dependency so build.rs can stage the DLLs for bundling.
+llama-cpp-sys-2 = { version = "=0.1.158", default-features = false, features = ["vulkan", "dynamic-backends"], optional = true }
 
 [[example]]
 name = "api_probe"

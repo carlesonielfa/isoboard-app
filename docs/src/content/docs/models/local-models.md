@@ -35,9 +35,16 @@ If a local model is not downloaded when you capture, isoboard downloads it first
 | Free disk space | About 1 GB |
 | Memory | About 1.5 GB at peak during a capture. Plan for 2 GB of free memory. |
 
-The needs are the same on macOS and Windows. On macOS, isOCR runs on the GPU. On Windows, it runs on the processor.
+The needs are the same on macOS and Windows. On macOS, isOCR runs on the GPU. On Windows, it runs on the graphics card when its driver supports Vulkan, and on the processor otherwise.
 
 isoboard shows the exact size on the download button before you start. The model loads into memory when you capture. A capture after a pause shows **Loading model** while the model starts.
+
+<!-- os:windows -->
+## Can isOCR run on the processor instead of the graphics card?
+
+On Windows, yes. In Advanced mode, go to **Settings** > **General** and turn on **Prefer CPU for local inference**. The line under it names the device isOCR runs on. The change applies the next time the model loads, usually at your next capture.
+
+Use it if captures fail or return garbled text on the graphics card, or to keep the graphics card free for other work. Captures on the processor are slower.
 
 ## What happens if the download stops?
 

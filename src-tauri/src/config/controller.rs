@@ -115,6 +115,7 @@ impl ConfigController {
             ui_mode: self.current.ui.mode.value(),
             sounds_enabled: self.current.ui.sounds_enabled,
             keep_history_originals: self.current.history.keep_originals,
+            prefer_cpu_inference: self.current.local_inference.prefer_cpu,
             automatic_update_checks: self.current.updates.check_automatically,
             overlay_enabled: self.current.capture.overlay_enabled,
             overlay_position: self.current.capture.overlay_position.value(),
@@ -375,6 +376,21 @@ impl ConfigController {
         self.check_profile_revision(expected_revision)?;
         let mut candidate = self.current.clone();
         candidate.history.keep_originals = enabled;
+        self.apply_candidate(candidate, true)
+    }
+
+    pub(crate) fn prefer_cpu_inference(&self) -> bool {
+        self.current.local_inference.prefer_cpu
+    }
+
+    pub fn set_prefer_cpu_inference(
+        &mut self,
+        enabled: bool,
+        expected_revision: u64,
+    ) -> Result<ConfigSnapshot, ConfigError> {
+        self.check_profile_revision(expected_revision)?;
+        let mut candidate = self.current.clone();
+        candidate.local_inference.prefer_cpu = enabled;
         self.apply_candidate(candidate, true)
     }
 

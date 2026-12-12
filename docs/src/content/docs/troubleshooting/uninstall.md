@@ -31,8 +31,6 @@ On Windows:
 | Saved keys | Windows Credential Manager, Windows credentials whose names contain `app.isoboard` | Provider API keys and the license key |
 | Login item | A startup entry registered with Windows | Starts isoboard at login |
 
-<!-- TODO(windows): confirm whether the Windows uninstaller offers to delete the data folder. It depends on the installer format, which is not decided. -->
-
 ## Uninstall isoboard on macOS
 
 <!-- os:macos -->
@@ -49,7 +47,7 @@ Do these steps in this order. Turning off **Launch at login** while the app stil
 1. Open the **Settings** tab → **General** and turn off **Launch at login**.
 2. Choose **Quit isoboard** in the [system tray menu](../../use/menu-bar/).
 3. Open Windows **Settings** → **Apps** → **Installed apps**. On Windows 10, this list is **Apps & features**.
-4. Find **isoboard** and choose **Uninstall**. Follow the steps.
+4. Find **isoboard** and choose **Uninstall**. To also remove your settings, History, models and the cache, select **Delete the application data** before you continue. Saved keys stay in Credential Manager.
 
 Do these steps in this order. Turning off **Launch at login** while the app still exists removes the login item cleanly.
 

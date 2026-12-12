@@ -29,8 +29,7 @@ These are the apps tested so far. This table is a work in progress and will grow
 The results below were tested on macOS. TextEdit and the Apple apps are available only on macOS.
 
 <!-- os:windows -->
-<!-- TODO(windows): the apps in this table have not been tested on Windows yet. Test the cross-platform apps there and note any differences. -->
-On Windows, the same app can paste differently than it does on macOS.
+These paste tests were done on macOS. On Windows, the same app can paste differently.
 
 | App | Text styling | Tables | Images | Notes |
 |---|:---:|:---:|:---:|---|

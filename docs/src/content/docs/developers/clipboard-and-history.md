@@ -35,8 +35,7 @@ A single shared `arboard` adapter implements the trait for every platform:
 <!-- os:macos -->
 On macOS the write runs on Tauri's main thread (`run_on_main_thread`), because AppKit and WebView pasteboard serialization stay there. Windows and Linux use a blocking worker.
 
-<!-- TODO(windows): Windows support has shipped. The owner should decide whether the clipboard path now counts as runtime-validated on Windows and update this sentence and the matching ones in spec.md and html-output.md. -->
-The shared path is not runtime-validated on Windows or Linux, and pure Wayland support is deferred. Keep platform behavior behind this interface, as the repository's platform rule requires.
+The shared path is runtime-validated on macOS and Windows. It is not validated on Linux, and pure Wayland support is deferred. Keep platform behavior behind this interface, as the repository's platform rule requires.
 
 ### Failure semantics
 

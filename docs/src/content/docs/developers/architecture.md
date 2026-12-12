@@ -50,7 +50,7 @@ All modules are under `src-tauri/src/`. `lib.rs` declares them, builds the Tauri
 
 | Module | Responsibility |
 |---|---|
-| `capture.rs`, `capture/backend.rs` | `CaptureCoordinator`, `CaptureStatus` events, image validation, the capture pipeline, and the platform `CaptureBackend` (macOS runs `/usr/sbin/screencapture`; `capture/windows.rs` opens the Snipping Tool picker through `ms-screenclip:` and reads the selected image from the clipboard) |
+| `capture.rs`, `capture/backend.rs` | `CaptureCoordinator`, `CaptureStatus` events, image validation, the capture pipeline, and the platform `CaptureBackend` (macOS runs `/usr/sbin/screencapture`; `capture/windows.rs` shows isoboard's own region picker over a still copy of the screen) |
 | `inference/` | `InferenceService`, the `ProductInference` trait, prompt rendering (`params.rs`), the provider runner, local runtime, and the three bundled prompt templates. See [Inference](../inference/) |
 | `local_models/` | Model catalog, downloads, the store, and runtime state. See [Local models](../local-models/) |
 | `rendering/` | Sanitization, style policy, image crops, plain-text derivation, and the split-stage helpers. See [HTML output](../html-output/) |

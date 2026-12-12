@@ -53,7 +53,8 @@ clipboard integration behind platform interfaces. On Windows, region capture
 uses isoboard's own picker over a still copy of the screen, there is no
 screen capture permission, and
 credentials live in Windows Credential Manager.
-The shared clipboard path is not runtime-validated on Windows or Linux yet.
+The shared clipboard path is runtime-validated on macOS and Windows, not yet on
+Linux.
 Pure Wayland support remains deferred.
 
 The menu bar provides capture, one-shot capture with a chosen Profile, history, settings, and processing status. A one-shot Profile capture does not change the active Profile.

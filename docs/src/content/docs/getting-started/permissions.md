@@ -46,7 +46,7 @@ Open **System Settings** → **Privacy & Security** → **Screen Recording** and
 ## Screen capture on Windows
 
 <!-- os:windows -->
-Windows has no screen capture permission and does not ask before an app shows notifications, so the setup guide skips its permissions step. isoboard reads your screen only when you start a capture, through the Windows Snipping Tool. See [capture part of your screen](../../use/capture/).
+Windows has no screen capture permission and does not ask before an app shows notifications, so the setup guide skips its permissions step. isoboard reads your screen only when you start a capture. See [capture part of your screen](../../use/capture/).
 
 ## Allow notifications on macOS
 

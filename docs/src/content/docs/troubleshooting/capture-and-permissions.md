@@ -1,12 +1,12 @@
 ---
 title: isoboard can't capture the screen
-description: Fix isoboard capture problems on macOS and Windows. Covers the Screen Recording permission, a required restart, the Windows Snipping Tool, blank captures and tiny selections.
+description: Fix isoboard capture problems on macOS and Windows. Covers the Screen Recording permission, a required restart, blank captures and tiny selections.
 sidebar:
   label: Capture and permissions
   order: 1
 ---
 
-Most capture problems in isoboard come from an unfinished setup, a selection that is too small, the Screen Recording permission on macOS or the Snipping Tool on Windows. The footer of the settings window names the next step. Find the message you see below, then follow its fix.
+Most capture problems in isoboard come from an unfinished setup, a selection that is too small or the Screen Recording permission on macOS. The footer of the settings window names the next step. Find the message you see below, then follow its fix.
 
 ## Screen Recording permission is required
 
@@ -80,22 +80,10 @@ For a local model, the Profile detail reads "Download the selected local model t
 
 ## The capture is cancelled when I press Escape
 
-This is expected. Pressing **Escape** in the region picker cancels the capture. On Windows that picker is the Snipping Tool. isoboard shows "screen region capture cancelled" in its status and does nothing else.
+This is expected. Pressing **Escape** in the region picker cancels the capture. isoboard shows "screen region capture cancelled" in its status and does nothing else.
 
 <!-- os:windows -->
-On Windows, isoboard also cancels the capture when the Snipping Tool closes without a selection, for example when you switch to another window while it is open.
-
-## The Windows Snipping Tool does not open
-
-<!-- os:windows -->
-You see one of these errors on Windows:
-
-- "The Windows Snipping Tool did not open."
-- "Could not open the Windows Snipping Tool."
-
-**Cause.** isoboard captures a region on Windows through the Snipping Tool region picker. Windows could not open it, or it did not appear within a few seconds.
-
-**Fix.** Capture again. If it keeps failing, check that Snipping Tool is installed and opens on its own from the **Start** menu. If it was removed, install it again from the Microsoft Store.
+On Windows, a right click also cancels, and so does switching to another window or changing your displays while the picker is open.
 
 ## The result could not be copied to the clipboard
 

@@ -27,7 +27,7 @@ Capture is unavailable until setup is complete. The footer shows **Setup incompl
 On macOS, after you start a capture, macOS shows its region picker.
 
 <!-- os:windows -->
-On Windows, after you start a capture, the Windows Snipping Tool region picker opens. isoboard reads the region you select from it.
+On Windows, after you start a capture, the screen holds still and dims, and the pointer becomes a crosshair. Your clipboard is left alone until the result is copied. To cancel, press **Esc** or right-click.
 
 1. Drag over the area you want to convert.
 2. Release to capture. isoboard starts processing at once.

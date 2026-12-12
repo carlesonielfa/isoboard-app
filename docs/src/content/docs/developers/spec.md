@@ -50,7 +50,8 @@ driver supports it and the CPU otherwise. Keep as much code
 cross-platform as possible for a later Linux release. Isolate native capture,
 permissions, shortcuts, notifications, secrets, window presentation, and
 clipboard integration behind platform interfaces. On Windows, region capture
-opens the Snipping Tool picker, there is no screen capture permission, and
+uses isoboard's own picker over a still copy of the screen, there is no
+screen capture permission, and
 credentials live in Windows Credential Manager.
 The shared clipboard path is not runtime-validated on Windows or Linux yet.
 Pure Wayland support remains deferred.
@@ -1054,9 +1055,11 @@ status overlay shares the prismatic surface and faded dot treatment, with Sora
 status titles, Inter details, and compact status badges. Captured HTML remains isolated
 from the application theme.
 The desktop adapter uses a decorated, transparent
-window with native Popover backdrop material on macOS. The frontend applies a
-translucent shell tint and backdrop blur there, with an opaque fallback on
-other platforms. Transparent macOS windows require a private API and prevent
+window with native Popover backdrop material on macOS, and acrylic on Windows
+11 builds where the system draws it (22523 and later). The frontend applies a
+translucent shell tint and backdrop blur there, with an opaque fallback
+elsewhere. With acrylic, the Windows window keeps its system frame for rounded
+corners, border and shadow. Transparent macOS windows require a private API and prevent
 App Store distribution. macOS releases are Developer ID signed and notarized.
 Windows releases are an NSIS installer that is not Authenticode signed, so
 SmartScreen may warn on first launch.

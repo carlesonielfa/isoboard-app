@@ -3,6 +3,8 @@ use tauri::{AppHandle, Manager, Runtime};
 
 #[cfg(target_os = "macos")]
 mod macos;
+#[cfg(target_os = "windows")]
+mod windows;
 
 pub(crate) fn cursor_over_window<R: Runtime>(
     window: &tauri::WebviewWindow<R>,
@@ -57,18 +59,23 @@ pub(crate) fn prepare_overlay_window<R: Runtime>(window: &tauri::WebviewWindow<R
     let _ = window;
 }
 
-/// Removes the native Windows frame so the app draws the window controls and
-/// shape.
+/// Removes the native Windows title bar so the app draws the window controls.
 ///
-/// The system frame only rounds corners to 8 px and draws its own border, so
-/// the transparent window drops it and the app shell rounds itself like macOS.
+/// Where Windows 11 draws acrylic, the main window keeps its system frame,
+/// which also gives it rounded corners, a border and a shadow. Elsewhere the
+/// frame only rounds corners to 8 px and draws its own border, so the window
+/// drops it and the app shell rounds itself like macOS.
 pub(crate) fn prepare_main_window<R: Runtime>(app: &AppHandle<R>) {
     #[cfg(target_os = "windows")]
     if let Some(window) = app.get_webview_window("main") {
         if let Err(error) = window.set_decorations(false) {
             eprintln!("isoboard: could not remove the main window title bar: {error}");
         }
-        if let Err(error) = window.set_shadow(false) {
+        if windows::acrylic_supported() {
+            if let Err(error) = windows::apply_acrylic(&window) {
+                eprintln!("isoboard: could not apply the main window backdrop: {error}");
+            }
+        } else if let Err(error) = window.set_shadow(false) {
             eprintln!("isoboard: could not remove the main window frame: {error}");
         }
     }
@@ -141,14 +148,36 @@ fn shortcut_presentation_platform() -> ShortcutPresentationPlatform {
     }
 }
 
+/// Whether the system draws a translucent backdrop behind the window: every
+/// window on macOS, and the main window where Windows 11 draws acrylic.
+fn native_backdrop(label: &str) -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        let _ = label;
+        true
+    }
+    #[cfg(target_os = "windows")]
+    {
+        label == "main" && windows::acrylic_supported()
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    {
+        let _ = label;
+        false
+    }
+}
+
 #[tauri::command]
 #[specta::specta]
-pub(crate) fn get_window_presentation_capabilities() -> PresentationCapabilities {
+pub(crate) fn get_window_presentation_capabilities(
+    window: tauri::WebviewWindow,
+) -> PresentationCapabilities {
+    let native_backdrop = native_backdrop(window.label());
     PresentationCapabilities {
-        native_backdrop: cfg!(target_os = "macos"),
+        native_backdrop,
         custom_scrollbars: cfg!(target_os = "windows"),
         custom_window_controls: cfg!(target_os = "windows"),
-        custom_window_shape: cfg!(target_os = "windows"),
+        custom_window_shape: cfg!(target_os = "windows") && !native_backdrop,
         shortcut_presentation_platform: shortcut_presentation_platform(),
     }
 }

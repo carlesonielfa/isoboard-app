@@ -106,6 +106,14 @@ required-features = ["local-probe"]
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+# A crate that build scripts share with the app is compiled once with the dev
+# profile in `cargo build`, but separately with build-override in `cargo check`
+# and clippy. Matching debug info keeps one build script hash, so llama.cpp is
+# not built a second time after switching between them. CI sets both to
+# line-tables-only.
+[profile.dev.build-override]
+debug = true
+
 [profile.release]
 codegen-units = 1
 lto = true

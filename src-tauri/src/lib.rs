@@ -26,6 +26,8 @@ mod profiles;
 mod rendering;
 mod resource_usage;
 mod screen_capture_permission;
+#[cfg(target_os = "windows")]
+mod taskbar_theme;
 mod tray_activity;
 mod tray_menu_icons;
 mod updates;
@@ -48,16 +50,49 @@ fn show_history_window<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     }
 }
 
+/// Windows hides new tray icons in an overflow menu, so the first close says
+/// where isoboard went.
+#[cfg(target_os = "windows")]
+fn notify_first_close_to_tray<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
+    let Some(config) = app.try_state::<config::SharedConfig>() else {
+        return;
+    };
+    let config_path = config
+        .lock()
+        .expect("config lock poisoned")
+        .config_path()
+        .to_path_buf();
+    match launch::take_tray_notice(&config_path) {
+        Ok(true) => notifications::still_running_in_tray(),
+        Ok(false) => {}
+        Err(error) => eprintln!("isoboard: could not record the tray notice: {error}"),
+    }
+}
+
+/// Marks a launch started by Launch at login, which stays in the background.
+const LOGIN_START_ARGUMENT: &str = "--isoboard-login-start";
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     if screen_capture_permission::run_probe_if_requested() {
         return;
     }
-    let login_launch = std::env::args_os()
-        .any(|argument| argument == std::ffi::OsStr::new("--isoboard-login-start"));
+    let login_launch =
+        std::env::args_os().any(|argument| argument == std::ffi::OsStr::new(LOGIN_START_ARGUMENT));
     let contract_builder = contracts::builder();
     let contract_handler = contract_builder.invoke_handler();
     let builder = tauri::Builder::default();
+    // A second launch, such as from the Start menu, opens the running app's
+    // window and exits. It must be the first plugin.
+    #[cfg(not(target_os = "macos"))]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, arguments, _| {
+        if !arguments
+            .iter()
+            .any(|argument| argument == LOGIN_START_ARGUMENT)
+        {
+            show_main_window(app);
+        }
+    }));
 
     builder
         .plugin(tauri_plugin_opener::init())
@@ -65,7 +100,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
-            Some(vec!["--isoboard-login-start"]),
+            Some(vec![LOGIN_START_ARGUMENT]),
         ))
         .plugin(config::global_shortcut_plugin(|app, native_id| {
             let context = {
@@ -134,6 +169,8 @@ pub fn run() {
         .setup(move |app| {
             contract_builder.mount_events(app);
             notifications::setup();
+            capture_overlay::setup(app.handle());
+            window_presentation::prepare_main_window(app.handle());
             #[cfg(target_os = "macos")]
             if let Err(error) = app
                 .handle()
@@ -190,6 +227,14 @@ pub fn run() {
                 .map_err(|error| format!("could not initialize local inference worker: {error}"))?;
             #[cfg(feature = "local-inference")]
             if let Some(worker) = inference.local_worker() {
+                worker.set_cpu_preference({
+                    let config = app.state::<config::SharedConfig>().inner().clone();
+                    std::sync::Arc::new(move || {
+                        config
+                            .lock()
+                            .is_ok_and(|config| config.prefer_cpu_inference())
+                    })
+                });
                 worker.models().set_download_completion_handler({
                     let handle = app.handle().clone();
                     std::sync::Arc::new(move |model| {
@@ -229,9 +274,7 @@ pub fn run() {
             app.manage(catalog.clone());
             catalog.start_refresh(app.handle().clone());
 
-            let idle_icon = app
-                .default_window_icon()
-                .map(|icon| icon.clone().to_owned());
+            let idle_icon = tray_activity::idle_icon(app.handle());
             let icon = idle_icon.clone();
             let mut tray = TrayIconBuilder::with_id("main")
                 .menu(&menu)
@@ -341,6 +384,8 @@ pub fn run() {
                 if let Err(error) = window.hide() {
                     eprintln!("isoboard: could not hide main window: {error}");
                 }
+                #[cfg(target_os = "windows")]
+                notify_first_close_to_tray(window.app_handle());
             }
         })
         .invoke_handler(contract_handler)

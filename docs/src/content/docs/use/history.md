@@ -6,16 +6,15 @@ sidebar:
   order: 4
 ---
 
-History lists your recent isoboard captures. Select an entry to preview its result, then copy it back to the clipboard as rich content or plain text without running the model again. isoboard keeps up to 1,000 successful results and the newest 20 failed attempts on your Mac.
+History lists your recent isoboard captures. Select an entry to preview its result, then copy it back to the clipboard as rich content or plain text without running the model again. isoboard keeps up to 1,000 successful results and the newest 20 failed attempts on your device.
 
 ## How do I open History?
 
 - Open the **History** tab in the isoboard window. It is the first tab.
-- Choose **View all history** from the **History** submenu of the menu bar menu.
+- Choose **View all history** from the **History** submenu of the menu bar or system tray menu.
 - Click the capture overlay while it is showing, and isoboard opens that capture's entry.
 
-<!-- os:macos -->
-The **History** submenu in the menu bar shows your five most recent successful results. Select one to copy it back to the clipboard. See [use isoboard from the menu bar](../menu-bar/).
+The **History** submenu in the menu bar or system tray menu shows your five most recent successful results. Select one to copy it back to the clipboard. See [use isoboard from the menu bar or system tray](../menu-bar/).
 
 ## What does History save?
 
@@ -71,7 +70,7 @@ A failed entry shows **Capture failed**, the error message and an error code. Se
 
 Deleting removes the entry from isoboard. It is not a secure erase. History has no clear-all action, so delete entries one at a time.
 
-You can see how History data is stored in [what leaves your Mac](../../privacy/data/).
+You can see how History data is stored in [what leaves your device](../../privacy/data/).
 
 ## What extra details does History show in Advanced mode?
 
@@ -95,4 +94,4 @@ History keeps up to 1,000 successful results within 500 MB and removes the oldes
 
 - [Paste results into other apps](../paste/)
 - [Capture part of your screen](../capture/)
-- [What leaves your Mac](../../privacy/data/)
+- [What leaves your device](../../privacy/data/)

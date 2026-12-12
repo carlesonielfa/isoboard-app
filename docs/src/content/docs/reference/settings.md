@@ -6,8 +6,13 @@ sidebar:
   order: 1
 ---
 
+isoboard's settings window has five tabs: **History**, **Shortcuts**, **Profiles**, **Providers** and **Settings**. This page lists the controls on the **Settings** tab, the **Basic**, **Advanced** and **Debug** switch in the footer, and the controls that Advanced mode reveals. Changes save as soon as you make them.
+
 <!-- os:macos -->
-isoboard's settings window has five tabs: **History**, **Shortcuts**, **Profiles**, **Providers** and **Settings**. This page lists the controls on the **Settings** tab, the **Basic**, **Advanced** and **Debug** switch in the footer, and the controls that Advanced mode reveals. Changes save as soon as you make them. This page is written for macOS.
+On macOS, the window keeps the standard close, minimize and zoom buttons at the top left, and the **Capture** button sits at the top right.
+
+<!-- os:windows -->
+On Windows, the window has no system title bar. Its minimize, maximize and close buttons sit in the top-right corner, and the **Capture** button sits at the top left. Drag the header to move the window. While the window is open, it has a button on the taskbar. Closing it hides it in the system tray and keeps isoboard running.
 
 ## Which tab holds which setting?
 
@@ -26,7 +31,7 @@ isoboard's settings window has five tabs: **History**, **Shortcuts**, **Profiles
 | Setting | What it does | Default |
 |---|---|---|
 | **Play sounds** | Plays short sounds when region selection starts, when the image is ready, when the result reaches the clipboard and when an error occurs. Turn it off to silence all of them, including errors. | On |
-| **Launch at login** | Starts isoboard when you log in to your Mac. A login launch stays in the menu bar and does not open the settings window. | Off |
+| **Launch at login** | Starts isoboard when you log in to your device. A login launch stays in the menu bar on macOS, or the system tray on Windows, and does not open the settings window. | Off |
 
 ### Capture status
 
@@ -34,14 +39,14 @@ The capture status is the small overlay that appears on the display where you fi
 
 | Setting | What it does | Default |
 |---|---|---|
-| **Show capture status** | Shows the overlay after each capture. When it is off, the menu bar icon, sounds and History still report each result. | On |
+| **Show capture status** | Shows the overlay after each capture. When it is off, the menu bar or system tray icon, sounds and History still report each result. | On |
 | **Position** | Chooses where the overlay appears. There are nine positions in a 3 × 3 grid: **Top left**, **Top center**, **Top right**, **Middle left**, **Center**, **Middle right**, **Bottom left**, **Bottom center** and **Bottom right**. It is unavailable while **Show capture status** is off. | **Bottom center** |
 
 ### History
 
 | Setting | What it does | Default |
 |---|---|---|
-| **Keep original screenshots** | Keeps the full-resolution image of your most recent captures on this Mac. Turning it off deletes the ones already kept. Select the label to show this note. | On |
+| **Keep original screenshots** | Keeps the full-resolution image of your most recent captures on this device. Turning it off deletes the ones already kept. Select the label to show this note. | On |
 
 ### License
 
@@ -50,10 +55,10 @@ The **License** section shows your license status and the controls to buy, activ
 | Control | What it does |
 |---|---|
 | Status line | Shows "Commercial trial ends (date). Personal use is free.", "Free for personal use. License required for commercial use." (with **Free** in a heart badge) or "Licensed for personal and commercial use." |
-| **Continue without a license key** | Starts the seven-day evaluation. It appears only before you choose. |
+| **Continue without a license key** | Starts the 14-day evaluation. It appears only before you choose. |
 | **Get a license** | Opens Polar checkout in your browser. |
 | **License key** and the activate button | Validates a key you paste. |
-| **Remove license** | Deletes the saved key from this Mac. It does not cancel the purchase. |
+| **Remove license** | Deletes the saved key from this device. It does not cancel the purchase. |
 | **Email support** | Opens an email draft to support@isoboard.app. It appears once a license is active. |
 | **Retry** | Checks the license again after an error. |
 | **License terms**, **Commercial terms**, **Privacy** | Open the bundled documents. |
@@ -68,7 +73,7 @@ See [pricing and licensing](../../license/pricing-and-licensing/) and [buy and a
 | **Check for updates** | Checks for a newer isoboard release now. When an update has downloaded, it becomes **Update & relaunch**, and the **Settings** tab shows a **!**. |
 | **What's new** | Release notes, newest first. The installed version is marked **Current**. After a check, the newest version is marked **Latest**, including versions you have not installed yet. |
 | **Check for updates automatically** | Checks shortly after launch and every six hours, and downloads updates in the background. isoboard asks before it restarts. On by default. |
-| **Configuration file** | Select the label to show the full path to `config.toml`, which you can select and copy. **Show file** reveals it in Finder. Settings in the file that this version ignores, such as a misspelled name, are listed below the row. See the [configuration file reference](../configuration-file/). |
+| **Configuration file** | Select the label to show the full path to `config.toml`, which you can select and copy. **Show file** reveals it in Finder on macOS or File Explorer on Windows. Settings in the file that this version ignores, such as a misspelled name, are listed below the row. See the [configuration file reference](../configuration-file/). |
 | **Third-party notices**, **MPL source code** | Open the bundled notices and source-access instructions in your default text viewer. |
 | **Restart initial setup** | Shows the setup guide again. It changes no settings. The setup guide is shown while setup is incomplete, and **Set up later** hides it for the current session. |
 | **Documentation** | Opens this documentation site in your browser. Info buttons (**i**) next to settings across the window open the page about that setting. |
@@ -95,6 +100,7 @@ The footer switch is labeled **Display mode**. It sets how many controls the set
 | **Profiles** tab, **Model** | **Temperature** (Advanced mode) | Sets the sampling temperature from 0 to 2. Empty uses the provider default. It is hidden for models that do not support it. |
 | **Profiles** tab, **Model** | **Max output tokens** (Advanced mode) | Limits the length of the reply. Empty uses the provider default. |
 | **Profiles** tab, **Model** | **Request timeout (seconds)** (Advanced mode) | Sets how long to wait for the whole response, Empty uses 120 seconds. |
+| **Settings** tab, **General** | **Prefer CPU for local inference** (Advanced mode, Windows) | Runs isOCR on the processor instead of the graphics card. The line under it names the device isOCR runs on. It applies when the model next loads. See [local models](../../models/local-models/#can-isocr-run-on-the-processor-instead-of-the-graphics-card). |
 | **History** tab, entry details | **Conversion mode** (Advanced mode) | Shows how the conversion options were applied. |
 | **History** tab, entry details | **Additional Rules** row (Advanced mode) | Shown even when the entry used no rules. Basic mode hides it when empty. |
 | **History** tab, entry details | Original image size (Advanced mode) | Shows the size of the captured image. |
@@ -107,8 +113,7 @@ If a Profile has an invalid **Temperature**, **Max output tokens** or **Request 
 
 ## Where are settings stored?
 
-<!-- os:macos -->
-Most settings live in `~/Library/Application Support/app.isoboard/config.toml`. **Launch at login** is registered with macOS instead. API keys and the license key live in the macOS Keychain. See the [configuration file reference](../configuration-file/) and [what leaves your Mac](../../privacy/data/).
+Most settings live in `config.toml`: `~/Library/Application Support/app.isoboard/config.toml` on macOS, or `%APPDATA%\app.isoboard\config.toml` on Windows. **Launch at login** is registered with the system instead. API keys and the license key live in the Keychain on macOS and in Windows Credential Manager on Windows. See the [configuration file reference](../configuration-file/) and [what leaves your device](../../privacy/data/).
 
 ## Frequently asked questions
 

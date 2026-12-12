@@ -1,11 +1,12 @@
 {
   "name": "isoboard",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "Turn screenshots and images into content you can paste into other apps",
   "private": true,
   "type": "module",
   "scripts": {
     "menu-icons": "bun scripts/export-menu-icons.mjs",
+    "windows-icon": "bun scripts/export-windows-icon.mjs",
     "dev": "bun run bindings && vite dev",
     "build": "bun run bindings && vite build",
     "preview": "vite preview",

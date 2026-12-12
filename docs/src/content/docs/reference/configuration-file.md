@@ -6,8 +6,7 @@ sidebar:
   order: 3
 ---
 
-<!-- os:macos -->
-isoboard stores its settings in a TOML file named `config.toml`. Most people never need to edit it, because every setting has a control in the app. Advanced users can read this page to edit the file by hand. The file lives in `~/Library/Application Support/app.isoboard/`, and isoboard reloads it when it changes. This page is written for macOS.
+isoboard stores its settings in a TOML file named `config.toml`. Most people never need to edit it, because every setting has a control in the app. Advanced users can read this page to edit the file by hand. The file lives in the isoboard data folder, and isoboard reloads it when it changes. The file format is the same on macOS and Windows.
 
 :::caution
 Keep a backup before you edit. When you change a setting in the app window, isoboard updates only the values that changed and keeps your comments and layout. Comments attached to a setting or Profile that you remove in the app are removed with it.
@@ -16,7 +15,12 @@ Keep a backup before you edit. When you change a setting in the app window, isob
 ## Where is the configuration file?
 
 <!-- os:macos -->
-`~/Library/Application Support/app.isoboard/config.toml`. The **Settings** tab → **About** shows the full path under **Configuration file**. isoboard creates the file with the defaults on first launch.
+On macOS: `~/Library/Application Support/app.isoboard/config.toml`.
+
+<!-- os:windows -->
+On Windows: `%APPDATA%\app.isoboard\config.toml`.
+
+The **Settings** tab → **About** shows the full path under **Configuration file**. isoboard creates the file with the defaults on first launch.
 
 Other data sits in the same folder, next to `config.toml`:
 
@@ -26,7 +30,7 @@ Other data sits in the same folder, next to `config.toml`:
 | `history.sqlite3` | History |
 | `licensing.json`, `commercial-license.json` | Evaluation dates and cached license rights |
 
-API keys and the license key are never in this file. They are in the macOS Keychain. See [what leaves your Mac](../../privacy/data/). Developers building isoboard from source use a different location. See the [developer documentation](../../developers/configuration/).
+API keys and the license key are never in this file. They are in the Keychain on macOS and in Windows Credential Manager on Windows. See [what leaves your device](../../privacy/data/). Developers building isoboard from source use a different location. See the [developer documentation](../../developers/configuration/).
 
 ## What does the default file look like?
 
@@ -149,13 +153,21 @@ profile_id = "profile-1"
 |---|---|---|---|
 | `keep_originals` | boolean | `true` | The **Keep original screenshots** switch. Keeps the full-resolution image of the 50 most recent captures. Setting it to `false` in the app also deletes the images already kept. |
 
+## [local_inference]
+
+isoboard writes this table only while a value differs from its default.
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `prefer_cpu` | boolean | `false` | The **Prefer CPU for local inference** switch. Runs isOCR on the processor even when the graphics card supports it. Windows only; macOS ignores it. Applies when the model next loads. |
+
 ## How are shortcuts written?
 
 A shortcut is one or more modifiers followed by one key, joined with `+`. The in-app recorder writes this form.
 
 | Part | Values |
 |---|---|
-| Modifiers | `CommandOrControl` (`⌘ Cmd` on a Mac), `Control` (`⌃ Control`), `Alt` (`⌥ Option`), `Shift` (`⇧ Shift`) |
+| Modifiers | `CommandOrControl` (`⌘ Cmd` on macOS, `Ctrl` on Windows), `Control` (`⌃ Control` on macOS, `Ctrl` on Windows), `Alt` (`⌥ Option` on macOS, `Alt` on Windows), `Shift` (`⇧ Shift`) |
 | Letters | `KeyA` to `KeyZ` |
 | Digits | `Digit0` to `Digit9`. The default capture shortcut writes the digit as `2`, and both forms work. |
 | Other keys | `Space`, `Enter`, `Tab`, `Backspace`, `Delete`, `Escape`, `Insert`, `Home`, `End`, `PageUp`, `PageDown`, `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`, `F1` to `F24`, `Numpad0` to `Numpad9`, and punctuation keys such as `Minus`, `Comma`, `Period`, `Slash`, `Semicolon`, `Quote`, `Backquote`, `BracketLeft`, `BracketRight` and `Backslash` |
@@ -257,7 +269,7 @@ credential_ref = "fedcba9876543210fedcba9876543210"
 | `provisioned_providers` | array of strings | `[]` | Providers whose starting Profiles isoboard already created. It stops isoboard from recreating Profiles you deleted. Remove an entry to let isoboard create the starting Profiles again for a connected provider. |
 | `providers.<id>` | table | None | One table per provider. The key must be `local`, `openai_api`, `anthropic_api`, `gemini_api` or `openai_compatible`. |
 | `providers.<id>.endpoint` | string | Omitted | Only `openai_compatible` accepts it, and that provider requires it. |
-| `providers.<id>.credential_ref` | string | Omitted | An opaque reference to the key in the macOS Keychain. isoboard creates and manages it. |
+| `providers.<id>.credential_ref` | string | Omitted | An opaque reference to the key in the macOS Keychain or Windows Credential Manager. isoboard creates and manages it. |
 
 Endpoint rules: the URL must use `https://`, except `http://` is allowed for `localhost`, `127.0.0.1` and `[::1]`. A violation gives "inference endpoint must use HTTPS (HTTP is allowed only for localhost)". A missing endpoint on the compatible provider gives "openai_compatible providers require an endpoint".
 
@@ -293,7 +305,7 @@ Yes. isoboard reloads the file shortly after you save it. An invalid edit is rej
 
 **Where does isoboard store my API key?**
 
-In the macOS Keychain, never in `config.toml`. The file holds only an opaque reference. See [what leaves your Mac](../../privacy/data/).
+In the Keychain on macOS and in Windows Credential Manager on Windows, never in `config.toml`. The file holds only an opaque reference. See [what leaves your device](../../privacy/data/).
 
 **How do I reset the configuration file?**
 

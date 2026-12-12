@@ -6,7 +6,7 @@ sidebar:
   order: 7
 ---
 
-isoboard can send captures to any server that speaks the OpenAI chat API, including Ollama and LM Studio. Enter the server's endpoint URL on the **Providers** tab, then type the ID of a vision-capable model in a Profile. A server on your own Mac keeps images on your device.
+isoboard can send captures to any server that speaks the OpenAI chat API, including Ollama and LM Studio. Enter the server's endpoint URL on the **Providers** tab, then type the ID of a vision-capable model in a Profile. A server on your own device keeps images on your device.
 
 ## How do I connect an OpenAI-compatible server?
 
@@ -32,12 +32,11 @@ The model must accept images, because isoboard sends the capture as an image. A 
 
 ## Is it private?
 
-It depends on where the server runs. A server on your own Mac keeps the image on your device, similar to a [local model](../local-models/). A remote server receives the image, and its operator applies its own policies. See [what leaves your Mac](../../privacy/data/).
+It depends on where the server runs. A server on your own device keeps the image on your device, similar to a [local model](../local-models/). A remote server receives the image, and its operator applies its own policies. See [what leaves your device](../../privacy/data/).
 
 ## Where is my API key stored?
 
-<!-- os:macos -->
-In the macOS Keychain, never in the configuration file. A saved key appears as dots in **API key (optional)**. Changing the endpoint keeps the saved key. Paste a new key to replace it, or click the trash button next to the field and confirm **Remove key** to delete it from this Mac. The endpoint stays saved. See [where isoboard stores your data](../../privacy/data/).
+In the Keychain on macOS or in Windows Credential Manager on Windows, never in the configuration file. A saved key appears as dots in **API key (optional)**. Changing the endpoint keeps the saved key. Paste a new key to replace it, or click the trash button next to the field and confirm **Remove key** to delete it from this device. The endpoint stays saved. See [where isoboard stores your data](../../privacy/data/).
 
 ## Troubleshooting
 

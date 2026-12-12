@@ -141,7 +141,7 @@ History's copy actions derive text from the saved sanitized body, so older entri
 
 ## What is not covered
 
-RTF remains later representation work. The shared clipboard path is not runtime-validated on Windows or Linux, and pure Wayland support is deferred. See [Clipboard and history](../clipboard-and-history/).
+RTF remains later representation work. The shared clipboard path is runtime-validated on macOS and Windows, not on Linux, and pure Wayland support is deferred. See [Clipboard and history](../clipboard-and-history/).
 
 ## Related
 

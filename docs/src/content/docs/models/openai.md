@@ -6,8 +6,7 @@ sidebar:
   order: 3
 ---
 
-<!-- os:macos -->
-You can use isoboard with your own OpenAI API key. Create a key in your OpenAI account, paste it into the **OpenAI** row on the **Providers** tab, and pick an image-capable model in a Profile. isoboard stores the key in the macOS Keychain, and OpenAI bills you directly for usage.
+You can use isoboard with your own OpenAI API key. Create a key in your OpenAI account, paste it into the **OpenAI** row on the **Providers** tab, and pick an image-capable model in a Profile. isoboard stores the key in the Keychain on macOS or in Windows Credential Manager on Windows, and OpenAI bills you directly for usage.
 
 ## How do I connect OpenAI?
 
@@ -28,8 +27,7 @@ Any OpenAI model that accepts images as input. In the **Profiles** tab, choose *
 
 ## Where does isoboard store my key?
 
-<!-- os:macos -->
-In the macOS Keychain, never in the configuration file. isoboard does not show the key again after you save it. A saved key appears as dots in **API key**. Paste a new key to replace it, or click the trash button next to the field and confirm **Remove key** to delete it from this Mac. See [where isoboard stores your data](../../privacy/data/).
+In the Keychain on macOS or in Windows Credential Manager on Windows, never in the configuration file. isoboard does not show the key again after you save it. A saved key appears as dots in **API key**. Paste a new key to replace it, or click the trash button next to the field and confirm **Remove key** to delete it from this device. See [where isoboard stores your data](../../privacy/data/).
 
 ## Who pays for the usage?
 
@@ -50,4 +48,4 @@ More fixes: [provider errors](../../troubleshooting/provider-errors/).
 
 - [Choose a local model or an AI provider](../choose-a-model/)
 - [Profiles](../../use/profiles/)
-- [What leaves your Mac](../../privacy/data/)
+- [What leaves your device](../../privacy/data/)

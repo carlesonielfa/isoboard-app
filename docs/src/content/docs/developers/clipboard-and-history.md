@@ -33,9 +33,9 @@ A single shared `arboard` adapter implements the trait for every platform:
 - HTML is written with `set_html(html, Some(plain_text))`, so both representations land in one item. Plain text uses `set_text`.
 
 <!-- os:macos -->
-On macOS the write runs on Tauri's main thread (`run_on_main_thread`), because AppKit and WebView pasteboard serialization stay there. Other platforms use a blocking worker.
+On macOS the write runs on Tauri's main thread (`run_on_main_thread`), because AppKit and WebView pasteboard serialization stay there. Windows and Linux use a blocking worker.
 
-The shared path is not runtime-validated on Windows or Linux, and pure Wayland support is deferred. Keep platform behavior behind this interface, as the repository's platform rule requires.
+The shared path is runtime-validated on macOS and Windows. It is not validated on Linux, and pure Wayland support is deferred. Keep platform behavior behind this interface, as the repository's platform rule requires.
 
 ### Failure semantics
 

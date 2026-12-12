@@ -18,6 +18,7 @@
   let {
     step,
     showModelStep = false,
+    showPermissionsStep = true,
     path = 'external',
     progress,
     captureShortcut,
@@ -33,6 +34,7 @@
   }: {
     step: SetupGuideStep;
     showModelStep?: boolean;
+    showPermissionsStep?: boolean;
     path?: SetupPath;
     progress: SetupGuideProgress;
     captureShortcut: string;
@@ -75,7 +77,7 @@
   aria-label="Initial setup"
 >
   <div class="mx-auto grid w-full max-w-[58rem] gap-2">
-    <SetupProgress {step} {path} {showModelStep} {complete} />
+    <SetupProgress {step} {path} {showModelStep} {showPermissionsStep} {complete} />
 
     <div
       tabindex="-1"

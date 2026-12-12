@@ -43,11 +43,18 @@ manifest with the check, before the update downloads. isoboard never restarts on
 its own and does not install while a capture is in progress. A failed automatic
 check is silent; a failed manual check shows its error in About.
 
-The first release targets macOS 14 or later and runs as a menu bar utility. Keep
-as much code cross-platform as possible for later Windows and Linux releases.
-Isolate native capture, permissions, shortcuts, and clipboard integration behind
-platform interfaces.
-The shared clipboard path is not runtime-validated on Windows or Linux yet.
+isoboard targets macOS 14 or later on Apple silicon and Windows 10 and 11 on
+x64. It runs as a menu bar utility on macOS and from the system tray on Windows.
+Local inference uses Metal on macOS. On Windows it uses Vulkan when the GPU
+driver supports it and the CPU otherwise. Keep as much code
+cross-platform as possible for a later Linux release. Isolate native capture,
+permissions, shortcuts, notifications, secrets, window presentation, and
+clipboard integration behind platform interfaces. On Windows, region capture
+uses isoboard's own picker over a still copy of the screen, there is no
+screen capture permission, and
+credentials live in Windows Credential Manager.
+The shared clipboard path is runtime-validated on macOS and Windows, not yet on
+Linux.
 Pure Wayland support remains deferred.
 
 The menu bar provides capture, one-shot capture with a chosen Profile, history, settings, and processing status. A one-shot Profile capture does not change the active Profile.
@@ -87,8 +94,22 @@ space is reserved beside the buttons for the Sora isoboard wordmark. Its visible
 letters align vertically with the measured native button center. The buttons,
 wordmark, centered navigation, and right-aligned Capture action share one header
 row at every supported window size. Onboarding retains the
-wordmark header without navigation or capture actions. Other platforms retain standard title bars. Left-clicking
-the menu bar icon reveals and focuses it. Closing the window hides it without quitting. Reopening
+wordmark header without navigation or capture actions. On Windows, the window
+has no system frame and mirrors the macOS header: the Capture action sits at
+the left, and the wordmark sits right under app-drawn minimize, maximize, and
+close buttons in the top-right corner. The window has 16 px rounded corners
+except while maximized, and shows a taskbar button while it is open. Windows draws
+icons as they are, so the app icon there puts the white logo on a dark
+squircle tile. The tray icon is the logo alone, white on a dark taskbar and
+black on a light one, and it follows taskbar theme changes. Other
+platforms retain standard title bars. Left-clicking
+the menu bar icon reveals and focuses it. Closing the window hides it without quitting.
+On Windows, the first close also sends a one-time notification that isoboard is
+still running in the system tray, recorded in a `tray-notice-shown` marker
+beside `config.toml`. Windows and Linux keep one running instance: launching
+isoboard again reveals and focuses the existing window, except for a login
+launch. The Launch at login switch says the app starts in the system tray
+there. Reopening
 keeps the current tab and state. Losing focus does not hide the window. The
 dedicated global activation shortcut reveals and focuses it and is separate
 from capture bindings.
@@ -105,7 +126,10 @@ loading, or a red error dot after a capture failure. Its short label has a hover
 and focus detail. Settings contains the configuration file location and app version.
 
 After the licensing choice, when the configuration loads with an incomplete active profile,
-the settings surface begins with a Screen Recording permission step. It explains
+the settings surface begins with a Screen Recording permission step. Setup skips
+the step, and leaves it out of the progress bar, when screen capture is already
+allowed and the system cannot ask about notifications, as on Windows. The model
+step then has no Back action. The step explains
 the purpose of access before asking macOS, shows the current permission state,
 opens the Screen Recording pane for recovery, and automatically refreshes when
 the native window regains focus. Permission requests use the native macOS
@@ -292,6 +316,12 @@ The system region picker has no app-controlled drag audio.
 Settings contains a Play sounds switch, enabled by default. It persists as
 `[ui].sounds_enabled` in `config.toml` and gates all app cues, including errors.
 Changes apply to subsequent cues without restarting. The Settings tab uses a cog icon.
+On Windows, Advanced mode adds Prefer CPU for local inference to General, off
+by default, with the device local models run on as its description. It persists
+as `[local_inference].prefer_cpu`, written only while on, and applies when the
+local model next loads; a loaded model reloads on the chosen device at the next
+capture. While it is on, the Vulkan backend is not loaded. macOS hides the
+switch and ignores the value.
 
 - A global shortcut starts region selection. Escape and dismissed selections
   produce cancellation, without an error overlay, failure sound or failed
@@ -1026,10 +1056,14 @@ status overlay shares the prismatic surface and faded dot treatment, with Sora
 status titles, Inter details, and compact status badges. Captured HTML remains isolated
 from the application theme.
 The desktop adapter uses a decorated, transparent
-window with native Popover backdrop material on macOS. The frontend applies a
-translucent shell tint and backdrop blur there, with an opaque fallback on
-other platforms. Transparent macOS windows require a private API and prevent
-App Store distribution. Distribution and signing remain open decisions.
+window with native Popover backdrop material on macOS, and acrylic on Windows
+11 builds where the system draws it (22523 and later). The frontend applies a
+translucent shell tint and backdrop blur there, with an opaque fallback
+elsewhere. With acrylic, the Windows window keeps its system frame for rounded
+corners, border and shadow. Transparent macOS windows require a private API and prevent
+App Store distribution. macOS releases are Developer ID signed and notarized.
+Windows releases are an NSIS installer that is not Authenticode signed, so
+SmartScreen may warn on first launch.
 
 ## History formatting baseline
 

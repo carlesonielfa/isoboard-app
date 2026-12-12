@@ -1,7 +1,7 @@
 //! A dedicated native thread serializes model loading, generation, and unloading.
 
 use super::{
-    local::{Limits, LocalRuntime, Response, StopReason},
+    local::{self, Limits, LocalRuntime, Response, StopReason},
     InferenceError, InferenceProgress, ProgressCallback,
 };
 use crate::local_models::{LocalModels, ModelAssets, ModelStore, ModelUse};
@@ -30,6 +30,7 @@ struct Request {
 }
 enum Command {
     Infer(Request),
+    Device(oneshot::Sender<Option<String>>),
     Unload(Option<String>, oneshot::Sender<()>),
     Shutdown,
 }
@@ -69,11 +70,22 @@ impl Drop for WorkerOwner {
     }
 }
 
+/// Reports whether local models should run on the CPU, read at each load.
+pub type CpuPreference = Arc<dyn Fn() -> bool + Send + Sync>;
+
+struct Loaded {
+    id: String,
+    assets: ModelAssets,
+    prefer_cpu: bool,
+    runtime: LocalRuntime,
+}
+
 #[derive(Clone)]
 pub struct LocalWorker {
     owner: Arc<WorkerOwner>,
     models: Arc<LocalModels>,
     loads: Arc<AtomicU64>,
+    cpu_preference: Arc<Mutex<Option<CpuPreference>>>,
 }
 
 impl LocalWorker {
@@ -88,10 +100,20 @@ impl LocalWorker {
         let load_count = loads.clone();
         let control = Arc::new(Mutex::new(WorkerControl::default()));
         let worker_control = control.clone();
+        let cpu_preference: Arc<Mutex<Option<CpuPreference>>> = Arc::default();
+        let preference = cpu_preference.clone();
+        let prefer_cpu = move || {
+            local::DEVICE_CHOICE
+                && preference
+                    .lock()
+                    .expect("local preference lock")
+                    .as_ref()
+                    .is_some_and(|prefer| prefer())
+        };
         let thread = std::thread::Builder::new()
             .name("isoboard-local-inference".into())
             .spawn(move || {
-                let mut loaded: Option<(String, ModelAssets, LocalRuntime)> = None;
+                let mut loaded: Option<Loaded> = None;
                 loop {
                     let command = match receiver.recv_timeout(idle) {
                         Ok(command) => command,
@@ -110,13 +132,18 @@ impl LocalWorker {
                         }
                         Command::Unload(model, reply) => {
                             if model.as_ref().is_none_or(|model| {
-                                loaded.as_ref().is_some_and(|(id, _, _)| id == model)
+                                loaded.as_ref().is_some_and(|loaded| loaded.id == *model)
                                     || matches!(state.phase(), Phase::Failed(id) if id == *model)
                             }) {
                                 loaded = None;
                                 state.set_phase(Phase::Sleeping);
                             }
                             let _ = reply.send(());
+                        }
+                        Command::Device(reply) => {
+                            let prefer_cpu = prefer_cpu();
+                            local::register_backends(prefer_cpu);
+                            let _ = reply.send(local::device_name(prefer_cpu));
                         }
                         Command::Infer(request) => {
                             {
@@ -131,8 +158,11 @@ impl LocalWorker {
                                 let _ = request.reply.send(Err(InferenceError::Cancelled));
                                 continue;
                             }
-                            if !loaded.as_ref().is_some_and(|(id, assets, _)| {
-                                id == &request.id && assets == &request.assets
+                            let prefer_cpu = prefer_cpu();
+                            if !loaded.as_ref().is_some_and(|loaded| {
+                                loaded.id == request.id
+                                    && loaded.assets == request.assets
+                                    && loaded.prefer_cpu == prefer_cpu
                             }) {
                                 loaded = None;
                                 state.set_phase(Phase::Loading(request.id.clone()));
@@ -144,14 +174,16 @@ impl LocalWorker {
                                 match LocalRuntime::load(
                                     &request.assets.model,
                                     &request.assets.projector,
+                                    prefer_cpu,
                                 ) {
                                     Ok(runtime) => {
                                         load_count.fetch_add(1, Ordering::Relaxed);
-                                        loaded = Some((
-                                            request.id.clone(),
-                                            request.assets.clone(),
+                                        loaded = Some(Loaded {
+                                            id: request.id.clone(),
+                                            assets: request.assets.clone(),
+                                            prefer_cpu,
                                             runtime,
-                                        ))
+                                        })
                                     }
                                     Err(error) => {
                                         eprintln!("isoboard local model load failed: {error}");
@@ -169,7 +201,7 @@ impl LocalWorker {
                             let result = loaded
                                 .as_mut()
                                 .expect("loaded runtime")
-                                .2
+                                .runtime
                                 .infer(
                                     &request.prompt,
                                     request.image.as_deref(),
@@ -196,7 +228,23 @@ impl LocalWorker {
             }),
             models,
             loads,
+            cpu_preference,
         })
+    }
+    /// Sets where the preference to run on the CPU comes from. A change takes
+    /// effect when a model next loads, and a loaded model reloads for it.
+    pub fn set_cpu_preference(&self, preference: CpuPreference) {
+        *self.cpu_preference.lock().expect("local preference lock") = Some(preference);
+    }
+    /// The device a model loaded now would run on, or `None` where the
+    /// platform offers no choice. Waits for a capture that is processing.
+    pub async fn device(&self) -> Result<Option<String>, InferenceError> {
+        let (reply, receiver) = oneshot::channel();
+        self.owner
+            .sender
+            .try_send(Command::Device(reply))
+            .map_err(|_| InferenceError::Transport)?;
+        receiver.await.map_err(|_| InferenceError::Transport)
     }
     pub fn shutdown(&self) {
         self.models.cancel_all();
@@ -391,6 +439,31 @@ mod tests {
             worker.load_count(),
             1,
             "capture must reuse the warmed weights"
+        );
+    }
+
+    #[tokio::test]
+    #[ignore = "requires downloaded isOCR1 and a GPU that local inference can use"]
+    async fn live_cpu_preference_reloads_the_model_on_the_processor() {
+        use std::sync::atomic::AtomicBool;
+        let root = std::env::var("ISOBOARD_LOCAL_MODELS_ROOT").expect("set model root");
+        let worker = LocalWorker::new(ModelStore::new(root.into())).unwrap();
+        let prefer_cpu = Arc::new(AtomicBool::new(false));
+        worker.set_cpu_preference({
+            let prefer_cpu = prefer_cpu.clone();
+            Arc::new(move || prefer_cpu.load(Ordering::Relaxed))
+        });
+        let gpu = worker.device().await.unwrap().expect("a device choice");
+        worker.warm_up("isocr1-0.8b").await.unwrap();
+        prefer_cpu.store(true, Ordering::Relaxed);
+        let cpu = worker.device().await.unwrap().expect("a device choice");
+        eprintln!("GPU: {gpu}; CPU: {cpu}");
+        assert_ne!(gpu, cpu);
+        worker.warm_up("isocr1-0.8b").await.unwrap();
+        assert_eq!(
+            worker.load_count(),
+            2,
+            "the preference change reloads the model"
         );
     }
 }

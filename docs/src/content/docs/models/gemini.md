@@ -6,8 +6,7 @@ sidebar:
   order: 6
 ---
 
-<!-- os:macos -->
-You can use isoboard with your own Google Gemini API key. Create a key in Google AI Studio, paste it into the **Gemini** row on the **Providers** tab, and pick a Gemini model in a Profile. isoboard stores the key in the macOS Keychain, and Google bills you directly where your plan charges for use.
+You can use isoboard with your own Google Gemini API key. Create a key in Google AI Studio, paste it into the **Gemini** row on the **Providers** tab, and pick a Gemini model in a Profile. isoboard stores the key in the Keychain on macOS or in Windows Credential Manager on Windows, and Google bills you directly where your plan charges for use.
 
 ## How do I connect Gemini?
 
@@ -24,8 +23,7 @@ Any Gemini model that accepts images. In the **Profiles** tab, choose **Gemini**
 
 ## Where does isoboard store my key?
 
-<!-- os:macos -->
-In the macOS Keychain, never in the configuration file. isoboard does not show the key again after you save it. A saved key appears as dots in **API key**. Paste a new key to replace it, or click the trash button next to the field and confirm **Remove key** to delete it from this Mac. See [where isoboard stores your data](../../privacy/data/).
+In the Keychain on macOS or in Windows Credential Manager on Windows, never in the configuration file. isoboard does not show the key again after you save it. A saved key appears as dots in **API key**. Paste a new key to replace it, or click the trash button next to the field and confirm **Remove key** to delete it from this device. See [where isoboard stores your data](../../privacy/data/).
 
 ## Who pays for the usage?
 
@@ -48,4 +46,4 @@ More fixes: [provider errors](../../troubleshooting/provider-errors/).
 
 - [Choose a local model or an AI provider](../choose-a-model/)
 - [Profiles](../../use/profiles/)
-- [What leaves your Mac](../../privacy/data/)
+- [What leaves your device](../../privacy/data/)

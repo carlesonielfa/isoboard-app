@@ -3,7 +3,8 @@
  * used by the desktop shortcut runtime. This keeps platform-specific glyphs a
  * UI concern and leaves room for native-looking Windows and Linux presenters.
  */
-export type ShortcutPresentationPlatform = 'macos' | 'windows' | 'linux' | 'generic';
+export type { ShortcutPresentationPlatform } from '$lib/generated/bindings';
+import type { ShortcutPresentationPlatform } from '$lib/generated/bindings';
 
 export type ShortcutPresentation = {
   display: string;
@@ -84,6 +85,19 @@ function normalizeShortcutTokens(shortcut: string): string[] {
     .filter(Boolean);
 }
 
+function modifierFor(
+  token: string,
+  platform: ShortcutPresentationPlatform,
+): KeyPresentation | undefined {
+  const modifier = modifierPresentation[token];
+  if (!modifier) return undefined;
+  if (platform === 'macos') return modifier.mac;
+  // Tauri resolves CommandOrControl to Control outside macOS.
+  if (token === 'CommandOrControl' && (platform === 'windows' || platform === 'linux'))
+    return modifierPresentation.Control.generic;
+  return modifier.generic;
+}
+
 function formatShortcut(
   shortcut: string,
   platform: ShortcutPresentationPlatform,
@@ -100,8 +114,7 @@ function formatShortcut(
   const spokenParts: string[] = [];
 
   for (const token of orderedTokens) {
-    const modifier = modifierPresentation[token];
-    const presentation = modifier ? (isMac ? modifier.mac : modifier.generic) : keyForToken(token);
+    const presentation = modifierFor(token, platform) ?? keyForToken(token);
     displayParts.push(presentation.display);
     spokenParts.push(presentation.spoken);
   }

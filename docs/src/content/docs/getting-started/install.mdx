@@ -1,6 +1,6 @@
 ---
-title: Install isoboard on your Mac
-description: Check the system requirements, download isoboard or install it with Homebrew, open it for the first time and update it. isoboard needs macOS 14 Sonoma or later and runs from the menu bar.
+title: Install isoboard
+description: Check the system requirements, download isoboard, open it for the first time and update it. isoboard runs on macOS 14 Sonoma or later and on Windows 10 and 11.
 sidebar:
   label: Install
   order: 2
@@ -8,19 +8,33 @@ sidebar:
 
 import DownloadButtons from '../../../components/DownloadButtons.astro';
 
-{/* os:macos: this page is macOS-only today. Add Windows and Linux sections beside the macOS headings. */}
-
-isoboard installs like a standard Mac app and runs from the menu bar. It needs macOS 14 Sonoma or later on a Mac with Apple silicon. Download the DMG, drag isoboard to Applications, open it, and the setup guide walks you through permissions and the local model. Plan for about 1 GB of disk space and 2 GB of free memory for the local model.
+isoboard installs like a standard app for your system. It runs from the menu bar on macOS and from the system tray on Windows. Install it, open it, and the setup guide walks you through permissions and the local model. Plan for about 1 GB of disk space and 2 GB of free memory for the local model.
 
 ## What are the system requirements?
 
 {/* os:macos */}
+On macOS:
+
 | Requirement | Details |
 |---|---|
 | Operating system | macOS 14 Sonoma or later |
 | Processor | Apple silicon (M1 or later). Intel Macs are not supported. |
 | Permission | Screen Recording, to capture a region of your screen. See [permissions](../permissions/). |
-| Local model (isOCR™) | About 1 GB to download, about 1 GB of free disk space and about 2 GB of free memory. See [local models](../../models/local-models/). |
+
+{/* os:windows */}
+On Windows:
+
+| Requirement | Details |
+|---|---|
+| Operating system | Windows 10 or Windows 11 |
+| Processor | 64-bit x64 |
+| Permission | None for screen capture. See [permissions](../permissions/). |
+
+On both systems:
+
+| Requirement | Details |
+|---|---|
+| Local model (isOCR™) | About 1 GB to download, about 1 GB of free disk space and about 2 GB of free memory. On macOS it runs on the GPU. On Windows it runs on the graphics card when its driver supports Vulkan, and on the processor otherwise. See [local models](../../models/local-models/). |
 | AI provider | An internet connection and your own account or API key. Provider charges are separate. |
 | License activation | An internet connection to activate a commercial license. After activation, isoboard works offline. See [activate a license](../../license/activate/). |
 
@@ -28,16 +42,24 @@ For compatibility questions before you buy, write to support@isoboard.app.
 
 ## Where do I download isoboard?
 
-Download the DMG from [isoboard.app](https://isoboard.app) or from [GitHub Releases](https://github.com/carlesonielfa/isoboard-app/releases) on the isoboard repository. Both offer the same builds.
+{/* os:macos */}
+For macOS, download the DMG from [isoboard.app](https://isoboard.app) or from [GitHub Releases](https://github.com/carlesonielfa/isoboard-app/releases) on the isoboard repository. Both offer the same builds.
 
 <DownloadButtons />
 
 Download only from these two sources. Keep the DMG until setup is finished.
 
+{/* os:windows */}
+For Windows, download `isoboard_x64-setup.exe` from [GitHub Releases](https://github.com/carlesonielfa/isoboard-app/releases) on the isoboard repository. It runs on 64-bit Windows 10 and 11.
+
+<DownloadButtons platform="windows" />
+
+Download only from GitHub Releases.
+
 ## Can I install isoboard with Homebrew?
 
 {/* os:macos */}
-Yes. If you use [Homebrew](https://brew.sh), run:
+On macOS, yes. If you use [Homebrew](https://brew.sh), run:
 
 ```bash
 brew install --cask carlesonielfa/tap/isoboard
@@ -56,12 +78,22 @@ isoboard updates itself, so `brew upgrade` skips it unless you add `--greedy`. T
 
 After it starts, look for the isoboard icon in the menu bar at the top of your screen.
 
+## How do I install isoboard on Windows?
+
+{/* os:windows */}
+1. Run `isoboard_x64-setup.exe`.
+2. The installer is not signed, so Windows may show **Windows protected your PC**. Select **More info**, then **Run anyway**.
+3. Follow the installer's steps. It installs isoboard for your user account in `%LOCALAPPDATA%\isoboard` and needs no administrator rights.
+4. Open isoboard from the **Start** menu.
+
+After it starts, look for the isoboard icon in the system tray, at the right end of the taskbar. Windows may hide it under the **^** arrow at first. Drag the icon from there onto the taskbar to keep it in view.
+
 ## What happens the first time I open isoboard?
 
 The settings window opens by itself on the first launch. It shows the setup guide:
 
 1. **License.** Choose **Continue without a license key** to start a 14-day commercial evaluation, or **Activate commercial license** if you have a key. Personal, non-commercial use stays free after the evaluation. See [pricing and licensing](../../license/pricing-and-licensing/).
-2. **Permissions.** Allow Screen Recording, and optionally notifications. See [grant macOS permissions](../permissions/).
+2. **Permissions.** On macOS, allow Screen Recording, and optionally notifications. Windows skips this step, because no explicit permissions are needed. See [grant permissions](../permissions/).
 3. **Set up AI Model.** Download isOCR, or choose an AI provider. See [choose a local model or an AI provider](../../models/choose-a-model/).
 4. **Start capturing.** The guide shows your capture shortcut and the **Capture** button.
 
@@ -69,14 +101,21 @@ The settings window opens by itself on the first launch. It shows the setup guid
 
 ## How do I update isoboard?
 
+{/* os:macos */}
 isoboard checks for updates shortly after launch and every six hours, and downloads a new release in the background. When it is ready, the menu bar icon shows a dot and the **Settings** tab shows a **!**. Click the **!** to go to **Update & relaunch**. Choose **Update & relaunch** in the menu bar or in the **Settings** tab → **About**. isoboard does not restart on its own. To check now, choose **Check for updates** in **About**. Automatic updates stay within your major version, such as 1.x.
 
-The **Settings** tab → **About** shows the current **Version**. To update by hand, download the new DMG from [isoboard.app](https://isoboard.app), drag isoboard to **Applications** and choose **Replace** when macOS asks. Quit isoboard first if it is running.
+{/* os:macos */}
+The **Settings** tab → **About** shows the current **Version**. To update by hand on macOS, download the new DMG from [isoboard.app](https://isoboard.app), drag isoboard to **Applications** and choose **Replace** when macOS asks. Quit isoboard first if it is running.
+
+{/* os:windows */}
+isoboard checks for updates shortly after launch and every six hours, and downloads a new release in the background. When it is ready, the tray icon shows a dot and the **Settings** tab shows a **!**. Click the **!** to go to **Update & relaunch**. Choose **Update & relaunch** in the tray menu or in the **Settings** tab → **About**. isoboard closes, the installer shows its progress, and isoboard opens again. To check now, choose **Check for updates** in **About**. Automatic updates stay within your major version, such as 1.x.
+
+{/* os:windows */}
+The **Settings** tab → **About** shows the current **Version**. To update by hand on Windows, download the new `isoboard_x64-setup.exe` and run it. It replaces the installed version and closes isoboard first if it is running.
 
 Your Profiles, shortcuts, History and license are stored outside the app, so replacing the app keeps them. isoboard opens its settings window after an update so you can see the new version.
 
-{/* os:macos */}
-For where isoboard keeps its data, see [what leaves your Mac](../../privacy/data/).
+For where isoboard keeps its data, see [what leaves your device](../../privacy/data/).
 
 ## How do I uninstall isoboard?
 
@@ -86,14 +125,18 @@ See [uninstall isoboard](../../troubleshooting/uninstall/).
 
 **Does isoboard run on Intel Macs?**
 
-No. isoboard is built for Apple silicon only.
+No. On macOS, isoboard is built for Apple silicon only.
+
+**Which versions of Windows does isoboard support?**
+
+Windows 10 and Windows 11 on PCs with an x64 processor.
 
 **Does isoboard start automatically when I log in?**
 
-Not by default. Turn on **Launch at login** in the **Settings** tab → **General**. isoboard then starts in the menu bar without opening its window. See [permissions](../permissions/#launch-at-login-on-macos).
+Not by default. Turn on **Launch at login** in the **Settings** tab → **General**. isoboard then starts in the menu bar on macOS, or in the system tray on Windows, without opening its window. See launch at login on [macOS](../permissions/#launch-at-login-on-macos) or [Windows](../permissions/#launch-at-login-on-windows).
 
 ## Related
 
-- [Grant macOS permissions](../permissions/)
+- [Grant permissions](../permissions/)
 - [Make your first capture](../first-capture/)
 - [Run isOCR and other local models](../../models/local-models/)

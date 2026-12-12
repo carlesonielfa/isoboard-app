@@ -191,7 +191,11 @@ mod platform {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "windows")]
+#[path = "windows.rs"]
+mod platform;
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
 mod platform {
     use super::CaptureBackend;
     use super::{CaptureError, CaptureOutcome, CaptureRequest};

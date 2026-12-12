@@ -21,6 +21,26 @@ Desktop development works on macOS 14 or later only. The bundle targets macOS 14
 | CMake | Builds the embedded llama.cpp runtime. Install it with `brew install cmake` |
 | A stable code-signing certificate | Optional but recommended. See [Signing and permissions](#signing-and-permissions-on-macos) |
 
+<!-- os:windows -->
+### Windows
+
+Windows support is in development. The dev build runs on Windows 10 and 11, with local inference on Vulkan GPUs and the CPU. Install the toolchain with winget:
+
+```powershell
+winget install Microsoft.VisualStudio.2022.BuildTools --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.Windows11SDK.26100 --includeRecommended"
+winget install Rustlang.Rustup Oven-sh.Bun Kitware.CMake LLVM.LLVM ezwinports.make KhronosGroup.VulkanSDK Ninja-build.Ninja
+```
+
+| Tool | Notes |
+|---|---|
+| Visual Studio Build Tools | The MSVC compiler and Windows SDK for Rust and llama.cpp |
+| LLVM | llama.cpp's bindings need `libclang`. Set `LIBCLANG_PATH` to `C:\Program Files\LLVM\bin` |
+| Vulkan SDK | llama.cpp's Vulkan backend needs its headers, import library, and shader compiler. The installer sets `VULKAN_SDK`; open a new terminal after installing |
+| Ninja | Builds llama.cpp. The Visual Studio generator runs the steps of its nested Vulkan shader build out of order |
+| GNU Make | Works from PowerShell or Git Bash. The Makefile runs recipes with the `sh` from Git for Windows. Set `GIT_USR_BIN` if Git is not in `C:/Program Files/Git` |
+
+The repository's `.gitattributes` keeps LF line endings, which Prettier and the binding check require. llama.cpp is built as DLLs. The bundle ships them, with the Microsoft C++ runtime DLLs from the Build Tools redistributable folder, beside `isoboard.exe`, so users need no Visual C++ Redistributable. `.cargo/config.toml` selects Ninja for CMake and gives it a toolchain file that builds llama.cpp's Vulkan shader generator in a short folder, which keeps the compiler within the Windows path length limit. Run Cargo from the repository root or `src-tauri` so it picks the file up. `make dev` runs the binary directly with the `app.isoboard.dev` identifier and `.dev/config.toml`. Region capture uses isoboard's own picker, and credentials live in Windows Credential Manager.
+
 ## Clone and run
 
 ```bash
@@ -75,7 +95,7 @@ Run `make help` for the short list. Every target is below.
 | `make build` | Build the frontend (`frontend-build`) |
 | `make bundle` | Build the desktop bundle (`desktop-build`, which runs `bun run tauri build`) |
 | `make beta APPLE_SIGNING_IDENTITY="<certificate>"` | Build a signed test app and DMG without notarization |
-| `make release` | Build, notarize and verify the release app and DMG. See [Releases and notices](../releases-and-notices/) |
+| `make release` | Build the release: the notarized app and DMG on macOS, the installer and its update signature on Windows. See [Releases and notices](../releases-and-notices/) |
 
 ### Provider probes
 
@@ -214,6 +234,7 @@ Put downloaded weights under the ignored `.dev/` directory. The [Local models](.
 | `bun run bindings` | Same as `make bindings` |
 | `bun run check:unused` | Report unreachable frontend files with Knip. Review unused exports separately, because a re-export can keep a component reachable |
 | `bun run menu-icons` | Export the tray menu icons to `src-tauri/icons/menu` |
+| `bun run windows-icon` | Draw the Windows app icon, `src-tauri/icons/icon.ico`, from `src-tauri/icons/windows/tile.json` |
 | `bun scripts/render-capture-sounds.mjs` | Render the capture sound cues |
 | `python3 scripts/add-local-model.py --help` | Add a pinned Hugging Face model to the catalog. See [Local models](../local-models/) |
 

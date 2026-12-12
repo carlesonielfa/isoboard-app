@@ -241,6 +241,33 @@ fn sounds_default_on_persist_and_follow_reload_without_accepting_stale_writes() 
     finish(directory);
 }
 
+/// Older builds report keys they do not know, so the preference is written
+/// only while it differs from the default.
+#[test]
+fn cpu_preference_persists_and_leaves_the_file_when_turned_off() {
+    let directory = test_path();
+    let path = directory.join("config.toml");
+    let (mut config, _) = controller(&path);
+    assert!(!config.prefer_cpu_inference());
+    let revision = config.snapshot().revision;
+    let saved = config.set_prefer_cpu_inference(true, revision).unwrap();
+    assert!(saved.prefer_cpu_inference);
+    let raw = fs::read_to_string(&path).unwrap();
+    assert!(
+        raw.contains("[local_inference]\nprefer_cpu = true"),
+        "{raw}"
+    );
+    let (restored, _) = controller(&path);
+    assert!(restored.prefer_cpu_inference());
+
+    config
+        .set_prefer_cpu_inference(false, saved.revision)
+        .unwrap();
+    let raw = fs::read_to_string(&path).unwrap();
+    assert!(!raw.contains("local_inference"), "{raw}");
+    finish(directory);
+}
+
 #[test]
 fn overlay_position_persists_and_respects_config_revisions() {
     use super::super::types::OverlayPosition;

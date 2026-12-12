@@ -1279,6 +1279,9 @@ fn restrict_database_file(path: &Path) -> Result<(), HistoryError> {
         std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))
             .map_err(|error| HistoryError::Io(format!("{}: {error}", path.display())))?;
     }
+    // Windows relies on the per-user ACL of the app data directory.
+    #[cfg(not(unix))]
+    let _ = path;
     Ok(())
 }
 

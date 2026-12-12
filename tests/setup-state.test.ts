@@ -12,6 +12,7 @@ import {
   deriveInitialSetupState,
   hasConnectedExternalProvider,
   needsInitialSetup,
+  permissionsStepNeeded,
   profileReady,
 } from '../src/lib/setup-state';
 
@@ -33,6 +34,7 @@ function snapshot(model: ModelSettingsSnapshot | null = remote): ConfigSnapshot 
     uiMode: 'basic',
     soundsEnabled: true,
     keepHistoryOriginals: true,
+    preferCpuInference: false,
     automaticUpdateChecks: true,
     overlayEnabled: true,
     overlayPosition: 'bottom_center',
@@ -197,4 +199,17 @@ test('local setup names the default profile without overwriting custom names or 
   expect(localSetupProfileName(config)).toBe('My workflow');
   config.processing.activeProfileId = 'other';
   expect(localSetupProfileName(config)).toBe('ISOCR - Default');
+});
+
+describe('permissions setup step', () => {
+  test('shows only when access is missing or the system can still ask', () => {
+    // Windows: capture needs no permission and notifications have no prompt.
+    expect(permissionsStepNeeded('granted', 'granted')).toBe(false);
+    expect(permissionsStepNeeded('granted', 'denied')).toBe(false);
+    expect(permissionsStepNeeded('granted', 'required')).toBe(true);
+    expect(permissionsStepNeeded('required', 'granted')).toBe(true);
+    expect(permissionsStepNeeded('restartRequired', 'denied')).toBe(true);
+    expect(permissionsStepNeeded('unsupported', 'unsupported')).toBe(true);
+    expect(permissionsStepNeeded('checking', 'granted')).toBeNull();
+  });
 });

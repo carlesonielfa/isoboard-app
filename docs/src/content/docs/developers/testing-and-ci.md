@@ -93,27 +93,28 @@ The licensing production test calls Polar's production validation endpoint once 
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`. It has one job, `check`, on `macos-26` with a 60-minute timeout. Superseded runs for the same ref are cancelled. The workflow has read-only repository permissions, and third-party actions are pinned to commit hashes. It sets `CARGO_PROFILE_DEV_DEBUG=line-tables-only` to keep caches small and links fast while keeping readable panic backtraces.
+`.github/workflows/ci.yml` runs on pull requests and pushes to `main` that change the app, its tooling or its build inputs, including `.cargo/`. It runs one job on two platforms: `check` on `macos-26` with a 60-minute timeout, and `check-windows` on `windows-2025` with a 90-minute timeout, since a cold cache also builds llama.cpp. A failure on one platform does not cancel the other. Steps run in Bash, which is Git Bash on Windows. Superseded runs for the same ref are cancelled. The workflow has read-only repository permissions, and third-party actions are pinned to commit hashes. It sets `CARGO_PROFILE_DEV_DEBUG=line-tables-only` to keep caches small and links fast while keeping readable panic backtraces, and `CARGO_PROFILE_DEV_BUILD_OVERRIDE_DEBUG` to the same value. The two must match: otherwise clippy and `cargo check` compile the llama.cpp build script with a different hash than `cargo build` and `cargo test`, and llama.cpp is built twice. `src-tauri/Cargo.toml` matches them for local builds.
 
 Steps in order:
 
 1. Check out the code.
-2. Install Bun 1.3.6.
-3. Install the stable Rust toolchain with `rustfmt` and `clippy`.
-4. Restore the Cargo cache for `src-tauri`.
-5. `make install`.
-6. `bunx vite build`. Tauri embeds the frontend at compile time, so the build output must exist before any Cargo step. The committed bindings are enough for Vite.
-7. `make format-check`.
-8. `make lint`.
-9. `make bindings-check`.
-10. Type-check with `svelte-kit sync`, `svelte-check`, and `make desktop-check`. CI calls the tools directly because the package scripts regenerate bindings and CI already verified them.
-11. Test with `bun test` and `make desktop-test`.
+2. On Windows only, install the Vulkan SDK from LunarG, and Ninja and Make from Chocolatey when the runner lacks them. Keep the SDK version in step with the Vulkan-Headers entry in `THIRD_PARTY_NOTICES.txt`.
+3. Install Bun 1.3.6.
+4. Install the stable Rust toolchain with `rustfmt` and `clippy`.
+5. Restore the Cargo cache for `src-tauri`.
+6. `make install`.
+7. `bun x vite build`. Tauri embeds the frontend at compile time, so the build output must exist before any Cargo step. The committed bindings are enough for Vite.
+8. `make format-check`.
+9. `make lint`.
+10. `make bindings-check`.
+11. Type-check with `svelte-kit sync`, `svelte-check`, and `make desktop-check`. CI calls the tools directly because the package scripts regenerate bindings and CI already verified them.
+12. Test with `bun test` and `make desktop-test`.
 
-Reproduce a CI failure locally with the matching `make` target. Only macOS is a supported CI target today. Add Windows and Linux jobs when those platforms are validated.
+Reproduce a CI failure locally with the matching `make` target. Add a Linux job when Linux is supported.
 
 ## Release workflow
 
-`.github/workflows/release.yml` builds, notarizes and drafts a GitHub release when a version tag is pushed. It runs `make release` with secrets from the `release` environment. See [Releases and notices](../releases-and-notices/#release-workflow).
+`.github/workflows/release.yml` builds the macOS and Windows releases when a version tag is pushed, merges their update manifests and drafts a GitHub release. Each platform job runs `make release` with secrets from the `release` environment. The Windows job installs its build tools with the same `.github/actions/windows-build-tools` action as CI. See [Releases and notices](../releases-and-notices/#release-workflow).
 
 ## Contributor Agreement workflow
 

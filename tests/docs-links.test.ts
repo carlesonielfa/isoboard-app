@@ -1,7 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { docsLinks, docsUrl, providerDocsLinks, type DocsLink } from '../src/lib/docs-links';
+import {
+  docsLinks,
+  docsUrl,
+  platformDocsLinks,
+  providerDocsLinks,
+  type DocsLink,
+} from '../src/lib/docs-links';
 import { PRODUCT_CONFIG } from '../src/lib/generated/bindings';
 
 const DOCS_ROOT = join(import.meta.dir, '../docs/src/content/docs');
@@ -27,6 +33,9 @@ function pageSource(page: string): string | null {
 
 const links: [string, DocsLink][] = [
   ...Object.entries(docsLinks),
+  ...Object.entries(platformDocsLinks).flatMap(([platform, help]) =>
+    Object.entries(help).map(([kind, link]): [string, DocsLink] => [`${platform}.${kind}`, link]),
+  ),
   ...Object.entries(providerDocsLinks).flatMap(([backend, provider]) =>
     Object.entries(provider)
       .filter((entry): entry is [string, DocsLink] => entry[1] !== null)

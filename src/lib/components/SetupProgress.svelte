@@ -5,26 +5,27 @@
     step,
     path = 'local',
     showModelStep = false,
+    showPermissionsStep = true,
     complete = [],
   }: {
     step: SetupStep;
     path?: SetupPath;
     showModelStep?: boolean;
+    /** False when setup skipped Permissions because nothing needed a request. */
+    showPermissionsStep?: boolean;
     complete?: SetupStep[];
   } = $props();
 
   const steps: { id: SetupStep; label: string }[] = $derived([
-    { id: 'permissions', label: 'Permissions' },
+    ...(showPermissionsStep ? [{ id: 'permissions' as const, label: 'Permissions' }] : []),
     { id: path === 'local' ? 'local' : 'provider', label: 'Set up AI Model' },
     ...(showModelStep ? [{ id: 'profile' as const, label: 'Model' }] : []),
     { id: 'capture', label: 'Start capturing' },
   ]);
+  const columns: Record<number, string> = { 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' };
 </script>
 
-<ol
-  class={`m-0 grid list-none gap-1 p-0 ${steps.length === 3 ? 'grid-cols-3' : 'grid-cols-4'}`}
-  aria-label="Setup progress"
->
+<ol class={`m-0 grid list-none gap-1 p-0 ${columns[steps.length]}`} aria-label="Setup progress">
   {#each steps as item, index (item.id)}
     <li class="min-w-0">
       <div

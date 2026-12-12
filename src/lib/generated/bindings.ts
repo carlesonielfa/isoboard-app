@@ -24,6 +24,11 @@ export const commands = {
 	getAppMemoryUsage: () => __TAURI_INVOKE<AppMemoryUsage>("get_app_memory_usage"),
 	getLocalModelsState: () => __TAURI_INVOKE<LocalModelsChangedEvent>("get_local_models_state"),
 	prepareLocalModel: (model: string) => __TAURI_INVOKE<LocalModelsChangedEvent>("prepare_local_model", { model }),
+	/**
+	 *  The device local models run on with the current preference, or `None`
+	 *  where the platform offers no choice. Loads the backends it needs.
+	 */
+	getLocalInferenceDevice: () => __TAURI_INVOKE<string | null>("get_local_inference_device"),
 	downloadLocalModel: (model: string) => __TAURI_INVOKE<LocalModelsChangedEvent>("download_local_model", { model }),
 	/**
 	 *  Ask how to apply a Profile's model update, then apply it. A local model
@@ -41,6 +46,8 @@ export const commands = {
 	setSoundsEnabled: (enabled: boolean, expectedRevision: number) => __TAURI_INVOKE<ConfigSnapshot_Serialize>("set_sounds_enabled", { enabled, expectedRevision }),
 	/**  Turning originals off also deletes the ones already kept. */
 	setKeepHistoryOriginals: (enabled: boolean, expectedRevision: number) => __TAURI_INVOKE<ConfigSnapshot_Serialize>("set_keep_history_originals", { enabled, expectedRevision }),
+	/**  Takes effect when the local model next loads. */
+	setPreferCpuInference: (enabled: boolean, expectedRevision: number) => __TAURI_INVOKE<ConfigSnapshot_Serialize>("set_prefer_cpu_inference", { enabled, expectedRevision }),
 	setAutomaticUpdateChecks: (enabled: boolean, expectedRevision: number) => __TAURI_INVOKE<ConfigSnapshot_Serialize>("set_automatic_update_checks", { enabled, expectedRevision }),
 	/**  Turning the overlay off also hides one that is showing. */
 	setOverlayEnabled: (enabled: boolean, expectedRevision: number) => __TAURI_INVOKE<ConfigSnapshot_Serialize>("set_overlay_enabled", { enabled, expectedRevision }),
@@ -224,6 +231,7 @@ export type ConfigSnapshot_Deserialize = {
 	uiMode: UiMode,
 	soundsEnabled: boolean,
 	keepHistoryOriginals: boolean,
+	preferCpuInference: boolean,
 	automaticUpdateChecks: boolean,
 	overlayEnabled: boolean,
 	overlayPosition: OverlayPosition,
@@ -247,6 +255,7 @@ export type ConfigSnapshot_Serialize = {
 	uiMode: UiMode,
 	soundsEnabled: boolean,
 	keepHistoryOriginals: boolean,
+	preferCpuInference: boolean,
 	automaticUpdateChecks: boolean,
 	overlayEnabled: boolean,
 	overlayPosition: OverlayPosition,
@@ -691,6 +700,21 @@ export type PolarConfig = {
 
 export type PresentationCapabilities = {
 	nativeBackdrop: boolean,
+	/**
+	 *  The webview draws classic always-visible scrollbars, so the app styles
+	 *  its own instead of relying on system overlay scrollbars.
+	 */
+	customScrollbars: boolean,
+	/**
+	 *  The window has no native title bar, so the app header draws the
+	 *  minimize, maximize, and close buttons.
+	 */
+	customWindowControls: boolean,
+	/**
+	 *  The window has no system frame, so the app shell draws the rounded
+	 *  corners and border, except while the window is maximized.
+	 */
+	customWindowShape: boolean,
 	shortcutPresentationPlatform: ShortcutPresentationPlatform,
 };
 
@@ -832,7 +856,7 @@ export type ServiceConfig = {
 	updates: UpdatesService,
 };
 
-export type ShortcutPresentationPlatform = "macos";
+export type ShortcutPresentationPlatform = "macos" | "windows" | "linux" | "generic";
 
 export type UiMode = "basic" | "advanced" | "debug";
 

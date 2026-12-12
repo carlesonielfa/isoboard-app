@@ -41,7 +41,7 @@ Rules change the content. isoboard still cleans the result so that it is safe to
 3. If the Profile uses isOCR, choose a text-capable model for the rules. See [which model applies the rules](#which-model-applies-the-rules).
 4. Capture as usual. The pasted result follows your rules.
 
-Rules save as you type and apply from your next capture. Keep one Profile per job, such as a "Contacts" Profile that keeps names and emails and a "Notes" Profile that translates, and pick the one you need from the [menu bar](../menu-bar/) or with its own shortcut.
+Rules save as you type and apply from your next capture. Keep one Profile per job, such as a "Contacts" Profile that keeps names and emails and a "Notes" Profile that translates, and pick the one you need from the [menu bar or system tray](../menu-bar/) or with its own shortcut.
 
 ## How are rules applied?
 
@@ -69,9 +69,9 @@ isoboard never falls back to another model. If the second model is missing, the 
 
 isOCR extracts text, tables and images but cannot follow custom instructions. With isOCR as the Profile's model, rules always run in a separate pass, and the editor asks you to pick a text-capable model. isoboard does not choose a provider for you.
 
-A common setup: isOCR converts the image on your Mac, and a model from [OpenAI](../../models/openai/), [Anthropic](../../models/anthropic/) or [Gemini](../../models/gemini/) applies the rules. Only the converted content is sent, never the image. See [choose a local model or an AI provider](../../models/choose-a-model/).
+A common setup: isOCR converts the image on your device, and a model from [OpenAI](../../models/openai/), [Anthropic](../../models/anthropic/) or [Gemini](../../models/gemini/) applies the rules. Only the converted content is sent, never the image. See [choose a local model or an AI provider](../../models/choose-a-model/).
 
-## What leaves my Mac when I use rules?
+## What leaves my device when I use rules?
 
 | Setup | What is sent to a provider |
 |---|---|
@@ -79,7 +79,7 @@ A common setup: isOCR converts the image on your Mac, and a model from [OpenAI](
 | A provider does both in the same request | The image and the rules |
 | A provider does both in a separate pass | The image in the first request, the converted content in the second |
 
-See [what leaves your Mac](../../privacy/data/).
+See [what leaves your device](../../privacy/data/).
 {/* TODO(fact): Which local text-capable models can be chosen for the rules step outside Debug mode? The only non-Debug local model is isOCR, which cannot apply rules. Until then the local-only setup is not documented. */}
 
 ## How do Additional Rules work with Tables, Colors and Images?
@@ -94,7 +94,7 @@ Yes. In [History](../history/), an entry shows whether **Additional Rules** were
 
 **Can isOCR translate or reformat text?**
 
-Not by itself. isOCR extracts text and structure. Add a text-capable model for the rules in the same Profile, and isOCR still does the extraction on your Mac.
+Not by itself. isOCR extracts text and structure. Add a text-capable model for the rules in the same Profile, and isOCR still does the extraction on your device.
 
 **Does a separate pass cost more?**
 
@@ -108,4 +108,4 @@ Short, concrete rules work best. A very broad rule can change content in ways yo
 
 - [Set up Profiles](../profiles/)
 - [Choose a local model or an AI provider](../../models/choose-a-model/)
-- [What leaves your Mac](../../privacy/data/)
+- [What leaves your device](../../privacy/data/)

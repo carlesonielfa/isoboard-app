@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+- isoboard is now available on Windows 10 and 11! With an adapted layout and behavior to better suit your Windows system.
+
 ## 1.3.1
 
 - Use correct model id for Claude Haiku 5.5

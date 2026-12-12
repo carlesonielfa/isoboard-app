@@ -35,6 +35,50 @@ function link(label: string, page?: DocsPage, section?: string): DocsLink {
   return { label, url: docsUrl(page, section) };
 }
 
+/** Help for settings that work differently on each operating system. */
+export type PlatformDocsLinks = {
+  screenCapture: DocsLink;
+  notifications: DocsLink;
+  launchAtLogin: DocsLink;
+};
+
+export const platformDocsLinks: Record<'macos' | 'windows', PlatformDocsLinks> = {
+  macos: {
+    screenCapture: link(
+      'Learn about Screen Recording permission',
+      'getting-started/permissions',
+      'grant-screen-recording-permission-on-macos',
+    ),
+    notifications: link(
+      'Learn about notifications',
+      'getting-started/permissions',
+      'allow-notifications-on-macos',
+    ),
+    launchAtLogin: link(
+      'Learn about launch at login',
+      'getting-started/permissions',
+      'launch-at-login-on-macos',
+    ),
+  },
+  windows: {
+    screenCapture: link(
+      'Learn about screen capture',
+      'getting-started/permissions',
+      'screen-capture-on-windows',
+    ),
+    notifications: link(
+      'Learn about notifications',
+      'getting-started/permissions',
+      'allow-notifications-on-windows',
+    ),
+    launchAtLogin: link(
+      'Learn about launch at login',
+      'getting-started/permissions',
+      'launch-at-login-on-windows',
+    ),
+  },
+};
+
 /** In-app help targets. Section anchors are the docs heading slugs; tests check that they exist. */
 export const docsLinks = {
   home: link('Open the isoboard documentation'),
@@ -44,17 +88,12 @@ export const docsLinks = {
     'what-do-basic-advanced-and-debug-do',
   ),
 
-  screenRecording: link(
-    'Learn about Screen Recording permission',
-    'getting-started/permissions',
-    'grant-screen-recording-permission-on-macos',
-  ),
-  notifications: link(
-    'Learn about notifications',
-    'getting-started/permissions',
-    'allow-notifications-on-macos',
-  ),
   isocr: link('Learn about isOCR', 'models/local-models', 'what-is-isocr'),
+  localInferenceDevice: link(
+    'Learn about running isOCR on the processor',
+    'models/local-models',
+    'can-isocr-run-on-the-processor-instead-of-the-graphics-card',
+  ),
   chooseModel: link(
     'Learn about local models and AI providers',
     'models/choose-a-model',
@@ -71,11 +110,6 @@ export const docsLinks = {
     'how-do-i-make-the-capture',
   ),
 
-  launchAtLogin: link(
-    'Learn about launch at login',
-    'getting-started/permissions',
-    'launch-at-login-on-macos',
-  ),
   captureStatus: link('Learn about capture status', 'reference/settings', 'capture-status'),
   keepOriginals: link('Learn about original screenshots', 'use/history', 'what-does-history-save'),
   license: link(

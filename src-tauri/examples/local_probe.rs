@@ -4,7 +4,7 @@ use isoboard_lib::inference::local::{Limits, LocalResult, LocalRuntime};
 use std::{path::PathBuf, time::Duration};
 use tokio_util::sync::CancellationToken;
 
-const USAGE: &str = "local_probe MODEL MMPROJ OUTPUT_DIR [--image PNG] [--prompt FILE] [--context N] [--tokens N] [--bytes N] [--timeout-ms N] [--cancel-after-ms N] [--repeat N]";
+const USAGE: &str = "local_probe MODEL MMPROJ OUTPUT_DIR [--image PNG] [--prompt FILE] [--context N] [--tokens N] [--bytes N] [--timeout-ms N] [--cancel-after-ms N] [--repeat N] [--device gpu|cpu]";
 
 #[tokio::main]
 async fn main() -> LocalResult<()> {
@@ -20,6 +20,7 @@ async fn main() -> LocalResult<()> {
     let mut prompt_path = None;
     let mut cancel_after = None;
     let mut repeat = 1_u32;
+    let mut prefer_cpu = false;
     for pair in args[3..].as_chunks::<2>().0 {
         match pair[0].as_str() {
             "--image" => image_path = Some(PathBuf::from(&pair[1])),
@@ -30,6 +31,13 @@ async fn main() -> LocalResult<()> {
             "--timeout-ms" => limits.timeout_ms = pair[1].parse()?,
             "--cancel-after-ms" => cancel_after = Some(pair[1].parse::<u64>()?),
             "--repeat" => repeat = pair[1].parse()?,
+            "--device" => {
+                prefer_cpu = match pair[1].as_str() {
+                    "cpu" => true,
+                    "gpu" => false,
+                    _ => return Err(USAGE.into()),
+                }
+            }
             _ => return Err(USAGE.into()),
         }
     }
@@ -53,7 +61,7 @@ async fn main() -> LocalResult<()> {
             signal.cancel();
         }
     });
-    let mut runtime = LocalRuntime::load(&model, &projector)?;
+    let mut runtime = LocalRuntime::load(&model, &projector, prefer_cpu)?;
     eprintln!("Model + projector loaded in {} ms", runtime.load_ms);
     if let Some(ms) = cancel_after {
         let timer = cancellation.clone();
@@ -72,7 +80,7 @@ async fn main() -> LocalResult<()> {
         let report = serde_json::json!({
             "binding_version": "0.1.158", "model": model, "projector": projector,
             "image": image_path, "limits": limits, "thinking": false, "sampler": "greedy",
-            "threads": 4, "batch": 512, "load_ms": runtime.load_ms, "request": response,
+            "threads": 4, "batch": 512, "prefer_cpu": prefer_cpu, "load_ms": runtime.load_ms, "request": response,
         });
         std::fs::write(
             output.join(format!("report-{index}.json")),

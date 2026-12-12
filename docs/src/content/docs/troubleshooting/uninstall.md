@@ -1,15 +1,17 @@
 ---
 title: Uninstall isoboard and remove its data
-description: Uninstall isoboard from your Mac and delete its settings, History, downloaded models, Keychain items, login item and permissions. Includes older versions.
+description: Uninstall isoboard on macOS or Windows and delete its settings, History, downloaded models, saved keys, login item and permissions. Includes older versions.
 sidebar:
   label: Uninstall
   order: 6
 ---
 
-<!-- os:macos -->
-Dragging isoboard to the Trash removes the app but leaves its data. To remove everything, turn off **Launch at login**, quit and delete the app, then delete its data folder, its Keychain items and its permissions. This page covers every location, and it is written for macOS.
+Uninstalling isoboard removes the app but leaves its data. To remove everything, turn off **Launch at login**, quit and uninstall the app, then delete its data folder and its saved keys. On macOS, also remove its permissions. This page covers every location.
 
-## Which parts of isoboard stay on my Mac after I delete the app?
+## Which parts of isoboard stay on my device after I delete the app?
+
+<!-- os:macos -->
+On macOS:
 
 | Item | Location | Contains |
 |---|---|---|
@@ -19,8 +21,19 @@ Dragging isoboard to the Trash removes the app but leaves its data. To remove ev
 | Login item | A background item registered with macOS | Starts isoboard at login |
 | Permissions | **Privacy & Security** in System Settings | Screen Recording and notifications |
 
+<!-- os:windows -->
+On Windows:
+
+| Item | Location | Contains |
+|---|---|---|
+| Settings and data folder | `%APPDATA%\app.isoboard\` | `config.toml`, History database, downloaded models, license records |
+| Cache | `%LOCALAPPDATA%\app.isoboard\` | A cached copy of the public model catalog |
+| Saved keys | Windows Credential Manager, Windows credentials whose names contain `app.isoboard` | Provider API keys and the license key |
+| Login item | A startup entry registered with Windows | Starts isoboard at login |
+
 ## Uninstall isoboard on macOS
 
+<!-- os:macos -->
 1. Open the **Settings** tab → **General** and turn off **Launch at login**.
 2. Choose **Quit isoboard** in the [menu bar](../../use/menu-bar/).
 3. Open your **Applications** folder and drag **isoboard** to the Trash.
@@ -28,8 +41,19 @@ Dragging isoboard to the Trash removes the app but leaves its data. To remove ev
 
 Do these steps in this order. Turning off **Launch at login** while the app still exists removes the login item cleanly.
 
+## Uninstall isoboard on Windows
+
+<!-- os:windows -->
+1. Open the **Settings** tab → **General** and turn off **Launch at login**.
+2. Choose **Quit isoboard** in the [system tray menu](../../use/menu-bar/).
+3. Open Windows **Settings** → **Apps** → **Installed apps**. On Windows 10, this list is **Apps & features**.
+4. Find **isoboard** and choose **Uninstall**. To also remove your settings, History, models and the cache, select **Delete the application data** before you continue. Saved keys stay in Credential Manager.
+
+Do these steps in this order. Turning off **Launch at login** while the app still exists removes the login item cleanly.
+
 ## Uninstall with Homebrew
 
+<!-- os:macos -->
 If you installed isoboard with Homebrew, quit it and run:
 
 ```bash
@@ -42,15 +66,25 @@ This deletes the app and removes the login item. To also delete the data folder,
 brew uninstall --zap --cask isoboard
 ```
 
-Homebrew does not touch the Keychain items or the permissions. Remove them as described in [the Keychain section](#remove-api-keys-and-the-license-key-from-the-keychain) and [the permissions section](#remove-the-screen-recording-and-notification-permissions).
+Homebrew is available only on macOS. It does not touch the Keychain items or the permissions. Remove them as described in [the Keychain section](#remove-api-keys-and-the-license-key-from-the-keychain) and [the permissions section](#remove-the-screen-recording-and-notification-permissions).
 
 ## Delete the isoboard data folder
 
 Quit isoboard first.
 
+<!-- os:macos -->
+On macOS:
+
 1. In Finder, open the **Go** menu and choose **Go to Folder**.
 2. Paste `~/Library/Application Support/app.isoboard/` and press `↩ Return`.
 3. Move the **app.isoboard** folder to the Trash.
+
+<!-- os:windows -->
+On Windows:
+
+1. Open File Explorer.
+2. Paste `%APPDATA%` into the address bar and press **Enter**.
+3. Delete the **app.isoboard** folder.
 
 The folder holds these files and folders:
 
@@ -66,34 +100,59 @@ To free disk space and keep everything else, delete only the `models` folder. Se
 
 Then remove the cache:
 
-1. Choose **Go to Folder** again and paste `~/Library/Caches/app.isoboard/`.
+<!-- os:macos -->
+1. On macOS, choose **Go to Folder** again and paste `~/Library/Caches/app.isoboard/`.
 2. Move the folder to the Trash.
+
+<!-- os:windows -->
+On Windows, paste `%LOCALAPPDATA%` into the File Explorer address bar, press **Enter** and delete the **app.isoboard** folder.
+
 <!-- TODO(fact): Confirm whether web storage also creates ~/Library/WebKit/app.isoboard and ~/Library/HTTPStorages/app.isoboard on a clean install, and whether they hold anything users should remove. -->
 
 ## Remove API keys and the license key from the Keychain
 
-isoboard stores each provider API key and the license key in the macOS Keychain, outside the data folder. Deleting the folder does not delete them.
+<!-- os:macos -->
+On macOS, isoboard stores each provider API key and the license key in the macOS Keychain, outside the data folder. Deleting the folder does not delete them.
 
 1. Open **Keychain Access** from Applications → Utilities.
 2. Select the **login** keychain and the **Passwords** category.
 3. Search for `app.isoboard`.
 4. Select each item whose name starts with `app.isoboard.managed` and press `⌫ Delete`. Confirm.
 
+## Remove API keys and the license key from Credential Manager
+
+<!-- os:windows -->
+On Windows, isoboard stores each provider API key and the license key in Windows Credential Manager, outside the data folder. Deleting the folder or uninstalling the app does not delete them.
+
+1. Open **Credential Manager** from the **Start** menu.
+2. Select **Windows Credentials**.
+3. Under **Generic Credentials**, find each item whose name contains `app.isoboard`.
+4. Expand it and select **Remove**. Confirm.
+
 You can also remove the license key inside the app before you uninstall. Open the **Settings** tab → **License** and select **Remove license**. This does not cancel the purchase. See [buy and activate a license](../../license/activate/).
 
 :::caution
-Revoke API keys you no longer need in your provider account too. Deleting the Keychain item removes the copy on your Mac, not the key itself.
+Revoke API keys you no longer need in your provider account too. Deleting the saved key removes the copy on your device, not the key itself.
 :::
 
 ## Remove the login item
 
 Turning off **Launch at login** before you delete the app is the cleanest route. If you already deleted the app:
 
+<!-- os:macos -->
+On macOS:
+
 1. Open **System Settings** → **General** → **Login Items & Extensions**.
 2. Look for **isoboard** under **Open at Login** and **Allow in the Background**, and turn it off or remove it.
 3. If **isoboard** is missing from the list but the app still starts at login, delete `~/Library/LaunchAgents/isoboard.plist`.
 
+<!-- os:windows -->
+On Windows, open **Settings** → **Apps** → **Startup** and turn off **isoboard** if it is still listed.
+
 ## Remove the Screen Recording and notification permissions
+
+<!-- os:macos -->
+On macOS:
 
 1. Open **System Settings** → **Privacy & Security** → **Screen Recording**.
 2. Select **isoboard** and click **−**.
@@ -103,7 +162,8 @@ To reset the permission from Terminal instead, run `tccutil reset ScreenCapture 
 
 ## Remove data from earlier versions
 
-Earlier pre-release builds used the bundle identifier `com.carlesonielfa.isoboard`. The current identifier is `app.isoboard`. If you used an earlier build, also check for:
+<!-- os:macos -->
+Earlier pre-release builds were available only on macOS. They used the bundle identifier `com.carlesonielfa.isoboard`. The current identifier is `app.isoboard`. If you used an earlier build, also check for:
 
 - `~/Library/Application Support/com.carlesonielfa.isoboard/`
 - `~/Library/Caches/com.carlesonielfa.isoboard/`
@@ -120,10 +180,10 @@ No. Your license belongs to your Polar purchase, not to the app. You can install
 
 **Does uninstalling delete my captures?**
 
-Your History holds results and small thumbnails in `history.sqlite3`, and the original screenshots of your most recent captures in `history-originals/`. Deleting the data folder removes both. See [what leaves your Mac](../../privacy/data/).
+Your History holds results and small thumbnails in `history.sqlite3`, and the original screenshots of your most recent captures in `history-originals/`. Deleting the data folder removes both. See [what leaves your device](../../privacy/data/).
 
 ## Related
 
 - [Reset isoboard settings](../reset-configuration/)
 - [Install isoboard](../../getting-started/install/)
-- [What leaves your Mac](../../privacy/data/)
+- [What leaves your device](../../privacy/data/)

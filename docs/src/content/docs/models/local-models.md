@@ -1,12 +1,12 @@
 ---
-title: Run isOCR and other local models on your Mac
+title: Run isOCR and other local models on your device
 description: isOCR is isoboard's on-device OCR model. Learn its download size, how to download, cancel, resume and remove it, where files live, and how to use it offline.
 sidebar:
   label: Local models and isOCR
   order: 2
 ---
 
-isOCR™ is the OCR model built for isoboard. It runs on your Mac, so captures stay on your device and work offline once the model is downloaded. It needs no account or API key. You download about 1 GB once, and conversions need about 2 GB of free memory. You can pause the download and resume it later. For how isOCR compares with cloud models, see [choose a local model or an AI provider](../choose-a-model/).
+isOCR™ is the OCR model built for isoboard. It runs on your device, so captures stay on your device and work offline once the model is downloaded. It needs no account or API key. You download about 1 GB once, and conversions need about 2 GB of free memory. You can pause the download and resume it later. For how isOCR compares with cloud models, see [choose a local model or an AI provider](../choose-a-model/).
 
 ## What is isOCR?
 
@@ -35,12 +35,20 @@ If a local model is not downloaded when you capture, isoboard downloads it first
 | Free disk space | About 1 GB |
 | Memory | About 1.5 GB at peak during a capture. Plan for 2 GB of free memory. |
 
-<!-- os:macos -->
+The needs are the same on macOS and Windows. On macOS, isOCR runs on the GPU. On Windows, it runs on the graphics card when its driver supports Vulkan, and on the processor otherwise.
+
 isoboard shows the exact size on the download button before you start. The model loads into memory when you capture. A capture after a pause shows **Loading model** while the model starts.
+
+<!-- os:windows -->
+## Can isOCR run on the processor instead of the graphics card?
+
+On Windows, yes. In Advanced mode, go to **Settings** > **General** and turn on **Prefer CPU for local inference**. The line under it names the device isOCR runs on. The change applies the next time the model loads, usually at your next capture.
+
+Use it if captures fail or return garbled text on the graphics card, or to keep the graphics card free for other work. Captures on the processor are slower.
 
 ## What happens if the download stops?
 
-- **Cancel:** select the cancel button (**Cancel download; keep partial files for resume**). The partial files stay on your Mac.
+- **Cancel:** select the cancel button (**Cancel download; keep partial files for resume**). The partial files stay on your device.
 - **Resume:** select **Resume model download** and the download continues from where it stopped, including after you quit and reopen isoboard.
 - **Failure:** select **Retry model download**, or capture again to retry automatically.
 - **Verification:** isoboard checks the downloaded files before the model becomes available. You see **Verifying** at the end.
@@ -51,8 +59,15 @@ If a download keeps failing, see [model download problems](../../troubleshooting
 
 ## Where does isoboard store the model files?
 
+In the `models` folder next to your configuration file, under `<model-id>/<revision>/`:
+
 <!-- os:macos -->
-In `~/Library/Application Support/app.isoboard/models/<model-id>/<revision>/`, next to your configuration file. Downloads come from Hugging Face. Profiles that use the same model share one copy.
+- On macOS: `~/Library/Application Support/app.isoboard/models/`
+
+<!-- os:windows -->
+- On Windows: `%APPDATA%\app.isoboard\models\`
+
+Downloads come from Hugging Face. Profiles that use the same model share one copy.
 
 ## Can I use isoboard offline?
 
@@ -78,7 +93,7 @@ About 1 GB for isOCR1 0.8B.
 
 **Does isOCR send my screenshots anywhere?**
 
-No. isOCR runs on your Mac. Only the model download itself contacts Hugging Face. See [what leaves your Mac](../../privacy/data/).
+No. isOCR runs on your device. Only the model download itself contacts Hugging Face. See [what leaves your device](../../privacy/data/).
 
 **Can I use my own model file?**
 

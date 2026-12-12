@@ -20,7 +20,7 @@ fn keychain_identity(slot: SecretSlot) -> (&'static str, &'static str) {
 }
 
 pub(super) fn store(slot: SecretSlot) -> Result<Arc<dyn SecretStore>, SecretStoreError> {
-    Ok(Arc::new(MacKeychainSecretStore::new(slot)?))
+    Ok(Arc::new(KeyringSecretStore::new(slot)?))
 }
 
 pub(super) fn managed_store(
@@ -28,16 +28,16 @@ pub(super) fn managed_store(
     kind: ManagedSecretKind,
     reference: ManagedSecretRef,
 ) -> Result<Arc<dyn SecretStore>, SecretStoreError> {
-    Ok(Arc::new(MacManagedSecretStore::new(
+    Ok(Arc::new(KeyringManagedSecretStore::new(
         scope, kind, reference,
     )?))
 }
 
-struct MacKeychainSecretStore {
+struct KeyringSecretStore {
     entry: keyring::Entry,
 }
 
-impl MacKeychainSecretStore {
+impl KeyringSecretStore {
     fn new(slot: SecretSlot) -> Result<Self, SecretStoreError> {
         let (service, account) = keychain_identity(slot);
         let entry = keyring::Entry::new(service, account).map_err(|_| SecretStoreError::Backend)?;
@@ -45,7 +45,7 @@ impl MacKeychainSecretStore {
     }
 }
 
-impl SecretStore for MacKeychainSecretStore {
+impl SecretStore for KeyringSecretStore {
     fn get(&self) -> Result<Option<Vec<u8>>, SecretStoreError> {
         match self.entry.get_secret() {
             Ok(secret) => Ok(Some(secret)),
@@ -68,13 +68,13 @@ impl SecretStore for MacKeychainSecretStore {
     }
 }
 
-struct MacManagedSecretStore {
+struct KeyringManagedSecretStore {
     scope: ManagedSecretScope,
     kind: ManagedSecretKind,
     reference: ManagedSecretRef,
 }
 
-impl MacManagedSecretStore {
+impl KeyringManagedSecretStore {
     fn new(
         scope: ManagedSecretScope,
         kind: ManagedSecretKind,
@@ -102,7 +102,7 @@ impl MacManagedSecretStore {
     }
 }
 
-impl SecretStore for MacManagedSecretStore {
+impl SecretStore for KeyringManagedSecretStore {
     fn get(&self) -> Result<Option<Vec<u8>>, SecretStoreError> {
         match self.entry()?.get_secret() {
             Ok(secret) => Ok(Some(secret)),

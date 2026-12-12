@@ -14,7 +14,7 @@ pub(crate) struct ArboardClipboardWriter<R: tauri::Runtime> {
     #[cfg(target_os = "macos")]
     app: tauri::AppHandle<R>,
     #[cfg(not(target_os = "macos"))]
-    _runtime: PhantomData<R>,
+    _runtime: PhantomData<fn() -> R>,
     clipboard: Arc<Mutex<Option<arboard::Clipboard>>>,
 }
 

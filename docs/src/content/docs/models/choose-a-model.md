@@ -6,16 +6,16 @@ sidebar:
   order: 1
 ---
 
-isoboard converts captures with a local model that runs on your Mac, or with an AI provider you connect using your own API key. The local model keeps images on your device, works offline after a one-time download and has no usage fees. A provider is the option for demanding captures and Additional Rules.
+isoboard converts captures with a local model that runs on your device, or with an AI provider you connect using your own API key. The local model keeps images on your device, works offline after a one-time download and has no usage fees. A provider is the option for demanding captures and Additional Rules.
 
 ## Local model or AI provider: how do they compare?
 
 | | Local model (isOCR™) | AI provider (OpenAI, Anthropic, Gemini) | OpenAI-compatible server |
 |---|---|---|---|
-| Where the image goes | Stays on your Mac | Sent to the provider | Sent to your endpoint |
+| Where the image goes | Stays on your device | Sent to the provider | Sent to your endpoint |
 | Account or key | None | Your own API key | An endpoint URL, plus a key if the server needs one |
 | Cost | No usage fees | The provider bills you per use | Depends on the server |
-| Offline | Yes, after the model is downloaded | No | Only if the server runs on your Mac or network |
+| Offline | Yes, after the model is downloaded | No | Only if the server runs on your device or network |
 | Setup | One download of about 1 GB | Paste a key | Run a server, enter its URL and a model ID |
 | Additional Rules | Needs a separate text-capable model | Supported | Supported if the model accepts text |
 
@@ -38,9 +38,9 @@ You can keep both. Each [Profile](../../use/profiles/) chooses its own model, so
 
 ## What about privacy?
 
-With a local model, the conversion happens on your Mac. With a provider, isoboard sends the image to that provider. If you convert locally and use a provider only for Additional Rules, only the extracted content goes to the provider. Choose local models for both steps to keep the whole workflow on your Mac.
+With a local model, the conversion happens on your device. With a provider, isoboard sends the image to that provider. If you convert locally and use a provider only for Additional Rules, only the extracted content goes to the provider. Choose local models for both steps to keep the whole workflow on your device.
 
-A provider applies its own terms and retention rules to what you send. See [what leaves your Mac](../../privacy/data/) for the full picture.
+A provider applies its own terms and retention rules to what you send. See [what leaves your device](../../privacy/data/) for the full picture.
 
 ## How do I set up each option?
 
@@ -52,11 +52,11 @@ A provider applies its own terms and retention rules to what you send. See [what
 
 **Do I need an API key to use isoboard?**
 
-No. isOCR runs on your Mac without an account or API key. You need a key only to use OpenAI, Anthropic, Gemini or an OpenAI-compatible server, and those providers bill you directly.
+No. isOCR runs on your device without an account or API key. You need a key only to use OpenAI, Anthropic, Gemini or an OpenAI-compatible server, and those providers bill you directly.
 
 **Can I use isoboard offline?**
 
-Yes, once the local model is downloaded. The first download needs an internet connection. Providers need a connection to their service, unless an OpenAI-compatible server runs on your own Mac or network.
+Yes, once the local model is downloaded. The first download needs an internet connection. Providers need a connection to their service, unless an OpenAI-compatible server runs on your own device or network.
 
 **Does isoboard pay for my provider usage?**
 
@@ -66,4 +66,4 @@ No. Provider charges are between you and the provider. The isoboard license is s
 
 - [Run isOCR and other local models](../local-models/)
 - [Profiles](../../use/profiles/)
-- [What leaves your Mac](../../privacy/data/)
+- [What leaves your device](../../privacy/data/)

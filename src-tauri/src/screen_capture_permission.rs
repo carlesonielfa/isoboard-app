@@ -10,7 +10,9 @@ const PROBE_ARGUMENT: &str = "--isoboard-screen-access-status";
 #[serde(rename_all = "camelCase")]
 pub(crate) enum ScreenCapturePermissionStatus {
     Granted,
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     RestartRequired,
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     Required,
     #[allow(dead_code)]
     Unsupported,
@@ -19,7 +21,10 @@ pub(crate) enum ScreenCapturePermissionStatus {
 pub(crate) fn granted() -> bool {
     #[cfg(target_os = "macos")]
     return macos::granted();
-    #[cfg(not(target_os = "macos"))]
+    // Windows has no screen capture permission.
+    #[cfg(target_os = "windows")]
+    return true;
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     false
 }
 
@@ -55,7 +60,9 @@ async fn current_status() -> Result<ScreenCapturePermissionStatus, String> {
     })
     .await
     .map_err(|error| error.to_string())?;
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(target_os = "windows")]
+    return Ok(ScreenCapturePermissionStatus::Granted);
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     Ok(ScreenCapturePermissionStatus::Unsupported)
 }
 

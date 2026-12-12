@@ -1,27 +1,24 @@
 ---
 title: What data does isoboard send or store?
-description: See what isoboard sends over the network in each mode, what it stores on your Mac, and how to delete it. Local isOCR keeps captures on your device.
+description: See what isoboard sends over the network in each mode, what it stores on your device, and how to delete it. Local isOCR keeps captures on your device.
 sidebar:
   label: Your data
   order: 1
 ---
 
-With a local model, isoboard converts captures on your Mac and sends them nowhere. With an AI provider or an OpenAI-compatible server, the capture goes to that service. isoboard has no server of its own that receives your captures. History, settings and API keys stay on your Mac.
+With a local model, isoboard converts captures on your device and sends them nowhere. With an AI provider or an OpenAI-compatible server, the capture goes to that service. isoboard has no server of its own that receives your captures. History, settings and API keys stay on your device.
 
 :::note
 This page summarizes the [privacy notice](https://isoboard.app/legal/privacy/), which governs if anything here differs.
 :::
 
-<!-- os:macos -->
-Storage paths and Keychain names on this page are for macOS.
-
-## What leaves my Mac in each mode?
+## What leaves my device in each mode?
 
 | Mode or service | What is sent | Where it goes |
 |---|---|---|
-| Local model (isOCR™) | Nothing | Stays on your Mac |
+| Local model (isOCR™) | Nothing | Stays on your device |
 | AI provider (OpenAI, Anthropic, Gemini) | The image, extracted text and your instructions, depending on the step | Directly to the provider, with your own API key |
-| OpenAI-compatible server | The same content | The endpoint you configured. It can be on your Mac or network |
+| OpenAI-compatible server | The same content | The endpoint you configured. It can be on your device or network |
 | Additional Rules with a separate provider | The extracted content, not the image | The provider chosen for the rules step |
 | License validation | Your license key, product identifiers, app version and connection information such as your IP address | Polar |
 | Model download | An ordinary web request for the model files | Hugging Face and its delivery providers |
@@ -30,7 +27,7 @@ Storage paths and Keychain names on this page are for macOS.
 
 None of these requests passes through an isoboard-operated server. Model downloads, catalog refreshes, update checks and license checks never include your captures. isoboard sends no telemetry or analytics.
 
-### What stays on my Mac when I use a local model?
+### What stays on my device when I use a local model?
 
 If you use local models for both conversion and Additional Rules, processing happens on your device. The only network traffic is the one-time model download, catalog refreshes, update checks and license checks. See [run isOCR and other local models](../../models/local-models/).
 
@@ -46,10 +43,15 @@ isoboard sends your license key, product identifiers, app version and connection
 
 Downloading isOCR connects to Hugging Face and its delivery providers. Refreshing the model catalog connects to models.dev. Checking for and downloading updates connects to GitHub. Each sees ordinary connection information such as your IP address and the requested resource. None of these requests includes your captures.
 
-## What does isoboard store on my Mac?
+## What does isoboard store on my device?
+
+isoboard keeps its files in one folder:
 
 <!-- os:macos -->
-On macOS, the app keeps its files in `~/Library/Application Support/app.isoboard/`.
+- On macOS: `~/Library/Application Support/app.isoboard/`
+
+<!-- os:windows -->
+- On Windows: `%APPDATA%\app.isoboard\`
 
 | What | Where | Contents |
 |---|---|---|
@@ -59,10 +61,15 @@ On macOS, the app keeps its files in `~/Library/Application Support/app.isoboard
 | Downloaded models | `models/` in the same folder | isOCR and other local model files |
 | Evaluation dates | `licensing.json` in the same folder | When your 14-day evaluation started |
 | License status | `commercial-license.json` in the same folder | License status. Not the full key or billing data |
-| Model catalog cache | `models.dev.catalog.json` in the macOS cache folder `~/Library/Caches/app.isoboard/` | Public model metadata that isoboard can re-download |
+| Model catalog cache | `models.dev.catalog.json` in the cache folder: `~/Library/Caches/app.isoboard/` on macOS, `%LOCALAPPDATA%\app.isoboard\` on Windows | Public model metadata that isoboard can re-download |
 
-<!-- os:macos: Windows uses Credential Manager -->
-API keys and your license key are stored in the macOS Keychain, in items whose names start with `app.isoboard`. They are not written to `config.toml`.
+API keys and your license key are not written to `config.toml`. The system keeps them:
+
+<!-- os:macos -->
+- On macOS, in the Keychain, in items whose names start with `app.isoboard`.
+
+<!-- os:windows -->
+- On Windows, in Windows Credential Manager, in Windows credentials whose names contain `app.isoboard`.
 
 ### What does History keep?
 
@@ -79,13 +86,16 @@ Installing isoboard does not give its author access to your local files. isoboar
 | One History entry | Open the **History** tab, open the entry's menu and choose **Delete** |
 | All History | Quit isoboard and delete `history.sqlite3`. The History tab has no clear-all action |
 | A downloaded model | Use the remove control next to the model. See [local models](../../models/local-models/) |
-| An API key | **Providers** tab → expand the provider → click the trash button next to **API key** and confirm. See the key section of the provider page ([OpenAI](../../models/openai/), [Anthropic](../../models/anthropic/), [Gemini](../../models/gemini/) or [OpenAI-compatible](../../models/openai-compatible/)) and the [Keychain steps](../../troubleshooting/uninstall/#remove-api-keys-and-the-license-key-from-the-keychain) |
+| An API key | **Providers** tab → expand the provider → click the trash button next to **API key** and confirm. See the key section of the provider page ([OpenAI](../../models/openai/), [Anthropic](../../models/anthropic/), [Gemini](../../models/gemini/) or [OpenAI-compatible](../../models/openai-compatible/)) and the [steps to remove saved keys](../../troubleshooting/uninstall/#remove-api-keys-and-the-license-key-from-the-keychain) |
 | The license key | **Settings** tab → **License** → **Remove license**. See [buy and activate a license](../../license/activate/) |
 | Settings and Profiles | See [reset the configuration](../../troubleshooting/reset-configuration/) |
 | Everything | See [uninstall isoboard](../../troubleshooting/uninstall/) |
 
 <!-- os:macos -->
-To delete Keychain items by hand, open Keychain Access, search for `app.isoboard`, and delete the matching items.
+To delete Keychain items by hand on macOS, open Keychain Access, search for `app.isoboard`, and delete the matching items.
+
+<!-- os:windows -->
+To delete saved keys by hand on Windows, open **Credential Manager** → **Windows Credentials** and remove the items whose names contain `app.isoboard`.
 
 Deleting an entry does not remove copies in your clipboard history, backups, clipboard managers or the apps where you pasted. Deleting `history.sqlite3` or a History entry is not a guarantee of secure erasure. Uninstalling the app can leave this folder behind, so remove it for a complete clean-up.
 
@@ -95,7 +105,7 @@ Removing the license key does not cancel your purchase or delete records that Po
 
 **Does isoboard send my screenshots to the cloud?**
 
-Only if you choose a cloud provider or a server that is not on your Mac. With isOCR, conversion happens on your device. The image goes to a provider or OpenAI-compatible endpoint only when you select one for conversion.
+Only if you choose a cloud provider or a server that is not on your device. With isOCR, conversion happens on your device. The image goes to a provider or OpenAI-compatible endpoint only when you select one for conversion.
 
 **Does isoboard keep my screenshots?**
 

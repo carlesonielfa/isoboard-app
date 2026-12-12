@@ -8,7 +8,8 @@
   import NotificationPermissionControl from '$lib/components/NotificationPermissionControl.svelte';
   import type { NotificationPermissionState } from '$lib/notification-permission.svelte';
   import type { ScreenCapturePermissionViewState } from '$lib/screen-capture-permission.svelte';
-  import { docsLinks } from '$lib/docs-links';
+  import { loadPlatformTerms, platformTerms } from '$lib/platform-terms.svelte';
+  import { onMount } from 'svelte';
 
   let {
     state,
@@ -32,6 +33,8 @@
 
   const granted = $derived(state.status === 'granted');
   const needsRestart = $derived(state.status === 'restartRequired');
+
+  onMount(() => void loadPlatformTerms());
 </script>
 
 <section class="min-h-0 flex-1 overflow-y-auto px-6 py-6" aria-label="Initial setup: permissions">
@@ -47,8 +50,8 @@
     </div>
 
     <ActionCard
-      title="Screen Recording"
-      infoLink={docsLinks.screenRecording}
+      title={platformTerms.screenCapture}
+      infoLink={platformTerms.help.screenCapture}
       description="Allow isoboard to capture the screen region you select."
       error={state.error}
       actionsVisible={!granted && state.status !== 'unsupported'}
@@ -57,7 +60,7 @@
         : needsRestart
           ? 'Access is enabled. Restart isoboard to finish.'
           : state.requested && !granted && !state.busy
-            ? 'Enable Screen Recording for isoboard in System Settings. We’ll detect the change when you return.'
+            ? `Enable ${platformTerms.screenCapture} for isoboard in ${platformTerms.settingsApp}. We’ll detect the change when you return.`
             : null}
     >
       {#snippet icon()}<CaptureIcon />{/snippet}
@@ -69,7 +72,7 @@
               ? 'success'
               : 'locked'}
           label={state.busy
-            ? 'Waiting for macOS…'
+            ? `Waiting for ${platformTerms.system}…`
             : state.status === 'checking'
               ? 'Checking…'
               : granted
@@ -106,7 +109,9 @@
                   aria-hidden="true"
                 />
               {:else}<ShieldCheck class="size-4" aria-hidden="true" />{/if}
-              {state.busy ? 'Waiting for macOS…' : 'Ask macOS for access'}
+              {state.busy
+                ? `Waiting for ${platformTerms.system}…`
+                : `Ask ${platformTerms.system} for access`}
             </Button>
           {/if}
           <Button
@@ -115,7 +120,7 @@
             disabled={state.busy}
             onclick={() => void onOpenSettings()}
           >
-            <Settings2 class="size-4" aria-hidden="true" />Open System Settings
+            <Settings2 class="size-4" aria-hidden="true" />Open {platformTerms.settingsApp}
           </Button>
         {/if}
       {/snippet}

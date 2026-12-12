@@ -1,0 +1,10 @@
+# Windows: llama.cpp's Vulkan backend builds its shader generator as a nested
+# CMake project. Ninja runs that project's steps in order, which the Visual
+# Studio generator does not when it builds custom commands in parallel. The
+# toolchain file moves the nested project to a short folder, which keeps the
+# compiler within Windows' 260-character path limit. Other targets ignore this.
+[env]
+CMAKE_GENERATOR_x86_64_pc_windows_msvc = "Ninja"
+CMAKE_GENERATOR_aarch64_pc_windows_msvc = "Ninja"
+CMAKE_TOOLCHAIN_FILE_x86_64_pc_windows_msvc = { value = ".cargo/short-external-paths.cmake", relative = true }
+CMAKE_TOOLCHAIN_FILE_aarch64_pc_windows_msvc = { value = ".cargo/short-external-paths.cmake", relative = true }

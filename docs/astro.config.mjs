@@ -15,7 +15,7 @@ export default defineConfig({
     starlight({
       title: 'isoboard',
       description:
-        'How to install and use isoboard, the macOS app that turns screenshots and images into text, tables and formatting you can paste into other apps.',
+        'How to install and use isoboard, the macOS and Windows app that turns screenshots and images into text, tables and formatting you can paste into other apps.',
       logo: { src: './src/assets/logo.svg', alt: 'isoboard' },
       favicon: '/favicon.svg',
       // English is the root locale; add `es: { label: 'Español', lang: 'es' }` when translations exist.
@@ -56,7 +56,7 @@ export default defineConfig({
         starlightLlmsTxt({
           projectName: 'isoboard',
           description:
-            'isoboard is a macOS menu bar app that converts screenshots into rich text, tables and images you can paste into other apps, using a local isOCR model or your own AI provider.',
+            'isoboard is a macOS and Windows desktop app that converts screenshots into rich text, tables and images you can paste into other apps, using a local isOCR model or your own AI provider.',
           customSets: [
             {
               label: 'Developer documentation',

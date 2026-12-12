@@ -2,7 +2,9 @@ import { modelDefaults } from '$lib/application-config';
 import type {
   ConfigSnapshot,
   InferenceCredentialReadinessSnapshot,
+  NotificationPermission,
   ProviderSnapshot,
+  ScreenCapturePermissionStatus,
 } from '$lib/generated/bindings';
 import {
   DEFAULT_INFERENCE_BACKEND_METADATA,
@@ -20,6 +22,19 @@ export type SetupReadinessState = Pick<InferenceProfilesViewState, 'metadata' | 
 export const SETUP_LOCAL_MODEL = modelDefaults.setupLocalModel;
 export type SetupStep = 'permissions' | 'local' | 'provider' | 'profile' | 'capture';
 export type SetupPath = 'local' | 'external';
+
+/**
+ * Whether setup shows the Permissions step: only when screen capture is not yet
+ * allowed or the system can still ask for notifications. `null` while either is
+ * being checked.
+ */
+export function permissionsStepNeeded(
+  screenCapture: ScreenCapturePermissionStatus | 'checking',
+  notifications: NotificationPermission | 'checking',
+): boolean | null {
+  if (screenCapture === 'checking' || notifications === 'checking') return null;
+  return screenCapture !== 'granted' || notifications === 'required';
+}
 
 export type InitialSetupState = {
   hasConnectedProvider: boolean;

@@ -1,15 +1,15 @@
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { isTauri } from '@tauri-apps/api/core';
 import { commands } from '$lib/ipc';
-import type { ShortcutPresentationPlatform } from '$lib/shortcut-presentation';
+import type { PresentationCapabilities } from '$lib/generated/bindings';
 
-export type WindowPresentationCapabilities = {
-  nativeBackdrop: boolean;
-  shortcutPresentationPlatform: ShortcutPresentationPlatform;
-};
+export type WindowPresentationCapabilities = PresentationCapabilities;
 
 const browserCapabilities: WindowPresentationCapabilities = {
   nativeBackdrop: false,
+  customScrollbars: false,
+  customWindowControls: false,
+  customWindowShape: false,
   shortcutPresentationPlatform: 'generic',
 };
 
@@ -26,6 +26,35 @@ export async function getWindowPresentationCapabilities(): Promise<WindowPresent
 
 export async function hideMainWindowForCapture(): Promise<void> {
   await getCurrentWindow().hide();
+}
+
+/** Calls `onChange` with the window's maximized state now and whenever it changes. */
+export function watchMaximized(onChange: (maximized: boolean) => void): () => void {
+  if (!isTauri()) return () => {};
+  const appWindow = getCurrentWindow();
+  let active = true;
+  let unlisten: (() => void) | undefined;
+  const refresh = () =>
+    appWindow
+      .isMaximized()
+      .then((maximized) => {
+        if (active) onChange(maximized);
+      })
+      .catch(() => {
+        // Keep the last known state.
+      });
+
+  void refresh();
+  void appWindow
+    .onResized(() => void refresh())
+    .then((stop) => {
+      if (active) unlisten = stop;
+      else stop();
+    });
+  return () => {
+    active = false;
+    unlisten?.();
+  };
 }
 
 export async function getTitlebarControlsCenterY(): Promise<number | null> {

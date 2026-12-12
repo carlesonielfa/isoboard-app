@@ -12,15 +12,16 @@ This page covers the runtime, the catalog format, the download pipeline, lifecyc
 
 ## Runtime
 
-<!-- os:macos: the Metal row applies to macOS only -->
 | Item | Value |
 |---|---|
-| Rust binding | `llama-cpp-2` and `llama-cpp-sys-2` `=0.1.158`, features `mtmd`, default features off |
+| Rust binding | `llama-cpp-2` and `llama-cpp-sys-2` `=0.1.158`, default features off. Features `mtmd`, plus `vulkan` and `dynamic-backends` on Windows |
 | Bundled llama.cpp | `26394b4e6749a41c3633db040e0987500a5f7013` |
 | Binding source revision | `3b17d1f160f0e9cfcf95948954cefc967f8f92f2` |
 | Cargo feature | `local-inference`, on by default |
 | Multimodal | `libmtmd` owns image preprocessing. The app never resizes images |
-| Acceleration | Metal on macOS (all layers offloaded). CPU and Vulkan on other platforms are unverified |
+| Acceleration | Metal on macOS. Vulkan on Windows, with the CPU as fallback. All layers are offloaded to the GPU |
+
+On Windows, llama.cpp is built as DLLs and loads its backends at runtime. `build.rs` stages the libraries and the Microsoft C++ runtime they import in `src-tauri/gen/native`, which `tauri.windows.conf.json` installs beside the program, and the backends in its `backends` folder: one CPU backend per instruction set in `backends/cpu`, of which ggml loads the best for the processor, and the Vulkan backend in `backends/vulkan`. A backend that cannot load is skipped, so a PC without a Vulkan driver runs on the CPU instead of failing to start. Updates install over the previous version without removing its files, and ggml loads every CPU backend it finds, so the NSIS pre-install hook in `src-tauri/windows/installer-hooks.nsh` deletes `backends` and `legal` before each install. Both hold only bundled files. Development builds load the backends from the staged folder. The worker loads the CPU backend first and Vulkan only while the CPU is not preferred; a backend stays registered for the life of the process. With `[local_inference].prefer_cpu`, a model loads with an empty device list and no GPU layers, the projector runs without the GPU, and a model loaded on the other device reloads at the next request. `get_local_inference_device` reports the device a load would use, on the worker thread so it never races a load. The first Vulkan request on a GPU compiles shaders, which can take about 20 seconds; the driver caches them for later launches.
 
 `local_models::supported()` is true when the feature is compiled in and the target is 64-bit. Building with the feature needs CMake and a C/C++ toolchain.
 
@@ -76,7 +77,12 @@ Current entries are isOCR1 0.8B and Qwen3.5-2B. isOCR1 is the setup default, `is
 Bundles live under `models/<id>/<revision>/` beside `config.toml`.
 
 <!-- os:macos -->
-On macOS the packaged app uses `~/Library/Application Support/app.isoboard/models/`, and a development run uses `.dev/models/`.
+On macOS the packaged app uses `~/Library/Application Support/app.isoboard/models/`.
+
+<!-- os:windows -->
+On Windows the packaged app uses `%APPDATA%\app.isoboard\models\`.
+
+A development run uses `.dev/models/`.
 
 Model paths are never written to TOML, and loose files placed there by hand are not recognized. `ModelStore::resolve` reports a bundle as present only when both files exist with the exact pinned sizes.
 
@@ -209,7 +215,7 @@ llama-server -m <model>.gguf --mmproj <projector>.gguf \
 
 Send the same single user message to `/apply-template` and `/v1/chat/completions` with `chat_template_kwargs.enable_thinking=false`, `temperature=0`, and `max_tokens=2048`. For images, put the image part before the text part, with a leading newline in the text part. The server substitutes a random media marker, so normalize it before comparing formatted prompts. Compare input token counts, output text, and stop reasons. The server's completion token count includes the final end token, and the Rust report counts content tokens.
 
-A 2026-10-05 comparison on an Apple M1 Max with Qwen3.5-2B produced identical output and token counts. Packaged macOS inference and Windows or Linux inference are not verified.
+A 2026-10-05 comparison on an Apple M1 Max with Qwen3.5-2B produced identical output and token counts. Packaged macOS inference and Windows or Linux inference are not verified against `llama-server`.
 
 ## Related
 

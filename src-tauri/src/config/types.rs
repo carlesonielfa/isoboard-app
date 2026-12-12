@@ -42,6 +42,9 @@ pub(crate) struct AppConfig {
     pub(crate) ui: UiConfig,
     pub(crate) updates: UpdatesConfig,
     pub(crate) history: HistoryConfig,
+    /// Written only when changed, so older builds do not report it as unknown.
+    #[serde(skip_serializing_if = "LocalInferenceConfig::is_default")]
+    pub(crate) local_inference: LocalInferenceConfig,
     pub(crate) processing: ProcessingConfig,
     pub(crate) inference: InferenceConfig,
 }
@@ -97,6 +100,20 @@ impl Default for HistoryConfig {
         Self {
             keep_originals: true,
         }
+    }
+}
+
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+#[serde(default)]
+pub(crate) struct LocalInferenceConfig {
+    /// Runs local models on the processor even when a supported GPU exists.
+    /// Platforms without a choice of device ignore it.
+    pub(crate) prefer_cpu: bool,
+}
+
+impl LocalInferenceConfig {
+    fn is_default(&self) -> bool {
+        self == &Self::default()
     }
 }
 
@@ -172,6 +189,7 @@ impl Default for AppConfig {
             ui: UiConfig::default(),
             updates: UpdatesConfig::default(),
             history: HistoryConfig::default(),
+            local_inference: LocalInferenceConfig::default(),
             processing: default_processing_config(),
             inference: InferenceConfig::default(),
         }
@@ -296,6 +314,7 @@ pub(crate) struct ConfigSnapshot {
     pub(crate) ui_mode: UiMode,
     pub(crate) sounds_enabled: bool,
     pub(crate) keep_history_originals: bool,
+    pub(crate) prefer_cpu_inference: bool,
     pub(crate) automatic_update_checks: bool,
     pub(crate) overlay_enabled: bool,
     pub(crate) overlay_position: OverlayPosition,

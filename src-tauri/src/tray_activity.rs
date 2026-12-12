@@ -16,6 +16,47 @@ const FRAME_BYTES: [&[u8]; 4] = [
 ];
 const SELECTING_BYTES: &[u8] = include_bytes!("../icons/tray-animation/selecting.png");
 
+/// The tray icon when nothing is happening: the white logo, which macOS tints
+/// as a template image. Windows uses a tile for the window icon, so its tray
+/// takes the logo from the bundled artwork instead.
+pub(crate) fn idle_icon<R: Runtime>(app: &tauri::AppHandle<R>) -> Option<Image<'static>> {
+    #[cfg(target_os = "windows")]
+    {
+        let _ = app;
+        match decode_icon(include_bytes!("../icons/32x32.png")) {
+            Ok(icon) => Some(tinted(icon)),
+            Err(error) => {
+                eprintln!("isoboard: could not load the tray icon: {error}");
+                None
+            }
+        }
+    }
+    #[cfg(not(target_os = "windows"))]
+    app.default_window_icon()
+        .map(|icon| icon.clone().to_owned())
+}
+
+/// Windows draws tray icons as they are, so the white artwork turns black on a
+/// light taskbar. Only the colour changes; the alpha keeps dimmed layers.
+fn tinted(icon: Image<'static>) -> Image<'static> {
+    #[cfg(target_os = "windows")]
+    {
+        let color = if crate::taskbar_theme::is_light() {
+            0
+        } else {
+            255
+        };
+        let (width, height) = (icon.width(), icon.height());
+        let mut rgba = icon.rgba().to_vec();
+        for pixel in rgba.as_chunks_mut::<4>().0 {
+            pixel[..3].fill(color);
+        }
+        Image::new_owned(rgba, width, height)
+    }
+    #[cfg(not(target_os = "windows"))]
+    icon
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 struct ActivityState {
     generation: u64,
@@ -103,7 +144,7 @@ impl<R: Runtime> TauriTrayActivityPresenter<R> {
     fn show(&self, icon: Image<'static>, label: &str) {
         if let Err(error) = self
             .tray
-            .set_icon_with_as_template(Some(icon), cfg!(target_os = "macos"))
+            .set_icon_with_as_template(Some(tinted(icon)), cfg!(target_os = "macos"))
         {
             eprintln!("isoboard: could not update {label} tray icon: {error}");
         }
@@ -225,7 +266,7 @@ impl TrayActivityController {
             selecting: decode_icon(SELECTING_BYTES)?,
             processing_frames,
         };
-        Ok(Self {
+        let controller = Self {
             inner: Arc::new(TrayActivityInner {
                 state: Mutex::new(ActivityState::default()),
                 attention: Mutex::new(false),
@@ -233,7 +274,35 @@ impl TrayActivityController {
                 animation_task: Mutex::new(None),
                 presenter: Arc::new(presenter),
             }),
-        })
+        };
+        #[cfg(target_os = "windows")]
+        {
+            let redrawn = controller.clone();
+            crate::taskbar_theme::watch(move || redrawn.redraw());
+        }
+        Ok(controller)
+    }
+
+    /// Shows the current icon again, so it picks up a new taskbar theme.
+    #[cfg(target_os = "windows")]
+    fn redraw(&self) {
+        let _render_guard = self
+            .inner
+            .render_lock
+            .lock()
+            .expect("tray activity render lock poisoned");
+        let state = *self
+            .inner
+            .state
+            .lock()
+            .expect("tray activity state lock poisoned");
+        if state.sequence.is_none() {
+            self.inner.presenter.show_idle(self.attention());
+        } else if state.selecting {
+            self.inner.presenter.show_selecting();
+        } else {
+            self.inner.presenter.show_processing_frame(state.frame);
+        }
     }
 
     pub(crate) fn update<R: Runtime>(&self, _app: &tauri::AppHandle<R>, status: &CaptureStatus) {

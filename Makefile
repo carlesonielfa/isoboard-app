@@ -1,5 +1,14 @@
 SHELL := /bin/sh
 
+# Windows make falls back to cmd.exe unless it finds sh.exe on PATH, so use
+# the sh that ships with Git for Windows. Override GIT_USR_BIN for other
+# install locations.
+ifeq ($(OS),Windows_NT)
+GIT_USR_BIN ?= C:/Program Files/Git/usr/bin
+export PATH := $(GIT_USR_BIN);$(PATH)
+SHELL := sh.exe
+endif
+
 BUN ?= bun
 CARGO ?= cargo
 MANIFEST := src-tauri/Cargo.toml
@@ -19,7 +28,7 @@ help:
 		'  make build                  Build the frontend' \
 		'  make bundle                 Build the Tauri desktop bundle' \
 		'  make beta APPLE_SIGNING_IDENTITY="<certificate>"  Build a signed test app and DMG' \
-		'  make release                Build, notarize and verify the release app and DMG' \
+		'  make release                Build the release: the notarized app and DMG on macOS, the installer on Windows' \
 		'  make format                Format frontend and Rust sources' \
 		'  make format-check          Check frontend and Rust formatting' \
 		'  make lint                  Run frontend lint and Rust clippy with warnings denied' \
@@ -39,11 +48,18 @@ dev:
 frontend-dev:
 	$(BUN) run dev
 
+ifeq ($(OS),Windows_NT)
+# Windows has no bundle permissions to manage, so the dev binary runs directly.
+desktop-dev:
+	ISOBOARD_CONFIG_PATH="$(CURDIR)/.dev/config.toml" \
+	$(BUN) run tauri dev --config '{"identifier":"app.isoboard.dev","productName":"isoboard Dev"}'
+else
 desktop-dev:
 	ISOBOARD_CONFIG_PATH="$(CURDIR)/.dev/config.toml" \
 	CARGO_TARGET_AARCH64_APPLE_DARWIN_RUNNER='$(BUN) $(CURDIR)/scripts/run-macos-dev.mjs' \
 	CARGO_TARGET_X86_64_APPLE_DARWIN_RUNNER='$(BUN) $(CURDIR)/scripts/run-macos-dev.mjs' \
 	$(BUN) run tauri dev --config "$$($(BUN) scripts/run-macos-dev.mjs --config)"
+endif
 
 dev-reset-permissions:
 	$(BUN) scripts/run-macos-dev.mjs --reset-permissions
@@ -82,8 +98,13 @@ beta:
 	}
 	$(BUN) run tauri build --bundles app,dmg
 
+ifeq ($(OS),Windows_NT)
+release:
+	sh scripts/release-windows.sh
+else
 release:
 	./scripts/release-macos.sh
+endif
 
 frontend-format:
 	$(BUN) run format

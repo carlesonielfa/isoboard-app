@@ -1,0 +1,27 @@
+# Installs what the Windows llama.cpp build needs beyond the runner image: the
+# Vulkan SDK, and Ninja and Make when the image lacks them. CI and the release
+# workflow both use it, so they build with the same SDK.
+name: Windows build tools
+description: Install the Vulkan SDK, Ninja and Make on a Windows runner.
+
+runs:
+  using: composite
+  steps:
+    # Keep the SDK version in step with the Vulkan-Headers entry in
+    # THIRD_PARTY_NOTICES.txt: the Vulkan backend is built from its headers.
+    - name: Install the Vulkan SDK, Ninja and Make
+      shell: bash
+      env:
+        VULKAN_VERSION: 1.4.363.0
+      run: |
+        installer="$RUNNER_TEMP/vulkan-sdk.exe"
+        curl -fsSL -o "$installer" \
+          "https://sdk.lunarg.com/sdk/download/$VULKAN_VERSION/windows/vulkansdk-windows-X64-$VULKAN_VERSION.exe"
+        sdk="C:\\VulkanSDK\\$VULKAN_VERSION"
+        "$installer" --root "$sdk" --accept-licenses --default-answer --confirm-command install
+        rm "$installer"
+        echo "VULKAN_SDK=$sdk" >> "$GITHUB_ENV"
+        echo "$sdk\\Bin" >> "$GITHUB_PATH"
+        for tool in ninja make; do
+          command -v "$tool" > /dev/null || choco install "$tool" --no-progress -y
+        done

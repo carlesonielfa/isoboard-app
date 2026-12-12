@@ -8,3 +8,6 @@
 
 # Legal folder staged for bundling by build.rs
 /gen/legal
+
+# Native libraries staged for the Windows bundle by build.rs
+/gen/native

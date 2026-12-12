@@ -6,7 +6,6 @@ sidebar:
   order: 2
 ---
 
-<!-- os:macos -->
 A shortcut can fail because another app already uses it, because the recorder rejected the key, or because the saved value in the configuration file is invalid. The **Shortcuts** tab and the footer of the settings window show the error. Find your message below. The defaults and the recording steps are in the [keyboard shortcuts reference](../../reference/keyboard-shortcuts/).
 
 ## The capture shortcut does nothing
@@ -30,9 +29,9 @@ You see an error like this when you record a shortcut that is taken:
 
 > could not register shortcut "CommandOrControl+Shift+KeyK": ... Choose another shortcut.
 
-**Cause.** macOS or another running app already owns that key combination. isoboard keeps your previous shortcut active.
+**Cause.** The system or another running app already owns that key combination. isoboard keeps your previous shortcut active.
 
-**Fix.** Record a different combination. Combinations with two modifiers such as `⌘ Cmd` + `⌥ Option` are less likely to collide with other apps.
+**Fix.** Record a different combination. Combinations with two modifiers, such as `⌘ Cmd` + `⌥ Option` on macOS or `Ctrl` + `Alt` on Windows, are less likely to collide with other apps.
 
 ## duplicate capture shortcut
 
@@ -56,7 +55,7 @@ You see "That key is not available for a global shortcut. Try another key." unde
 
 **Cause.** The recorder could not turn the key you pressed into a shortcut. Some keys are not supported, for example the extra key on ISO keyboards next to the left `⇧ Shift` key.
 
-**Fix.** Press a different key together with at least one modifier. A shortcut needs a modifier such as `⌘ Cmd`, `⌃ Control`, `⌥ Option` or `⇧ Shift`.
+**Fix.** Press a different key together with at least one modifier. A shortcut needs a modifier such as `⌘ Cmd`, `⌃ Control`, `⌥ Option` or `⇧ Shift` on macOS, or `Ctrl`, `Alt` or `Shift` on Windows.
 
 ## Release the keys, then press the shortcut once
 

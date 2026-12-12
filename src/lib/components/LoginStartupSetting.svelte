@@ -1,10 +1,11 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import SettingsSwitch from '$lib/components/SettingsSwitch.svelte';
-  import { docsLinks } from '$lib/docs-links';
   import type { LoginStartupState } from '$lib/login-startup.svelte';
+  import { loadPlatformTerms, platformTerms } from '$lib/platform-terms.svelte';
 
   let {
-    state,
+    state: login,
     disabled = false,
     onChange,
   }: {
@@ -12,14 +13,16 @@
     disabled?: boolean;
     onChange: (enabled: boolean) => void;
   } = $props();
+
+  onMount(() => void loadPlatformTerms());
 </script>
 
 <SettingsSwitch
   variant="row"
   label="Launch at login"
-  description="Starts in the menu bar."
-  checked={state.enabled}
-  disabled={disabled || state.loading || state.saving}
+  description={`Starts in the ${platformTerms.tray}.`}
+  checked={login.enabled}
+  disabled={disabled || login.loading || login.saving}
   onCheckedChange={onChange}
-  infoLink={docsLinks.launchAtLogin}
+  infoLink={platformTerms.help.launchAtLogin}
 />

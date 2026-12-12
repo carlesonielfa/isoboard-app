@@ -16,6 +16,7 @@ const config: ConfigSnapshot = {
   uiMode: 'basic',
   soundsEnabled: true,
   keepHistoryOriginals: true,
+  preferCpuInference: false,
   automaticUpdateChecks: true,
   overlayEnabled: true,
   overlayPosition: 'bottom_center',

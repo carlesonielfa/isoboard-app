@@ -95,7 +95,7 @@ Run `make help` for the short list. Every target is below.
 | `make build` | Build the frontend (`frontend-build`) |
 | `make bundle` | Build the desktop bundle (`desktop-build`, which runs `bun run tauri build`) |
 | `make beta APPLE_SIGNING_IDENTITY="<certificate>"` | Build a signed test app and DMG without notarization |
-| `make release` | Build, notarize and verify the release app and DMG. See [Releases and notices](../releases-and-notices/) |
+| `make release` | Build the release: the notarized app and DMG on macOS, the installer and its update signature on Windows. See [Releases and notices](../releases-and-notices/) |
 
 ### Provider probes
 

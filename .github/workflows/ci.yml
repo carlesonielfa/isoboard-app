@@ -24,6 +24,7 @@ on:
       - '.prettierrc'
       - '.prettierignore'
       - '.github/workflows/ci.yml'
+      - '.github/actions/**'
   push:
     branches: [main]
     paths: *app-paths
@@ -66,24 +67,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Keep the SDK version in step with the Vulkan-Headers entry in
-      # THIRD_PARTY_NOTICES.txt: the Vulkan backend is built from its headers.
-      - name: Install the Vulkan SDK, Ninja and Make
+      - name: Install Windows build tools
         if: runner.os == 'Windows'
-        env:
-          VULKAN_VERSION: 1.4.363.0
-        run: |
-          installer="$RUNNER_TEMP/vulkan-sdk.exe"
-          curl -fsSL -o "$installer" \
-            "https://sdk.lunarg.com/sdk/download/$VULKAN_VERSION/windows/vulkansdk-windows-X64-$VULKAN_VERSION.exe"
-          sdk="C:\\VulkanSDK\\$VULKAN_VERSION"
-          "$installer" --root "$sdk" --accept-licenses --default-answer --confirm-command install
-          rm "$installer"
-          echo "VULKAN_SDK=$sdk" >> "$GITHUB_ENV"
-          echo "$sdk\\Bin" >> "$GITHUB_PATH"
-          for tool in ninja make; do
-            command -v "$tool" > /dev/null || choco install "$tool" --no-progress -y
-          done
+        uses: ./.github/actions/windows-build-tools
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:

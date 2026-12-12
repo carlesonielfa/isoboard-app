@@ -1057,7 +1057,9 @@ The desktop adapter uses a decorated, transparent
 window with native Popover backdrop material on macOS. The frontend applies a
 translucent shell tint and backdrop blur there, with an opaque fallback on
 other platforms. Transparent macOS windows require a private API and prevent
-App Store distribution. Distribution and signing remain open decisions.
+App Store distribution. macOS releases are Developer ID signed and notarized.
+Windows releases are an NSIS installer that is not Authenticode signed, so
+SmartScreen may warn on first launch.
 
 ## History formatting baseline
 

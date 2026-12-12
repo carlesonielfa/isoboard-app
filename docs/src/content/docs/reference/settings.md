@@ -78,8 +78,6 @@ See [pricing and licensing](../../license/pricing-and-licensing/) and [buy and a
 | **Restart initial setup** | Shows the setup guide again. It changes no settings. The setup guide is shown while setup is incomplete, and **Set up later** hides it for the current session. |
 | **Documentation** | Opens this documentation site in your browser. Info buttons (**i**) next to settings across the window open the page about that setting. |
 
-<!-- TODO(windows): confirm how Check for updates and Update & relaunch behave on Windows once the Windows release pipeline and update manifest exist. -->
-
 ## What do Basic, Advanced and Debug do?
 
 The footer switch is labeled **Display mode**. It sets how many controls the settings window shows. It applies to the whole window. The default is **Basic**.

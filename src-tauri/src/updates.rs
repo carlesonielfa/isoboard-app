@@ -147,6 +147,7 @@ impl UpdateManager {
             .manifest_url
             .parse()
             .map_err(|error| format!("invalid update manifest URL: {error}"))?;
+        let tray_app = app.clone();
         let updater = app
             .updater_builder()
             .endpoints(vec![manifest])
@@ -155,6 +156,14 @@ impl UpdateManager {
                 SERVICES.updates.request_timeout_seconds,
             ))
             .version_comparator(|current, release| offers(&current, &release.version))
+            // Windows only: the updater starts the installer and ends the
+            // process without the usual shutdown, which would leave the tray
+            // icon behind until the pointer passes over it.
+            .on_before_exit(move || {
+                if let Some(tray) = tray_app.tray_by_id("main") {
+                    let _ = tray.set_visible(false);
+                }
+            })
             .build()
             .map_err(|error| error.to_string())?;
         let Some(update) = updater.check().await.map_err(|error| error.to_string())? else {
@@ -198,7 +207,9 @@ impl UpdateManager {
         crate::changelog::entries(current, state.latest.as_ref(), &state.remote_changelog)
     }
 
-    /// Replaces the app with the downloaded update and relaunches it.
+    /// Replaces the app with the downloaded update and relaunches it. On
+    /// Windows, `install` starts the installer in update mode and ends this
+    /// process; the installer relaunches the app.
     pub(crate) fn install_and_restart<R: Runtime>(&self, app: &AppHandle<R>) -> Result<(), String> {
         if app.state::<crate::capture::CaptureCoordinator>().is_busy() {
             return Err("Wait for the current capture to finish, then restart.".into());

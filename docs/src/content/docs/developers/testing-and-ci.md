@@ -114,7 +114,7 @@ Reproduce a CI failure locally with the matching `make` target. Add a Linux job 
 
 ## Release workflow
 
-`.github/workflows/release.yml` builds, notarizes and drafts a GitHub release when a version tag is pushed. It runs `make release` with secrets from the `release` environment. See [Releases and notices](../releases-and-notices/#release-workflow).
+`.github/workflows/release.yml` builds the macOS and Windows releases when a version tag is pushed, merges their update manifests and drafts a GitHub release. Each platform job runs `make release` with secrets from the `release` environment. The Windows job installs its build tools with the same `.github/actions/windows-build-tools` action as CI. See [Releases and notices](../releases-and-notices/#release-workflow).
 
 ## Contributor Agreement workflow
 

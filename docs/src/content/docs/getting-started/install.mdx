@@ -50,7 +50,9 @@ For macOS, download the DMG from [isoboard.app](https://isoboard.app) or from [G
 Download only from these two sources. Keep the DMG until setup is finished.
 
 {/* os:windows */}
-{/* TODO(windows): the Windows installer format (NSIS .exe or MSI), its download location and download button are not decided. Add them here once the Windows release pipeline exists. */}
+For Windows, download `isoboard_x64-setup.exe` from [GitHub Releases](https://github.com/carlesonielfa/isoboard-app/releases) on the isoboard repository. It runs on 64-bit Windows 10 and 11.
+
+{/* TODO(windows): add the Windows download to isoboard.app and the download buttons. */}
 
 ## Can I install isoboard with Homebrew?
 
@@ -80,10 +82,10 @@ After it starts, look for the isoboard icon in the menu bar at the top of your s
 ## How do I install isoboard on Windows?
 
 {/* os:windows */}
-1. Run the isoboard installer and follow its steps.
-2. Open isoboard from the **Start** menu.
-
-{/* TODO(windows): installer format, installation folder, code signing and any SmartScreen prompt are not decided. Describe the installer steps once they are. */}
+1. Run `isoboard_x64-setup.exe`.
+2. The installer is not signed, so Windows may show **Windows protected your PC**. Select **More info**, then **Run anyway**.
+3. Follow the installer's steps. It installs isoboard for your user account in `%LOCALAPPDATA%\isoboard` and needs no administrator rights.
+4. Open isoboard from the **Start** menu.
 
 After it starts, look for the isoboard icon in the system tray, at the right end of the taskbar. Windows may hide it under the **^** arrow at first. Drag the icon from there onto the taskbar to keep it in view.
 
@@ -107,7 +109,10 @@ isoboard checks for updates shortly after launch and every six hours, and downlo
 The **Settings** tab → **About** shows the current **Version**. To update by hand on macOS, download the new DMG from [isoboard.app](https://isoboard.app), drag isoboard to **Applications** and choose **Replace** when macOS asks. Quit isoboard first if it is running.
 
 {/* os:windows */}
-{/* TODO(windows): whether in-app updates ship on Windows, and how to update by hand, depend on the release pipeline. Describe both once decided. */}
+isoboard checks for updates shortly after launch and every six hours, and downloads a new release in the background. When it is ready, the tray icon shows a dot and the **Settings** tab shows a **!**. Click the **!** to go to **Update & relaunch**. Choose **Update & relaunch** in the tray menu or in the **Settings** tab → **About**. isoboard closes, the installer shows its progress, and isoboard opens again. To check now, choose **Check for updates** in **About**. Automatic updates stay within your major version, such as 1.x.
+
+{/* os:windows */}
+The **Settings** tab → **About** shows the current **Version**. To update by hand on Windows, download the new `isoboard_x64-setup.exe` and run it. It replaces the installed version and closes isoboard first if it is running.
 
 Your Profiles, shortcuts, History and license are stored outside the app, so replacing the app keeps them. isoboard opens its settings window after an update so you can see the new version.
 

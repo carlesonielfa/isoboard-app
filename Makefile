@@ -28,7 +28,7 @@ help:
 		'  make build                  Build the frontend' \
 		'  make bundle                 Build the Tauri desktop bundle' \
 		'  make beta APPLE_SIGNING_IDENTITY="<certificate>"  Build a signed test app and DMG' \
-		'  make release                Build, notarize and verify the release app and DMG' \
+		'  make release                Build the release: the notarized app and DMG on macOS, the installer on Windows' \
 		'  make format                Format frontend and Rust sources' \
 		'  make format-check          Check frontend and Rust formatting' \
 		'  make lint                  Run frontend lint and Rust clippy with warnings denied' \
@@ -98,8 +98,13 @@ beta:
 	}
 	$(BUN) run tauri build --bundles app,dmg
 
+ifeq ($(OS),Windows_NT)
+release:
+	sh scripts/release-windows.sh
+else
 release:
 	./scripts/release-macos.sh
+endif
 
 frontend-format:
 	$(BUN) run format

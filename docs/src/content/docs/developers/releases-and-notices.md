@@ -1,12 +1,12 @@
 ---
 title: Releases and third-party notices
-description: "Build, sign, notarize and publish an isoboard release for macOS: versioning, make release, the release workflow, the DMG, third-party notices, MPL source archives and the changelog."
+description: "Build, sign and publish an isoboard release for macOS and Windows: versioning, make release, the release workflow, the DMG and installer, third-party notices, MPL source archives and the changelog."
 sidebar:
   label: Releases and notices
   order: 13
 ---
 
-A release is a notarized `isoboard.app` and DMG built with `make release`, with the same version in `package.json`, `src-tauri/Cargo.toml`, and `src-tauri/tauri.conf.json`. Every build bundles legal documents, third-party notices, and exact-version source archives for MPL-licensed dependencies under `Contents/Resources/legal`. This page covers the build, signing and notarization, publishing, and the notice upkeep.
+A release is a notarized `isoboard.app` and DMG for macOS and an installer for Windows, each built with `make release` on its platform, with the same version in `package.json`, `src-tauri/Cargo.toml`, and `src-tauri/tauri.conf.json`. Every build bundles legal documents, third-party notices, and exact-version source archives for MPL-licensed dependencies under `Contents/Resources/legal` on macOS and `legal` beside the program on Windows. This page covers the build, signing and notarization, publishing, and the notice upkeep.
 
 ## Versioning
 
@@ -38,7 +38,7 @@ Every public build must use the same Developer ID Application certificate. macOS
 3. Builds the app, DMG and update archive. Tauri signs the app with the hardened runtime, notarizes and staples it, and signs the update archive with the updater key.
 4. Signs, notarizes and staples the DMG.
 5. Verifies both signatures, both stapled tickets and the Gatekeeper assessment.
-6. Writes the release assets to `src-tauri/target/release/bundle/release/`: the DMG as `isoboard_aarch64.dmg`, `isoboard_<version>_aarch64.app.tar.gz`, and `latest.json`, the update manifest with the archive URL, its signature and the changelog notes.
+6. Writes the release assets to `src-tauri/target/release/bundle/release/`: the DMG as `isoboard_aarch64.dmg`, `isoboard_<version>_aarch64.app.tar.gz`, and `latest.json`, the update manifest with the archive URL, its signature and the changelog notes. `scripts/update-manifest.mjs write` writes the manifest.
 
 Notarization uses an App Store Connect API key or an Apple ID. Set one group:
 
@@ -61,17 +61,23 @@ Installed apps accept an update only when its archive is signed by the updater k
 bunx tauri signer generate -w ~/.tauri/isoboard-updater.key
 ```
 
-Back up the private key and its password. If either is lost, installed apps can no longer be updated and users must reinstall by hand. Local `make release` reads the key from `TAURI_SIGNING_PRIVATE_KEY` (the key contents or a path) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. `make bundle` and `make beta` do not build update archives and need no key.
+Back up the private key and its password. If either is lost, installed apps can no longer be updated and users must reinstall by hand. Both platforms use the same key. Local `make release` reads the key from `TAURI_SIGNING_PRIVATE_KEY` (the key contents or a path) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. `make bundle` and `make beta` do not build update archives and need no key.
 
 `requireSignedVersion` makes the app reject an archive whose signed version differs from the version in `latest.json`, so a tampered manifest cannot pair a newer version number with an older signed archive.
 
 ### Release workflow
 
-`.github/workflows/release.yml` runs `make release` when a `v*.*.*` tag is pushed. It runs on `macos-26`, so the app links against the macOS 26 SDK and gets the current title bar layout, in the `release` environment, imports the certificate into a temporary keychain, and deletes the keychain and API key at the end. It uses no shared build cache. When the build passes, it creates a draft GitHub release for the tag with the release assets, and uses the version's `CHANGELOG.md` section as the notes. A version with a suffix, such as `1.1.0-rc.1`, becomes a prerelease. Review the draft and publish it by hand.
+`.github/workflows/release.yml` runs when a `v*.*.*` tag is pushed. It has three jobs:
 
-Installed apps read `releases/latest/download/latest.json` from the repository named by `updates.manifestUrl` in `config/services.jsonc`, and `make release` publishes the archive URL for the same repository. A release only reaches apps built with that URL. GitHub resolves the manifest to the newest published release that is not a prerelease. Publishing the draft therefore ships the update to every installed app with automatic checks on. Drafts and prereleases are never offered. The app offers only newer releases in its own major version.
+1. `macos` runs `make release` on `macos-26`, so the app links against the macOS 26 SDK and gets the current title bar layout. It imports the certificate into a temporary keychain and deletes the keychain and API key at the end.
+2. `windows` runs `make release` on `windows-2025`, after the shared `windows-build-tools` action installs the Vulkan SDK, Ninja and Make.
+3. `publish` runs after both. It merges the two `latest.json` files with `scripts/update-manifest.mjs merge`, which fails when they disagree on the version or notes, and creates a draft GitHub release for the tag with every asset. It uses the version's `CHANGELOG.md` section as the notes.
 
-The `release` environment needs these secrets:
+Both build jobs use the `release` environment and no shared build cache. If either fails, no release is drafted: an app whose platform is missing from `latest.json` fails its update checks. A version with a suffix, such as `1.1.0-rc.1`, becomes a prerelease. Review the draft and publish it by hand.
+
+Installed apps read `releases/latest/download/latest.json` from the repository named by `updates.manifestUrl` in `config/services.jsonc`, and `make release` publishes the update URL for the same repository. A release only reaches apps built with that URL. GitHub resolves the manifest to the newest published release that is not a prerelease. Publishing the draft therefore ships the update to every installed app with automatic checks on. Drafts and prereleases are never offered. The app offers only newer releases in its own major version.
+
+The `release` environment needs these secrets. The Windows job uses only the updater key.
 
 | Secret | Value |
 |---|---|
@@ -83,7 +89,7 @@ The `release` environment needs these secrets:
 | `TAURI_SIGNING_PRIVATE_KEY` | Contents of the updater private key file |
 | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | The updater key password |
 
-Restrict the environment to version tags and require a reviewer in the repository settings, so only an approved tag can use the certificate.
+Restrict the environment to version tags and require a reviewer in the repository settings, so only an approved tag can use the certificate. Both build jobs wait for that approval; the reviewer can approve them together.
 
 ### Signed test builds
 
@@ -98,6 +104,18 @@ make beta APPLE_SIGNING_IDENTITY="<certificate name>"
 ### Unsigned local packaging
 
 `make bundle` (`bun run tauri build`) builds every bundle target for the host without requiring a certificate. Use it for local packaging. The result is ad-hoc signed, so Keychain authorizations and privacy grants do not persist across rebuilds.
+
+### Build the Windows release
+
+<!-- os:windows -->
+On Windows, `make release` runs `scripts/release-windows.sh` in Git Bash, with the prerequisites from [Development setup](../setup/). The script:
+
+1. Makes the same version, tag, changelog and updater key checks as the macOS script. Both scripts share them in `scripts/release-common.sh`.
+2. Builds the NSIS installer and its update signature.
+3. Checks that the installer includes the llama.cpp libraries, the C++ runtime and both backend folders.
+4. Writes the release assets to `src-tauri/target/release/bundle/release/`: the installer as `isoboard_x64-setup.exe`, and `latest.json` with its URL and signature.
+
+The installer keeps the same asset name in every release, so `releases/latest/download/isoboard_x64-setup.exe` always serves the newest published installer. Installed apps download the same file to update: the updater runs it in update mode, which closes isoboard, installs over it and relaunches it. Windows releases are not Authenticode signed, so SmartScreen may show **Windows protected your PC** on first launch. In-app updates are verified with the updater key.
 
 ### If the llama.cpp build fails
 
@@ -114,11 +132,11 @@ The settings window is decorated, transparent, and uses the native Popover backd
 2. Run `make check`, `make lint`, `make format-check`, and `make test`. See [Testing and CI](../testing-and-ci/).
 3. Review the third-party notices if dependencies, assets, or targets changed (below).
 4. Update the [release notes page](../../reference/release-notes/) (`reference/release-notes.md`) to name the new version and list its changelog items.
-5. Commit, then push a tag `v<version>` on that commit. The release workflow builds, notarizes and drafts the GitHub release. To build locally instead, run `make release`.
-6. Install the DMG from the draft release. Verify that it opens without a Gatekeeper warning, and check the packaged legal files and both **Settings** → **About** actions (below).
+5. Commit, then push a tag `v<version>` on that commit. The release workflow builds both platforms and drafts the GitHub release. A local `make release` builds only its own platform's assets and manifest; merge manifests with `bun scripts/update-manifest.mjs merge` before publishing them by hand.
+6. Install the DMG from the draft release. Verify that it opens without a Gatekeeper warning, and check the packaged legal files and both **Settings** → **About** actions (below). On Windows, install `isoboard_x64-setup.exe` and check the same, and that `backends` beside the program holds only `cpu` and `vulkan`.
 7. Publish the draft release, and update the download on [isoboard.app](https://isoboard.app). Installed apps then find the update.
 8. Run the **Bump cask** workflow in [carlesonielfa/homebrew-tap](https://github.com/carlesonielfa/homebrew-tap) from its Actions tab, or with `gh workflow run bump.yml -R carlesonielfa/homebrew-tap`, so new Homebrew installs get the release. It also runs once a day.
-9. With the previous release installed, choose **Check for updates**, then **Update & relaunch**, and confirm the new version in **About**.
+9. With the previous release installed, choose **Check for updates**, then **Update & relaunch**, and confirm the new version in **About**. Do this on macOS and on Windows.
 10. Retain the exact MPL source archives with every distributed release.
 
 ## Changelog
